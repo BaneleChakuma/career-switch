@@ -31,3 +31,5 @@ google-play-service-account.json
 # Build-time config (Supabase URL and keys). Only the example is committed.
 env/*.json
 !env/example.json
+# Widget Preview related
+.widget_preview/

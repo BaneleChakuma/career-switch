@@ -44,8 +44,15 @@ jobs:
       - name: Run tests before release
         run: flutter test
 
+      # A debug-signed bundle would be rejected by Play, so stop early with a
+      # clear message instead of building one.
+      - name: Require the upload keystore
+        if: env.HAS_KEYSTORE != 'true'
+        run: |
+          echo "::error::ANDROID_KEYSTORE_BASE64 is not set. Add the keystore secrets (see docs/CI_CD.md)."
+          exit 1
+
       - name: Restore upload keystore
-        if: env.HAS_KEYSTORE == 'true'
         run: |
           echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > android/app/upload-keystore.jks
           cat > android/key.properties <<EOF
@@ -75,11 +82,15 @@ jobs:
           generate_release_notes: true
 
       - name: Upload to Google Play (internal testing)
-        if: env.HAS_PLAY == 'true' && env.HAS_KEYSTORE == 'true'
+        if: env.HAS_PLAY == 'true'
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: za.co.careerswitch.career_switch
           releaseFiles: build/app/outputs/bundle/release/app-release.aab
           track: internal
-          status: draft
+          # "draft" until the app's first internal release has been rolled
+          # out by hand in Play Console (Play rejects anything else while the
+          # app is a draft). Then set the repository variable
+          # PLAY_RELEASE_STATUS=completed so testers get builds automatically.
+          status: ${{ vars.PLAY_RELEASE_STATUS || 'draft' }}

@@ -3,7 +3,7 @@
          profile builds, so release builds must ask for it here. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <application
-        android:label="career_switch"
+        android:label="Career Switch"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

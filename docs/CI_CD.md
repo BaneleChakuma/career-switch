@@ -35,21 +35,46 @@ gh api repos/BaneleChakuma/career-switch/branches/main/protection
 
 Add these under **Settings → Secrets and variables → Actions**.
 
-### Android release (Sprint 1 story: "Release signing and Play internal testing track")
+### Android release (Sprint 1 story #6: "Release signing and Play internal testing track")
 
-| Secret | How to get it |
+| Secret | Value |
 |---|---|
-| `ANDROID_KEYSTORE_BASE64` | `keytool -genkey -v -keystore upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload`, then `base64 -w 0 upload-keystore.jks` |
-| `ANDROID_KEYSTORE_PASSWORD` | The store password you chose |
+| `ANDROID_KEYSTORE_BASE64` | The upload keystore, base64-encoded |
+| `ANDROID_KEYSTORE_PASSWORD` | Keystore password (`storePassword` in `key.properties`) |
 | `ANDROID_KEY_ALIAS` | `upload` |
-| `ANDROID_KEY_PASSWORD` | The key password you chose |
-| `PLAY_SERVICE_ACCOUNT_JSON` | Google Cloud service account with access to the app in Play Console (paste the whole JSON) |
+| `ANDROID_KEY_PASSWORD` | Same as the keystore password (PKCS12 keystores use one password) |
+| `PLAY_SERVICE_ACCOUNT_JSON` | Google Cloud service account key with release access to the app in Play Console (the whole JSON) |
 
-Keep a backup of the keystore somewhere safe outside the repo. If it's lost, Play App Signing lets you reset the upload key, but it takes time.
+Optional repository **variable** `PLAY_RELEASE_STATUS`: `draft` (default) or `completed`. See step 5 below.
 
-The workflow writes `android/key.properties`. `android/app/build.gradle.kts` must read it for the release signing config; that's a task in the Sprint 1 story.
+#### The upload keystore
 
-> Google Play needs the very first AAB uploaded by hand in Play Console. After that, the workflow can upload automatically.
+- Lives **outside the repo** in `~/keys/career-switch/` (`upload-keystore.jks` and `key.properties`, readable only by you). `android/key.properties` is a git-ignored symlink to it, so `flutter build appbundle --release` signs locally too.
+- RSA 4096, alias `upload`, valid 10,000 days, owner `CN=Career Switch, C=ZA`. The password is random and only stored in `key.properties`.
+- **Back up that folder** (password manager or encrypted drive). Google holds the real app-signing key (Play App Signing); this is only the upload key. If it's lost, you can ask Google to reset it from Play Console → Test and release → App integrity, but that takes a few days.
+- Without `android/key.properties`, release builds fall back to the debug key so `flutter run --release` works anywhere. Play rejects those, and the release workflow refuses to build without the keystore secrets.
+
+Add the keystore secrets from your laptop:
+
+```bash
+K=~/keys/career-switch
+base64 -w 0 $K/upload-keystore.jks | gh secret set ANDROID_KEYSTORE_BASE64
+P=$(grep storePassword $K/key.properties | cut -d= -f2)
+printf %s "$P" | gh secret set ANDROID_KEYSTORE_PASSWORD
+printf %s "$P" | gh secret set ANDROID_KEY_PASSWORD
+printf upload | gh secret set ANDROID_KEY_ALIAS
+unset P
+```
+
+#### Getting the first build onto Play
+
+Play needs the **first** bundle uploaded by hand, and every upload needs a higher version code. The workflow uses the run number as the version code, so the first manual upload is the bundle CI builds:
+
+1. **Play Console → Create app**: name "Career Switch", app, free. Then **Test and release → Internal testing**: create an email list of testers (start with yourself).
+2. Push tag `v0.1.0` (version name comes from `pubspec.yaml`). The workflow builds a signed AAB and attaches it to a GitHub Release.
+3. Download `app-release.aab` from that release and upload it to **Internal testing → Create new release** by hand. Accept Play App Signing when asked. Roll it out, then open the tester link on your phone to install.
+4. **Service account** (for automatic uploads): in Google Cloud Console, create a project → enable the **Google Play Android Developer API** → create a service account → **Keys → Add key → JSON**. In Play Console → **Users and permissions → Invite new users**, invite the service account's email with **Release apps to testing tracks** for this app. Save the JSON as the `PLAY_SERVICE_ACCOUNT_JSON` secret, then delete the downloaded file.
+5. After the first internal release has been rolled out by hand, set the repository variable `PLAY_RELEASE_STATUS=completed`. From then on, every `v*` tag goes straight to testers. While it is `draft`, CI uploads drafts you roll out in Play Console.
 
 ### Backend (Sprint 1 story: "Supabase project and environment config")
 
