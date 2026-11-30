@@ -1,0 +1,61 @@
+import 'package:career_switch/features/gallery/widget_gallery_screen.dart';
+import 'package:career_switch/features/onboarding/welcome_screen.dart';
+import 'package:career_switch/widgets/answer_option.dart';
+import 'package:career_switch/widgets/app_buttons.dart';
+import 'package:career_switch/widgets/app_card.dart';
+import 'package:career_switch/widgets/progress_bar.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../helpers/pump_app.dart';
+
+/// Acceptance criterion for #4: at 200% text scale nothing overflows or
+/// clips. A RenderFlex overflow is reported as an exception in tests, so
+/// `takeException()` returning null means the layout fitted.
+void main() {
+  const longLabel = 'Retail, hospitality or customer service work';
+
+  final widgets = <String, Widget>{
+    'PrimaryButton': PrimaryButton(label: longLabel, onPressed: () {}),
+    'SecondaryButton': SecondaryButton(label: longLabel, onPressed: () {}),
+    'AnswerOption (unselected)': AnswerOption(
+      label: longLabel,
+      selected: false,
+      onTap: () {},
+    ),
+    'AnswerOption (selected)': AnswerOption(
+      label: longLabel,
+      selected: true,
+      onTap: () {},
+    ),
+    'AppCard': const AppCard(highlight: true, child: Text(longLabel)),
+    'ProgressBar': const ProgressBar(value: 0.5, label: 'Question 4 of 8'),
+  };
+
+  for (final MapEntry(key: name, value: widget) in widgets.entries) {
+    testWidgets('$name does not overflow at 200% text', (tester) async {
+      await pumpInApp(tester, widget, textScale: 2);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('Welcome screen does not overflow at 200% text', (tester) async {
+    await pumpInApp(
+      tester,
+      const WelcomeScreen(),
+      textScale: 2,
+      scroll: false,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Widget gallery does not overflow at 200% text', (tester) async {
+    await pumpInApp(
+      tester,
+      const WidgetGalleryScreen(),
+      textScale: 2,
+      scroll: false,
+    );
+    expect(tester.takeException(), isNull);
+  });
+}
