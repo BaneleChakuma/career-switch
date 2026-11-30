@@ -3,7 +3,8 @@ name: Deploy web
 # CD for the web phase (months 7-12). Switched off until Sprint 13:
 # set the repository variable WEB_DEPLOY_ENABLED=true and add the
 # VERCEL_TOKEN, VERCEL_ORG_ID and VERCEL_PROJECT_ID secrets.
-# Pull requests get a preview URL; pushes to main go to production.
+# Pull requests get a preview URL built against the dev backend; pushes to
+# main go to production, built against prod.
 
 on:
   push:
@@ -33,7 +34,16 @@ jobs:
 
       - run: flutter pub get
       - run: flutter test
-      - run: flutter build web --release
+      - name: Write config from secrets (dev for previews, prod for main)
+        env:
+          TARGET: ${{ github.event_name == 'pull_request' && 'dev' || 'prod' }}
+          SUPABASE_URL: ${{ github.event_name == 'pull_request' && secrets.SUPABASE_URL_DEV || secrets.SUPABASE_URL_PROD }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ github.event_name == 'pull_request' && secrets.SUPABASE_PUBLISHABLE_KEY_DEV || secrets.SUPABASE_PUBLISHABLE_KEY_PROD }}
+        run: |
+          tool/write_env.sh "$TARGET"
+          cp "env/$TARGET.json" env/build.json
+
+      - run: flutter build web --release --dart-define-from-file=env/build.json
 
       - name: Install Vercel CLI
         run: npm install --global vercel@latest
