@@ -11,23 +11,34 @@ class PrimaryButton extends StatelessWidget {
   });
 
   final String label;
+
+  /// Pass null to disable the button.
   final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       width: double.infinity,
-      height: AppSpacing.buttonHeight,
       child: FilledButton(
         onPressed: onPressed,
         style: FilledButton.styleFrom(
           backgroundColor: AppColors.teal,
+          foregroundColor: AppColors.onTeal,
+          disabledBackgroundColor: AppColors.line,
+          disabledForegroundColor: AppColors.muted,
+          // A minimum height (not a fixed one) lets the label wrap onto a
+          // second line at large text sizes instead of being clipped.
+          minimumSize: const Size.fromHeight(AppSpacing.buttonHeight),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.gap,
+            vertical: AppSpacing.gapSmall,
+          ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppSpacing.radius),
           ),
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          textStyle: Theme.of(context).textTheme.labelLarge,
         ),
-        child: Text(label),
+        child: Text(label, textAlign: TextAlign.center),
       ),
     );
   }
@@ -42,24 +53,37 @@ class SecondaryButton extends StatelessWidget {
   });
 
   final String label;
+
+  /// Pass null to disable the button.
   final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
+    final enabled = onPressed != null;
+
     return SizedBox(
       width: double.infinity,
-      height: AppSpacing.buttonHeight,
       child: OutlinedButton(
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
+          backgroundColor: AppColors.background,
           foregroundColor: AppColors.teal,
-          side: const BorderSide(color: AppColors.teal, width: 1.5),
+          disabledForegroundColor: AppColors.muted,
+          minimumSize: const Size.fromHeight(AppSpacing.buttonHeight),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.gap,
+            vertical: AppSpacing.gapSmall,
+          ),
+          side: BorderSide(
+            color: enabled ? AppColors.teal : AppColors.line,
+            width: AppSpacing.secondaryBorderWidth,
+          ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppSpacing.radius),
           ),
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          textStyle: Theme.of(context).textTheme.labelLarge,
         ),
-        child: Text(label),
+        child: Text(label, textAlign: TextAlign.center),
       ),
     );
   }
