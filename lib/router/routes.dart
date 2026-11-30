@@ -1,0 +1,64 @@
+/// Every path in the app, in one place.
+///
+/// Pure Dart (no Flutter imports) so it can be unit tested on its own.
+/// Screens never type a path string; they use these constants and helpers,
+/// so renaming a route is a one-line change.
+///
+/// Paths are URL-style now so the web app (Sprint 13) gets readable,
+/// deep-linkable URLs without a refactor.
+class Routes {
+  const Routes._();
+
+  /// 01 Welcome.
+  static const String welcome = '/';
+
+  /// 02–03 Quiz questions. Use [quiz] to build a location.
+  static const String quizPattern = '/quiz/:step';
+
+  /// 04 Top matches.
+  static const String matches = '/matches';
+
+  /// 05 Role overview. Use [role] to build a location.
+  static const String rolePattern = '/roles/:slug';
+
+  /// 06 Skills check.
+  static const String skills = '/skills';
+
+  /// 07 Learning plan.
+  static const String plan = '/plan';
+
+  /// 08 Home dashboard.
+  static const String home = '/home';
+
+  /// 09 Weekly check-in.
+  static const String checkIn = '/check-in';
+
+  /// Sign-in (no Figma frame yet; built with accounts in Sprint 5).
+  static const String signIn = '/sign-in';
+
+  /// Debug-only widget gallery (see `showWidgetGallery`).
+  static const String gallery = '/gallery';
+
+  /// Path parameter names, shared by the patterns and the router.
+  static const String stepParam = 'step';
+  static const String slugParam = 'slug';
+
+  /// The routes every build registers (the gallery is debug-only).
+  static const List<String> all = [
+    welcome,
+    quizPattern,
+    matches,
+    rolePattern,
+    skills,
+    plan,
+    home,
+    checkIn,
+    signIn,
+  ];
+
+  /// Location of quiz question [step], counting from 1.
+  static String quiz(int step) => '/quiz/$step';
+
+  /// Location of the overview for the role with this [slug].
+  static String role(String slug) => '/roles/$slug';
+}

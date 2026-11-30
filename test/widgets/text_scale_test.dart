@@ -1,5 +1,7 @@
+import 'package:career_switch/features/errors/not_found_screen.dart';
 import 'package:career_switch/features/gallery/widget_gallery_screen.dart';
 import 'package:career_switch/features/onboarding/welcome_screen.dart';
+import 'package:career_switch/features/placeholders/placeholder_screen.dart';
 import 'package:career_switch/widgets/answer_option.dart';
 import 'package:career_switch/widgets/app_buttons.dart';
 import 'package:career_switch/widgets/app_card.dart';
@@ -58,4 +60,19 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+
+  final screens = <String, Widget>{
+    'Placeholder screen': const PlaceholderScreen(
+      title: '03 Quiz Q2 – Main tasks',
+      next: '/matches',
+    ),
+    'Not found screen': const NotFoundScreen(),
+  };
+
+  for (final MapEntry(key: name, value: screen) in screens.entries) {
+    testWidgets('$name does not overflow at 200% text', (tester) async {
+      await pumpInApp(tester, screen, textScale: 2, scroll: false);
+      expect(tester.takeException(), isNull);
+    });
+  }
 }
