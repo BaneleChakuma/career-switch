@@ -1,9 +1,11 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../router/routes.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_buttons.dart';
 
-/// Screen 01 in Figma. The quiz and sign-in routes are wired up in Sprint 2.
+/// Screen 01 in Figma.
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 
@@ -44,11 +46,14 @@ class WelcomeScreen extends StatelessWidget {
                       style: textTheme.bodyMedium,
                     ),
                     const Spacer(),
-                    PrimaryButton(label: 'Start the quiz', onPressed: () {}),
+                    PrimaryButton(
+                      label: 'Start the quiz',
+                      onPressed: () => context.push(Routes.quiz(1)),
+                    ),
                     const SizedBox(height: AppSpacing.gapSmall),
                     SecondaryButton(
                       label: 'I already have an account',
-                      onPressed: () {},
+                      onPressed: () => context.push(Routes.signIn),
                     ),
                   ],
                 ),
