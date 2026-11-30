@@ -27,3 +27,7 @@ android/app/upload-keystore.jks
 .env
 .env.*
 google-play-service-account.json
+
+# Build-time config (Supabase URL and keys). Only the example is committed.
+env/*.json
+!env/example.json

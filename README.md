@@ -24,18 +24,19 @@ Built with **Flutter** (Android first, then web) and **Supabase**.
 
 ## Run it locally
 
+The app needs backend config at build time. Copy `env/example.json` to `env/dev.json` and fill in the dev project's URL and publishable key (Supabase dashboard → Project Settings → API Keys). `env/*.json` is git-ignored, so keys are never committed.
+
 ```bash
 flutter pub get
-flutter run            # Android device or emulator
-flutter run -d chrome  # web
-flutter test           # unit and widget tests
+flutter run --dart-define-from-file=env/dev.json            # Android device or emulator
+flutter run -d chrome --dart-define-from-file=env/dev.json  # web
+flutter run --dart-define-from-file=env/prod.json           # against prod (careful: real users' data)
+flutter test                                                # unit and widget tests (no backend needed)
 ```
 
-Backend keys are passed at build time and are never committed:
+`ENV` inside the file picks the backend (`dev` or `prod`). Without the file the app stops at start-up with a message saying what's missing.
 
-```bash
-flutter run --dart-define=ENV=dev --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...
-```
+Add `--dart-define=GALLERY=true` to a debug run to open the widget gallery.
 
 ## Design
 

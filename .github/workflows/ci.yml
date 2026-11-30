@@ -72,9 +72,16 @@ jobs:
       - run: flutter pub get
         if: steps.platform.outputs.ready == 'true'
 
+      - name: Write dev config from secrets
+        if: steps.platform.outputs.ready == 'true'
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL_DEV }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY_DEV }}
+        run: tool/write_env.sh dev
+
       - name: Build debug APK
         if: steps.platform.outputs.ready == 'true'
-        run: flutter build apk --debug
+        run: flutter build apk --debug --dart-define-from-file=env/dev.json
 
       - uses: actions/upload-artifact@v4
         if: steps.platform.outputs.ready == 'true'
@@ -104,6 +111,13 @@ jobs:
       - run: flutter pub get
         if: steps.platform.outputs.ready == 'true'
 
+      - name: Write dev config from secrets
+        if: steps.platform.outputs.ready == 'true'
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL_DEV }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY_DEV }}
+        run: tool/write_env.sh dev
+
       - name: Build web release
         if: steps.platform.outputs.ready == 'true'
-        run: flutter build web --release
+        run: flutter build web --release --dart-define-from-file=env/dev.json
