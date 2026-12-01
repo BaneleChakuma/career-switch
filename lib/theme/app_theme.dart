@@ -97,6 +97,14 @@ class AppTheme {
           color: AppColors.ink,
           height: 1.3,
         ),
+        // Quiz questions.
+        headlineSmall: TextStyle(
+          letterSpacing: 0,
+          fontSize: 24,
+          fontWeight: FontWeight.w700,
+          color: AppColors.ink,
+          height: 1.25,
+        ),
         titleMedium: TextStyle(
           letterSpacing: 0,
           fontSize: 17,

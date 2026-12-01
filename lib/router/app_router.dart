@@ -6,11 +6,8 @@ import '../features/errors/not_found_screen.dart';
 import '../features/gallery/widget_gallery_screen.dart';
 import '../features/onboarding/welcome_screen.dart';
 import '../features/placeholders/placeholder_screen.dart';
+import '../features/quiz/presentation/quiz_question_screen.dart';
 import 'routes.dart';
-
-/// Placeholder quiz length so the flow can be walked through. Sprint 2
-/// replaces it with the number of questions in the quiz data.
-const int placeholderQuizLength = 8;
 
 /// Placeholder role for walking from Top matches to Role overview.
 /// Sprint 4 links each match card to its own role.
@@ -40,20 +37,9 @@ GoRouter createRouter({
           final step = int.tryParse(
             state.pathParameters[Routes.stepParam] ?? '',
           );
-          if (step == null || step < 1 || step > placeholderQuizLength) {
-            return const NotFoundScreen();
-          }
-          return PlaceholderScreen(
-            key: ValueKey(step),
-            title: switch (step) {
-              1 => '02 Quiz Q1 – Current job',
-              2 => '03 Quiz Q2 – Main tasks',
-              _ => 'Quiz Q$step',
-            },
-            next: step < placeholderQuizLength
-                ? Routes.quiz(step + 1)
-                : Routes.matches,
-          );
+          if (step == null) return const NotFoundScreen();
+          // The screen checks the upper bound once the quiz has loaded.
+          return QuizQuestionScreen(key: ValueKey(step), step: step);
         },
       ),
       GoRoute(
