@@ -1,14 +1,11 @@
 import 'package:career_switch/app.dart';
+import 'package:career_switch/features/onboarding/welcome_screen.dart';
 import 'package:career_switch/router/app_router.dart';
 import 'package:career_switch/router/routes.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Presses the Android system back button.
-Future<void> pressAndroidBack(WidgetTester tester) async {
-  await tester.binding.handlePopRoute();
-  await tester.pumpAndSettle();
-}
+import '../helpers/router.dart';
 
 Future<void> tapNext(WidgetTester tester) async {
   await tester.tap(find.text('Next'));
@@ -29,7 +26,7 @@ final flow = [
 ];
 
 void main() {
-  const welcomeHeadline = 'Switch into tech with a plan';
+  const welcomeHeadline = WelcomeScreen.headline;
 
   testWidgets('Start the quiz opens question 1, and back returns', (
     tester,
