@@ -1,0 +1,60 @@
+# Quiz content
+
+The clarity quiz is data, not code. Its wording, order and role tags live in `assets/quiz/questions.json`, so they can change after tester feedback without touching a widget. From story #10 the app loads and checks this file with `lib/features/quiz/domain/quiz_loader.dart`, and a unit test loads the real file on every CI run.
+
+## Shape
+
+```jsonc
+{
+  "version": 1,                       // bump when wording or scoring meaning changes
+  "roles": [
+    { "id": "qa", "name": "QA Tester", "summary": "Checks that apps and websites work…" }
+  ],
+  "sections": [                       // shown in this order
+    { "id": "why_you_want_to_switch", "title": "Why you want to switch" }
+  ],
+  "questions": [                      // asked in this order
+    {
+      "id": "q06",
+      "section": "work_you_d_enjoy",  // must match a section id
+      "type": "rating",               // "single" | "multi" | "rating"
+      "text": "Test a new app before launch and write down every bug you find.",
+      "hint": "How would you feel doing this as part of your job?",  // optional
+      "max": 3,                       // multi only, required there: most options a person can pick
+      "options": [
+        { "id": "q06_a", "label": "I'd enjoy it", "role": "qa", "weight": 2 },
+        { "id": "q06_b", "label": "Not sure" },
+        { "id": "q18_f", "label": "Something else", "other": true }
+      ]
+    }
+  ]
+}
+```
+
+| Field | Required | Meaning |
+|---|---|---|
+| `version` | yes | Integer. Saved with answers later, so old answers can be read with the right meaning. |
+| `roles[].id` | yes | Short slug used in option `role` tags (`qa`, `data`, `support`, `ux`, `dev`, `cyber`). |
+| `roles[].name`, `summary` | yes | Shown on the matches screen (#16). |
+| `sections[].id`, `title` | yes | `title` is shown above each question. |
+| `questions[].type` | yes | `single`: pick one. `multi`: pick up to `max`. `rating`: pick one on a short scale, usually with a `hint`. |
+| `questions[].hint` | no | Short helper line under the question. |
+| `questions[].max` | multi only | At least 1, and no more than the number of options. |
+| `options[].role` + `weight` | no | This answer counts towards that role. `weight` defaults to 1; rating questions use 2. Used for scoring in #15. Options with no role (such as "Not sure") count for nothing. |
+| `options[].other` | no | `true` shows an optional "What do you do?" text box (up to 120 characters) when picked. |
+
+## Rules the loader enforces
+
+A broken file fails loudly (a `QuizFormatException` naming the bad id) instead of showing a half-working quiz:
+
+- ids are unique: roles, sections, questions, and options across the whole file
+- every question's `section` exists, and every option's `role` exists
+- `type` is one of the three above; `multi` has a `max` between 1 and its option count
+- every question has at least 2 options
+- `weight`, if present, is a positive integer
+
+## Editing the questions
+
+1. Edit `assets/quiz/questions.json` and keep the plain-English style: no slang or idioms (many testers speak English as a second language).
+2. Run `flutter test test/features/quiz`. The real-asset test checks the file still loads and still has the expected number of questions. Update that number on purpose if you add or remove questions.
+3. If you change what an answer *means* (not just its spelling), bump `version`.

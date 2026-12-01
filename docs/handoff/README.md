@@ -6,6 +6,14 @@ One brief per sprint, written for whoever picks up the work next. That's usually
 |---|---|
 | 01: Foundations (30 Nov – 13 Dec 2026) | [sprint-01.md](sprint-01.md) |
 
+## Design reference
+
+The **clickable prototype** at https://claude.ai/artifact/4x3HdDz7JuUyUpVHQtWRtn is the source of truth for screens and flow (updated 1 Dec 2026). It covers Welcome, Log in, Forgot password, the 30-question clarity quiz and its matches, Sign up, Verify email, Home and Profile.
+
+The Figma file (`RkN5q9DKLiQih0TD7X0x1g`) is **out of date** for the quiz, log-in, sign-up and home screens. It was drawn for the old 8-question quiz and predates the auth screens. Keep using it for the shared components (`Button/Primary`, `Button/Secondary`, `Option`). Where the two disagree, follow the prototype.
+
+Quiz wording lives in `assets/quiz/questions.json` (schema: [docs/QUIZ_CONTENT.md](../QUIZ_CONTENT.md)), never in widgets or the prototype's script.
+
 ## Setting up the Claude CLI in VS Code (one time)
 
 You run Claude Code as the **CLI** inside VS Code's integrated terminal (`` Ctrl+` ``).
@@ -35,7 +43,7 @@ claude mcp add --scope user --transport http context7 https://mcp.context7.com/m
 # Supabase: projects, SQL, migrations, Edge Functions, logs
 claude mcp add --scope user --transport http supabase https://mcp.supabase.com/mcp
 
-# Figma: read the wireframes and components
+# Figma: read the shared components (screens are outdated; see Design reference above)
 claude mcp add --scope user --transport http figma https://mcp.figma.com/mcp
 
 # From Sprint 4: crash reports and analytics

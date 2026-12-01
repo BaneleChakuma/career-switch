@@ -8,7 +8,8 @@ A Flutter app (Android first, web later) that helps people switch into tech. Flo
 
 - Owner and only developer: **Banele Chakuma** (`@BaneleChakuma`), a WeThinkCode_ student doing a Flutter/Dart elective with unit testing. Explain *why* when you make a non-obvious choice; this is also a learning project.
 - Stack: Flutter (stable), Dart 3, `material_ui`, Supabase (Postgres, Auth, Edge Functions in TypeScript), PostHog, Sentry, OneSignal, Vercel (web, from Sprint 13), GitHub Actions.
-- Design: Figma file "Career Switch App — Wireframes" (`RkN5q9DKLiQih0TD7X0x1g`): 9 screens plus `Button/Primary`, `Button/Secondary` and `Option` components. It's minimalist with one accent colour, growth teal `#0F766E`.
+- Design: the **clickable prototype** (https://claude.ai/artifact/4x3HdDz7JuUyUpVHQtWRtn) is the design reference for screen flow and layout: Welcome, Log in, Forgot password, the clarity quiz (30 questions in 6 sections) and its matches, Sign up, Verify email, Home and Profile. It's minimalist with one accent colour, growth teal `#0F766E`.
+- The Figma file "Career Switch App — Wireframes" (`RkN5q9DKLiQih0TD7X0x1g`) is **out of date** for the quiz, log-in, sign-up and home screens: it predates the 30-question quiz and has no auth screens. Still use it for the shared components (`Button/Primary`, `Button/Secondary`, `Option`). Where Figma and the prototype disagree, the prototype wins.
 
 ## Planning lives on GitHub
 
@@ -53,7 +54,8 @@ Use the most specific tool available, roughly in this order. Run `/mcp` to see w
 | Dart and Flutter analysis, pub, tests, hot reload | **Dart & Flutter MCP server** (`dart mcp-server`) | Better than parsing CLI output: it gives structured analyzer errors and package search, and can drive a running app |
 | Up-to-date package docs (go_router, supabase_flutter, material_ui…) | **Context7 MCP** | Use it before writing code against any package API; Flutter has moved fast |
 | Database, auth, Edge Functions, migrations | **Supabase MCP** | Use it on the **dev** project only. Schema changes always go in `supabase/migrations/` via `supabase migration new`, never ad-hoc SQL on prod |
-| Designs | **Figma MCP** (`get_design_context`, `get_screenshot`) | File key `RkN5q9DKLiQih0TD7X0x1g`. Check widgets against the components page |
+| Screen designs and flow | **Clickable prototype** (Artifact tool, `read` the link) | https://claude.ai/artifact/4x3HdDz7JuUyUpVHQtWRtn: one artboard per screen under `project/*.dc.html`. Quiz *content* comes from `assets/quiz/questions.json`, not the prototype's script |
+| Shared components | **Figma MCP** (`get_design_context`, `get_screenshot`) | File key `RkN5q9DKLiQih0TD7X0x1g`. Use the components page only: the screens are **outdated** for quiz, log-in, sign-up and home |
 | Crashes (from Sprint 4) | **Sentry MCP** | |
 | Analytics (from Sprint 4) | **PostHog MCP** | |
 | Builds and releases | GitHub Actions (`ci.yml`, `release-android.yml`) | Bitrise and BrowserStack connectors exist on Banele's Claude account but aren't used in this repo. Don't add a second CI system |
