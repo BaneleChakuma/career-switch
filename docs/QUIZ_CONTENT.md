@@ -1,6 +1,6 @@
 # Quiz content
 
-The clarity quiz is data, not code. Its wording, order and role tags live in `assets/quiz/questions.json`, so they can change after tester feedback without touching a widget. From story #10 the app loads and checks this file with `lib/features/quiz/domain/quiz_loader.dart`, and a unit test loads the real file on every CI run.
+The clarity quiz is data, not code. Its wording, order and role tags live in `assets/quiz/questions.json`, so they can change after tester feedback without touching a widget. The app loads it with `loadQuiz` (`lib/features/quiz/data/quiz_repository.dart`) and checks it with `parseQuiz` (`lib/features/quiz/domain/quiz_parser.dart`, pure Dart). A unit test loads the real file on every CI run.
 
 ## Shape
 
