@@ -28,8 +28,9 @@ class AppSpacing {
   static const double gapTiny = 8;
   static const double gapHairline = 6;
 
-  // Logo placeholder on the Welcome screen.
+  // Logo on the Welcome screen (rounded square, icon inside).
   static const double logoSize = 56;
+  static const double logoIconSize = 30;
 
   // Radii
   static const double radius = 14;
