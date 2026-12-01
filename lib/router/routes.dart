@@ -33,7 +33,7 @@ class Routes {
   /// 09 Weekly check-in.
   static const String checkIn = '/check-in';
 
-  /// Sign-in (no Figma frame yet; built with accounts in Sprint 5).
+  /// Sign-in. Shows a coming-soon screen until accounts ship in Sprint 5.
   static const String signIn = '/sign-in';
 
   /// Debug-only widget gallery (see `showWidgetGallery`).
