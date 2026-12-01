@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/auth/sign_in_coming_soon_screen.dart';
 import '../features/errors/not_found_screen.dart';
 import '../features/gallery/widget_gallery_screen.dart';
 import '../features/onboarding/welcome_screen.dart';
@@ -97,7 +98,7 @@ GoRouter createRouter({
       ),
       GoRoute(
         path: Routes.signIn,
-        builder: (context, state) => const PlaceholderScreen(title: 'Sign in'),
+        builder: (context, state) => const SignInComingSoonScreen(),
       ),
       if (includeGallery)
         GoRoute(
