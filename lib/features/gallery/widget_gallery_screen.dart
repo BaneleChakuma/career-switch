@@ -80,6 +80,17 @@ class _WidgetGalleryScreenState extends State<WidgetGalleryScreen> {
           const ProgressBar(value: 0),
           const SizedBox(height: AppSpacing.gap),
           const ProgressBar(value: 1),
+          section('Crash reporting (#20)'),
+          Text(
+            'Throws an error so you can check it reaches Sentry. Say yes to '
+            '"Help us improve" first, and run with SENTRY_DSN set.',
+            style: textTheme.bodySmall,
+          ),
+          const SizedBox(height: AppSpacing.gapTiny),
+          SecondaryButton(
+            label: 'Send a test crash',
+            onPressed: () => throw StateError('Test crash from the gallery'),
+          ),
         ],
       ),
     );

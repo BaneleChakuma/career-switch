@@ -3,6 +3,8 @@
 # Used by CI, where the values come from GitHub secrets:
 #   SUPABASE_URL=... SUPABASE_PUBLISHABLE_KEY=... tool/write_env.sh dev
 # Then build with: --dart-define-from-file=env/dev.json
+# SENTRY_DSN and POSTHOG_KEY are optional: without them, crash reports and
+# analytics are off in that build.
 set -euo pipefail
 
 env_name="${1:?usage: tool/write_env.sh dev|prod}"
@@ -26,7 +28,10 @@ jq -n \
   --arg env "$env_name" \
   --arg url "$SUPABASE_URL" \
   --arg key "$SUPABASE_PUBLISHABLE_KEY" \
-  '{ENV: $env, SUPABASE_URL: $url, SUPABASE_PUBLISHABLE_KEY: $key}' \
+  --arg sentry "${SENTRY_DSN:-}" \
+  --arg posthog "${POSTHOG_KEY:-}" \
+  '{ENV: $env, SUPABASE_URL: $url, SUPABASE_PUBLISHABLE_KEY: $key,
+    SENTRY_DSN: $sentry, POSTHOG_KEY: $posthog}' \
   >"env/$env_name.json"
 # Never print the values: CI logs are public.
 echo "Wrote env/$env_name.json"

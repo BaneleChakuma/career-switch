@@ -11,6 +11,7 @@ import 'features/privacy/presentation/consent_session.dart';
 import 'features/quiz/data/quiz_draft_store.dart';
 import 'features/quiz/data/quiz_repository.dart';
 import 'features/quiz/presentation/quiz_session.dart';
+import 'observability/analytics.dart';
 import 'router/app_router.dart';
 import 'router/routes.dart';
 import 'theme/app_theme.dart';
@@ -28,6 +29,7 @@ class CareerSwitchApp extends StatefulWidget {
     this.regionSession,
     this.resultsContent,
     this.consentSession,
+    this.analytics = const NoAnalytics(),
   });
 
   /// Where the app opens. Tests use it to start on a given screen.
@@ -50,6 +52,10 @@ class CareerSwitchApp extends StatefulWidget {
   /// Privacy wording and consent decisions (#18). Null loads the bundled
   /// wording and the decisions saved on the phone.
   final ConsentSession? consentSession;
+
+  /// Where screens send analytics events (#19). Sends nothing by default;
+  /// main() passes PostHog behind the consent check.
+  final Analytics analytics;
 
   @override
   State<CareerSwitchApp> createState() => _CareerSwitchAppState();
@@ -106,11 +112,14 @@ class _CareerSwitchAppState extends State<CareerSwitchApp> {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       routerConfig: _router,
-      builder: (context, child) => ConsentScope(
-        session: _consentSession,
-        child: QuizScope(
-          session: _quizSession,
-          child: RegionScope(session: _regionSession, child: child!),
+      builder: (context, child) => AnalyticsScope(
+        analytics: widget.analytics,
+        child: ConsentScope(
+          session: _consentSession,
+          child: QuizScope(
+            session: _quizSession,
+            child: RegionScope(session: _regionSession, child: child!),
+          ),
         ),
       ),
     );

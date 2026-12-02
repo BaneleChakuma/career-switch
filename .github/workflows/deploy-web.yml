@@ -44,6 +44,8 @@ jobs:
           TARGET: ${{ github.event_name == 'pull_request' && 'dev' || 'prod' }}
           SUPABASE_URL: ${{ github.event_name == 'pull_request' && secrets.SUPABASE_URL_DEV || secrets.SUPABASE_URL_PROD }}
           SUPABASE_PUBLISHABLE_KEY: ${{ github.event_name == 'pull_request' && secrets.SUPABASE_PUBLISHABLE_KEY_DEV || secrets.SUPABASE_PUBLISHABLE_KEY_PROD }}
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+          POSTHOG_KEY: ${{ secrets.POSTHOG_KEY }}
         run: |
           tool/write_env.sh "$TARGET"
           cp "env/$TARGET.json" env/build.json
