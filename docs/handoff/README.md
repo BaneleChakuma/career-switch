@@ -40,8 +40,9 @@ claude mcp add --scope user --transport stdio dart -- dart mcp-server
 # Up-to-date docs for any package (go_router, supabase_flutter, material_ui...)
 claude mcp add --scope user --transport http context7 https://mcp.context7.com/mcp
 
-# Supabase: projects, SQL, migrations, Edge Functions, logs
-claude mcp add --scope user --transport http supabase https://mcp.supabase.com/mcp
+# Supabase: scoped to the dev project and read-only (#128, docs/SECURITY.md).
+# Schema changes go through migration files, never ad-hoc SQL.
+claude mcp add --scope user --transport http supabase "https://mcp.supabase.com/mcp?project_ref=lcpvejhvsoxxohsjesgg&read_only=true"
 
 # Figma: read the shared components (screens are outdated; see Design reference above)
 claude mcp add --scope user --transport http figma https://mcp.figma.com/mcp
