@@ -38,13 +38,17 @@ abstract interface class RegionStore {
 /// straight to the platform store, with no in-memory cache that could go
 /// stale. Only the region id is stored, never a location.
 class SharedPreferencesRegionStore implements RegionStore {
-  SharedPreferencesRegionStore([SharedPreferencesAsync? prefs])
-      : _prefs = prefs ?? SharedPreferencesAsync();
+  SharedPreferencesRegionStore([this._injected]);
 
   /// Never rename: saved choices would be lost.
   static const String key = 'region';
 
-  final SharedPreferencesAsync _prefs;
+  final SharedPreferencesAsync? _injected;
+
+  // Created on first use, not in the constructor: building the app (as
+  // widget tests do) must not need the platform plugin.
+  late final SharedPreferencesAsync _prefs =
+      _injected ?? SharedPreferencesAsync();
 
   @override
   Future<Region?> read() async => Region.fromId(await _prefs.getString(key));
