@@ -8,7 +8,7 @@ One brief per sprint, written for whoever picks up the work next. That's usually
 
 ## Design reference
 
-The **clickable prototype** at https://claude.ai/artifact/4x3HdDz7JuUyUpVHQtWRtn is the source of truth for screens and flow (updated 1 Dec 2026). It covers Welcome, Log in, Forgot password, the 30-question clarity quiz and its matches, Sign up, Verify email, Home and Profile.
+The **clickable prototype** at https://claude.ai/artifact/4x3HdDz7JuUyUpVHQtWRtn is the source of truth for screens and flow (updated 1 Dec 2026). It covers Welcome, Log in, Forgot password, the 32-question clarity quiz and its matches, Sign up, Verify email, Home and Profile.
 
 The Figma file (`RkN5q9DKLiQih0TD7X0x1g`) is **out of date** for the quiz, log-in, sign-up and home screens. It was drawn for the old 8-question quiz and predates the auth screens. Keep using it for the shared components (`Button/Primary`, `Button/Secondary`, `Option`). Where the two disagree, follow the prototype.
 
