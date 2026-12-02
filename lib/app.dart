@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import 'features/matching/data/results_repository.dart';
 import 'features/pay/data/pay_repository.dart';
 import 'features/pay/presentation/region_session.dart';
+import 'features/privacy/data/consent_store.dart';
+import 'features/privacy/presentation/consent_session.dart';
 import 'features/quiz/data/quiz_draft_store.dart';
 import 'features/quiz/data/quiz_repository.dart';
 import 'features/quiz/presentation/quiz_session.dart';
@@ -25,6 +27,7 @@ class CareerSwitchApp extends StatefulWidget {
     this.quizSession,
     this.regionSession,
     this.resultsContent,
+    this.consentSession,
   });
 
   /// Where the app opens. Tests use it to start on a given screen.
@@ -43,6 +46,10 @@ class CareerSwitchApp extends StatefulWidget {
   /// normal case) loads the bundled files; tests pass content read from
   /// disk, because assets can't load inside a widget test's fake clock.
   final Future<ResultsContent>? resultsContent;
+
+  /// Privacy wording and consent decisions (#18). Null loads the bundled
+  /// wording and the decisions saved on the phone.
+  final ConsentSession? consentSession;
 
   @override
   State<CareerSwitchApp> createState() => _CareerSwitchAppState();
@@ -77,9 +84,16 @@ class _CareerSwitchAppState extends State<CareerSwitchApp> {
         store: SharedPreferencesRegionStore(),
       );
 
+  late final ConsentSession _consentSession = widget.consentSession ??
+      ConsentSession(
+        content: loadPrivacyContent(rootBundle),
+        store: SharedPreferencesConsentStore(),
+      );
+
   @override
   void dispose() {
     _router.dispose();
+    _consentSession.dispose();
     _quizSession.dispose();
     _regionSession.dispose();
     super.dispose();
@@ -92,9 +106,12 @@ class _CareerSwitchAppState extends State<CareerSwitchApp> {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       routerConfig: _router,
-      builder: (context, child) => QuizScope(
-        session: _quizSession,
-        child: RegionScope(session: _regionSession, child: child!),
+      builder: (context, child) => ConsentScope(
+        session: _consentSession,
+        child: QuizScope(
+          session: _quizSession,
+          child: RegionScope(session: _regionSession, child: child!),
+        ),
       ),
     );
   }

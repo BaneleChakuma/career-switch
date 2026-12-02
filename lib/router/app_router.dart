@@ -6,6 +6,7 @@ import '../features/errors/not_found_screen.dart';
 import '../features/gallery/widget_gallery_screen.dart';
 import '../features/matching/data/results_repository.dart';
 import '../features/matching/presentation/top_matches_screen.dart';
+import '../features/privacy/presentation/privacy_policy_screen.dart';
 import '../features/onboarding/welcome_screen.dart';
 import '../features/pay/presentation/region_step_screen.dart';
 import '../features/placeholders/placeholder_screen.dart';
@@ -95,6 +96,10 @@ GoRouter createRouter({
       GoRoute(
         path: Routes.signIn,
         builder: (context, state) => const SignInComingSoonScreen(),
+      ),
+      GoRoute(
+        path: Routes.privacy,
+        builder: (context, state) => const PrivacyPolicyScreen(),
       ),
       if (includeGallery)
         GoRoute(

@@ -1,0 +1,78 @@
+{
+  "policyVersion": 1,
+  "updated": "December 2026",
+  "responsibleParty": "Banele Chakuma",
+  "contactEmail": "",
+  "contactMissing": "a privacy email address (coming before launch)",
+  "privacyLink": "Privacy policy",
+  "analyticsSheet": {
+    "title": "Help us improve Career Switch?",
+    "body": "If you say yes, the app sends anonymous information about how it's used, like which question someone stopped at, and a report if it crashes. It never sends your answers, your name or anything you type.",
+    "accept": "Yes, I'll help",
+    "decline": "No thanks",
+    "note": "You can change this later. Either way, the quiz works the same."
+  },
+  "saveSheet": {
+    "title": "Save your results?",
+    "body": "To keep your plan, we'll store your quiz results, chosen role and progress with your account. They're stored by Supabase in London, UK, because there's no data centre in Africa yet. Only you can see them, and you can delete them at any time.",
+    "accept": "Agree and continue",
+    "decline": "Not now",
+    "declined": "No problem. Your results stay on this phone."
+  },
+  "policy": {
+    "title": "Privacy policy",
+    "sections": [
+      {
+        "heading": "Who we are",
+        "paragraphs": [
+          "Career Switch helps people move into tech jobs. It's built and run by {responsibleParty}, a student developer in South Africa, who is responsible for your information under the Protection of Personal Information Act (POPIA).",
+          "Questions, or a request about your information: {contact}."
+        ]
+      },
+      {
+        "heading": "What stays on your phone",
+        "paragraphs": [
+          "Your quiz answers, the region you picked for pay and your privacy choices are saved on your phone only. They don't leave it unless you agree to save your results.",
+          "Uninstalling the app deletes them."
+        ]
+      },
+      {
+        "heading": "If you save your results",
+        "paragraphs": [
+          "We ask first. If you agree, we store your email address, your quiz results, the role you choose and your progress, so you can carry on later and on other devices.",
+          "We use them only to run your plan. We never sell them or show them to employers without asking you.",
+          "They're stored by Supabase in London, UK. Supabase has no data centre in Africa yet. UK law protects personal information in much the same way as POPIA."
+        ]
+      },
+      {
+        "heading": "If you help us improve the app",
+        "paragraphs": [
+          "We ask first, and the app works the same if you say no.",
+          "If you say yes, we collect anonymous usage events through PostHog, such as \"quiz started\" or \"question 12 answered\", with the question number only, never your answer. If the app crashes, Sentry receives a report with the error, the app version and the type of phone.",
+          "These never include your name, email address, quiz answers or anything you type."
+        ]
+      },
+      {
+        "heading": "How long we keep it",
+        "paragraphs": [
+          "Saved results: until you delete them or your account.",
+          "Usage events: up to 1 year. Crash reports: up to 90 days."
+        ]
+      },
+      {
+        "heading": "Your rights",
+        "paragraphs": [
+          "You can ask to see, correct or delete your information, and change your mind about any choice at any time.",
+          "If you're unhappy with how we handle your information, you can complain to the Information Regulator of South Africa at inforegulator.org.za."
+        ]
+      },
+      {
+        "heading": "Changes",
+        "paragraphs": [
+          "If we change what we collect, we'll update this policy and ask you again before collecting anything new.",
+          "Last updated: {updated} (version {version})."
+        ]
+      }
+    ]
+  }
+}

@@ -10,6 +10,9 @@ import '../../pay/domain/pay_copy.dart';
 import '../../pay/domain/region.dart';
 import '../../pay/presentation/pay_lines.dart';
 import '../../pay/presentation/region_session.dart';
+import '../../privacy/domain/consent.dart';
+import '../../privacy/presentation/consent_session.dart';
+import '../../privacy/presentation/consent_sheet.dart';
 import '../../quiz/presentation/quiz_session.dart';
 import '../data/results_repository.dart';
 import '../domain/match_results.dart';
@@ -279,13 +282,37 @@ class _MatchCard extends StatelessWidget {
                 ),
                 textStyle: textTheme.labelLarge,
               ),
-              onPressed: () => context.push(Routes.signIn),
+              onPressed: () => _startPlan(context),
               child: Text(startPlan),
             ),
           ),
         ],
       ),
     );
+  }
+}
+
+/// "Start this plan" saves results with an account, so it asks first
+/// (#18). Saying no keeps everything on the phone.
+Future<void> _startPlan(BuildContext context) async {
+  final agreed = await askConsent(
+    context,
+    ConsentPurpose.saveData,
+    askAgainIfDeclined: true,
+  );
+  if (!context.mounted) return;
+  if (agreed) {
+    await context.push(Routes.signIn);
+    return;
+  }
+  final session = ConsentScope.read(context);
+  final declined = session.record.decisionFor(ConsentPurpose.saveData);
+  final note = session.content?.saveSheet.declined;
+  // Only after an actual "Not now", not when the sheet was just closed.
+  if (declined != null && !declined.granted && note != null) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(note)));
   }
 }
 

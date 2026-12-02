@@ -4,6 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../router/routes.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_buttons.dart';
+import '../privacy/domain/consent.dart';
+import '../privacy/presentation/consent_session.dart';
+import '../privacy/presentation/consent_sheet.dart';
 import '../quiz/presentation/quiz_session.dart';
 
 /// 01 Welcome, from the clickable prototype (the design reference since
@@ -41,6 +44,7 @@ class WelcomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final session = QuizScope.maybeOf(context);
+    final privacyLink = ConsentScope.maybeOf(context)?.content?.privacyLink;
     final resume = session != null &&
         session.status == QuizLoadStatus.ready &&
         session.hasUnfinishedQuiz;
@@ -88,7 +92,8 @@ class WelcomeScreen extends StatelessWidget {
                       const SizedBox(height: AppSpacing.gapSmall),
                       PrimaryButton(
                         label: continueQuizLabel,
-                        onPressed: () => context.push(
+                        onPressed: () => _openQuiz(
+                          context,
                           Routes.quizResumed(session.resumeStep),
                         ),
                       ),
@@ -100,7 +105,7 @@ class WelcomeScreen extends StatelessWidget {
                     ] else
                       PrimaryButton(
                         label: startQuizLabel,
-                        onPressed: () => context.push(Routes.quiz(1)),
+                        onPressed: () => _openQuiz(context, Routes.quiz(1)),
                       ),
                     const SizedBox(height: AppSpacing.gapSmall),
                     SecondaryButton(
@@ -113,6 +118,11 @@ class WelcomeScreen extends StatelessWidget {
                       style: textTheme.bodySmall,
                       textAlign: TextAlign.center,
                     ),
+                    if (privacyLink != null)
+                      AppTextButton(
+                        label: privacyLink,
+                        onPressed: () => context.push(Routes.privacy),
+                      ),
                   ],
                 ),
               ),
@@ -132,7 +142,15 @@ Future<void> _startAgain(BuildContext context, QuizSession session) async {
   );
   if (confirmed != true || !context.mounted) return;
   session.reset();
-  await context.push(Routes.quiz(1));
+  await _openQuiz(context, Routes.quiz(1));
+}
+
+/// Asks once whether anonymous usage data may be sent (#18), so the quiz
+/// funnel (#19) only ever counts people who said yes. The quiz opens
+/// whatever the answer.
+Future<void> _openQuiz(BuildContext context, String location) async {
+  await askConsent(context, ConsentPurpose.analytics);
+  if (context.mounted) await context.push(location);
 }
 
 class _StartAgainDialog extends StatelessWidget {

@@ -43,6 +43,9 @@ class Routes {
   /// Sign-in. Shows a coming-soon screen until accounts ship in Sprint 5.
   static const String signIn = '/sign-in';
 
+  /// The privacy policy (#18).
+  static const String privacy = '/privacy';
+
   /// Debug-only widget gallery (see `showWidgetGallery`).
   static const String gallery = '/gallery';
 
@@ -64,6 +67,7 @@ class Routes {
     home,
     checkIn,
     signIn,
+    privacy,
   ];
 
   /// Location of quiz question [step], counting from 1.

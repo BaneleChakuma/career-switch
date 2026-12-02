@@ -7,6 +7,7 @@ import 'package:career_switch/widgets/answer_option.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../../helpers/test_privacy.dart';
 
 /// The real quiz file, through the real screens, at 200% text on a
 /// small phone: every question must be reachable and nothing may overflow.
@@ -25,7 +26,10 @@ void main() {
     // loaded with runAsync and handed to the app ready.
     final quiz = await tester.runAsync(() => loadQuiz(rootBundle));
     await tester.pumpWidget(
-      CareerSwitchApp(quizSession: QuizSession.ready(quiz!)),
+      CareerSwitchApp(
+        consentSession: decidedConsent(),
+        quizSession: QuizSession.ready(quiz!),
+      ),
     );
     await tester.pumpAndSettle();
     // At 200% text Welcome scrolls, so bring the button into view first.

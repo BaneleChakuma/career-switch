@@ -48,6 +48,10 @@ jobs:
       - name: Run tests before release
         run: flutter test
 
+      # Content a public build must have, such as the privacy contact (#18).
+      - name: Check release content
+        run: dart run tool/check_release_content.dart
+
       # A debug-signed bundle would be rejected by Play, so stop early with a
       # clear message instead of building one.
       - name: Require the upload keystore

@@ -14,6 +14,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/router.dart';
 import '../../helpers/test_quiz.dart';
+import '../../helpers/test_privacy.dart';
 
 /// #121: an unfinished quiz can be continued from Welcome.
 void main() {
@@ -33,7 +34,12 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
     final session = QuizSession(Future.value(quiz), store: store);
-    await tester.pumpWidget(CareerSwitchApp(quizSession: session));
+    await tester.pumpWidget(
+      CareerSwitchApp(
+        consentSession: decidedConsent(),
+        quizSession: session,
+      ),
+    );
     await tester.pumpAndSettle();
     return session;
   }
@@ -80,7 +86,11 @@ void main() {
       store: savedAfterQuestion1(),
     );
     await tester.pumpWidget(
-      CareerSwitchApp(quizSession: session, initialLocation: Routes.quiz(1)),
+      CareerSwitchApp(
+        consentSession: decidedConsent(),
+        quizSession: session,
+        initialLocation: Routes.quiz(1),
+      ),
     );
     await tester.pumpAndSettle();
 
