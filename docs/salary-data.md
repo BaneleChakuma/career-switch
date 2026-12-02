@@ -29,6 +29,8 @@ These roles show **"Pay range coming soon"**. Their entry in `roles.json` is the
 | UX Designer | PayScale UX Designer, <1 year: R17,088/mo (24 salaries, Aug 2026). | Only one publisher. Indeed's UX page covers all levels (15 salaries) with no junior figure. |
 | Cybersecurity Analyst | PayScale entry-level page: median R195k/yr (41 profiles), last updated Mar 2023. | Out of date, and every other figure has fewer than 10 salaries: Indeed 5, Indeed "SOC analyst" 4, PayScale Information Security Analyst <1 year 5. |
 
+**Explore roles** (#151) aren't researched yet. They may leave out `salaryZar` entirely and show "Pay range coming soon" (only core roles must carry the explicit marker). Research them when it's easy, using the same rules. Don't block on it.
+
 Career blogs and recruiter salary guides were left out on purpose: they don't say how many salaries they're based on.
 
 ## The sample-size rule
