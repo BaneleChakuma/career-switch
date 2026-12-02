@@ -7,7 +7,7 @@ import 'package:career_switch/features/quiz/domain/quiz_answers.dart';
 import 'package:career_switch/features/quiz/domain/quiz_parser.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Realistic people answering the real 30 questions. Each answers like a
+/// Realistic people answering every real question. Each answers like a
 /// real person would: mostly in one direction, with a few answers that
 /// point elsewhere, and "not sure" where it fits. If a wording or weight
 /// change in assets/quiz/questions.json moves someone out of their top 3,
@@ -29,49 +29,49 @@ const _personas = [
     'q01_b', 'q02_a', 'q03_b', 'q04_b', 'q05_a', //
     'q06_a', 'q07_b', 'q08_b', 'q09_c', 'q10_c', 'q11_b', 'q12_a',
     'q13_a', 'q14_a', 'q15_a', 'q16_a', 'q17_a',
-    'q18_b', 'q19_b', 'q19_a', 'q20_a', 'q21_c',
+    'q18_b', 'q19_b', 'q19_a', 'q20_a', 'q21_c', 'q31_b',
     'q22_a', 'q23_a', 'q24_c', 'q25_a',
-    'q26_b', 'q27_e', 'q28_a', 'q29_b', 'q30_b',
+    'q26_b', 'q27_e', 'q28_a', 'q29_b', 'q32_a', 'q30_b',
   ]),
   _Persona('Sipho, retail and customer service', 'support', [
     'q01_a', 'q02_a', 'q03_c', 'q04_a', 'q05_c', //
     'q06_b', 'q07_c', 'q08_a', 'q09_b', 'q10_c', 'q11_b', 'q12_c',
     'q13_c', 'q14_c', 'q15_a', 'q16_e', 'q17_b',
-    'q18_a', 'q19_a', 'q19_d', 'q20_a', 'q21_b',
+    'q18_a', 'q19_a', 'q19_d', 'q20_a', 'q21_b', 'q31_a',
     'q22_d', 'q23_c', 'q24_b', 'q25_a',
-    'q26_b', 'q27_a', 'q28_a', 'q29_b', 'q29_d', 'q30_a',
+    'q26_b', 'q27_a', 'q28_a', 'q29_b', 'q29_d', 'q32_a', 'q30_a',
   ]),
   _Persona('Lerato, student who has built small things', 'dev', [
     'q01_d', 'q02_a', 'q03_e', 'q04_e', 'q05_e', //
     'q06_b', 'q07_b', 'q08_c', 'q09_b', 'q10_a', 'q11_b', 'q12_a',
     'q13_d', 'q14_b', 'q15_a', 'q16_d', 'q17_e',
-    'q18_d', 'q19_e', 'q19_c', 'q20_c', 'q21_c',
+    'q18_d', 'q19_e', 'q19_c', 'q20_c', 'q21_c', 'q31_c',
     'q22_c', 'q23_b', 'q24_a', 'q25_b',
-    'q26_d', 'q27_c', 'q28_c', 'q29_a', 'q29_b', 'q30_c',
+    'q26_d', 'q27_c', 'q28_c', 'q29_a', 'q29_b', 'q32_b', 'q30_c',
   ]),
   _Persona('Ayanda, bookkeeper who lives in spreadsheets', 'data', [
     'q01_b', 'q02_a', 'q03_b', 'q04_b', 'q05_b', //
     'q06_b', 'q07_a', 'q08_c', 'q09_c', 'q10_b', 'q11_b', 'q12_a',
     'q13_b', 'q14_a', 'q15_b', 'q16_b', 'q17_c',
-    'q18_b', 'q19_b', 'q19_e', 'q20_a', 'q21_e',
+    'q18_b', 'q19_b', 'q19_e', 'q20_a', 'q21_e', 'q31_d',
     'q22_f', 'q23_a', 'q24_c', 'q25_b',
-    'q26_c', 'q27_d', 'q28_b', 'q29_a', 'q29_b', 'q30_c',
+    'q26_c', 'q27_d', 'q28_b', 'q29_a', 'q29_b', 'q32_c', 'q30_c',
   ]),
   _Persona('Nomsa, runs social media for a small shop', 'ux', [
     'q01_c', 'q02_a', 'q03_d', 'q04_e', 'q05_d', //
     'q06_c', 'q07_b', 'q08_b', 'q09_a', 'q10_b', 'q11_c', 'q12_c',
     'q13_a', 'q14_d', 'q15_d', 'q16_e', 'q17_d',
-    'q18_a', 'q19_c', 'q19_a', 'q20_b', 'q21_b',
+    'q18_a', 'q19_c', 'q19_a', 'q20_b', 'q21_b', 'q31_a',
     'q22_b', 'q23_d', 'q24_a', 'q25_d',
-    'q26_b', 'q27_e', 'q28_a', 'q29_b', 'q30_d',
+    'q26_b', 'q27_e', 'q28_a', 'q29_b', 'q32_b', 'q30_d',
   ]),
   _Persona('Kagiso, bank fraud desk', 'cyber', [
     'q01_c', 'q02_a', 'q03_a', 'q04_b', 'q05_f', //
     'q06_b', 'q07_b', 'q08_c', 'q09_c', 'q10_b', 'q11_a', 'q12_a',
     'q13_e', 'q14_a', 'q15_a', 'q16_c', 'q17_f',
-    'q18_b', 'q19_f', 'q19_b', 'q20_b', 'q21_c',
+    'q18_b', 'q19_f', 'q19_b', 'q20_b', 'q21_c', 'q31_c',
     'q22_a', 'q23_b', 'q24_b', 'q25_d',
-    'q26_c', 'q27_c', 'q28_b', 'q29_a', 'q30_c',
+    'q26_c', 'q27_c', 'q28_b', 'q29_a', 'q32_b', 'q30_c',
   ]),
 ];
 

@@ -55,6 +55,8 @@ A broken file fails loudly (a `QuizFormatException` naming the bad id) instead o
 
 ## Editing the questions
 
-1. Edit `assets/quiz/questions.json` and keep the plain-English style: no slang or idioms (many testers speak English as a second language).
+1. Edit `assets/quiz/questions.json` and keep the plain-English style: no slang or idioms (many testers speak English as a second language). Plain English wins over any earlier wording, including the prototype's.
+   - Question and option ids are stable keys, not positions: saved answers and the persona tests refer to them. A new question gets the next unused id (q31, q32…) wherever it sits in the order; don't renumber the others.
 2. Run `flutter test test/features/quiz`. The real-asset test checks the file still loads and still has the expected number of questions. Update that number on purpose if you add or remove questions.
-3. If you change what an answer *means* (not just its spelling), bump `version`.
+3. If you change what an answer *means* (not just its spelling), bump `version`. A saved, unfinished quiz from an older version starts fresh (#121).
+4. **This file is the source of truth.** The [clickable prototype](https://claude.ai/artifact/4x3HdDz7JuUyUpVHQtWRtn) (`project/Quiz-Q1.dc.html`) follows it, not the other way round: after a wording change, update the prototype's question list to match.
