@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -6,6 +7,15 @@ import '../../tool/supabase_guard.dart';
 
 /// The template every user table starts from must pass, unchanged.
 final template = File('supabase/templates/user_table.sql').readAsStringSync();
+
+/// A JWT-shaped string for [role], built at run time so this file never
+/// holds one (the guard scans every tracked file, this one included).
+String jwt(String role) {
+  String part(Object json) =>
+      base64Url.encode(utf8.encode(jsonEncode(json))).replaceAll('=', '');
+  return '${part({'alg': 'HS256'})}.'
+      '${part({'iss': 'supabase', 'role': role})}.sig';
+}
 
 List<String> rules(String sql) =>
     [for (final p in checkMigration(sql)) p.split(':').first];
@@ -129,11 +139,10 @@ void main() {
   group('secret keys', () {
     test('a secret key or service_role JWT is found', () {
       expect(containsSecretKey('key = sb_secret_${'a' * 30}'), isTrue);
+      expect(jwt('service_role'), startsWith('eyJ'));
       // A JWT whose payload is {"role":"service_role", ...}.
       expect(
-        containsSecretKey(
-          'eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJvbGUiOiJzZXJ2aWNlX3JvbGUifQ.sig',
-        ),
+        containsSecretKey(jwt('service_role')),
         isTrue,
       );
     });
@@ -142,9 +151,7 @@ void main() {
       expect(containsSecretKey('sb_publishable_abc123'), isFalse);
       expect(containsSecretKey("startsWith('sb_secret_')"), isFalse);
       expect(
-        containsSecretKey(
-          'eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJvbGUiOiJhbm9uIn0.sig',
-        ),
+        containsSecretKey(jwt('anon')),
         isFalse,
       );
     });

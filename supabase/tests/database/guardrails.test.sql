@@ -13,13 +13,15 @@ select is(
   'every table in public has row level security on'
 );
 
+-- Shows the offending default ACLs, if any, so a failure says why.
 select is(
-  (select count(*)::int from pg_default_acl d
+  (select string_agg(d.defaclobjtype || ' ' || d.defaclacl::text, '; ')
+    from pg_default_acl d
     join pg_namespace n on n.oid = d.defaclnamespace
     where n.nspname = 'public'
       and d.defaclrole = 'postgres'::regrole
       and d.defaclacl::text ~ '(anon|authenticated|service_role)=|[{,]=X'),
-  0,
+  null,
   'new tables, functions and sequences in public are granted to nobody by default'
 );
 

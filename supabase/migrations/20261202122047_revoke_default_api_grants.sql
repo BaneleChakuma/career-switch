@@ -11,16 +11,17 @@
 -- Follows https://supabase.com/docs/guides/api/securing-your-api
 -- ("Default privileges for new tables and functions").
 
+-- "all", not a list: Postgres 17 added MAINTAIN, and a list would miss
+-- privileges added in later versions too.
 alter default privileges for role postgres in schema public
-  revoke select, insert, update, delete, truncate, references, trigger
-  on tables from anon, authenticated, service_role;
+  revoke all on tables from anon, authenticated, service_role;
 
 alter default privileges for role postgres in schema public
-  revoke usage, select, update on sequences from anon, authenticated, service_role;
+  revoke all on sequences from anon, authenticated, service_role;
 
 alter default privileges for role postgres in schema public
-  revoke execute on functions from anon, authenticated, service_role;
+  revoke all on functions from anon, authenticated, service_role;
 
 -- Postgres itself lets PUBLIC (every role) run new functions.
 alter default privileges for role postgres in schema public
-  revoke execute on functions from public;
+  revoke all on functions from public;
