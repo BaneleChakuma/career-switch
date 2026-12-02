@@ -97,6 +97,55 @@ void main() {
     });
   });
 
+  group('crash reports and analytics (optional)', () {
+    test('are off when not set, with PostHog on the EU host', () {
+      final env = Env.parse(
+        environment: 'dev',
+        supabaseUrl: url,
+        supabasePublishableKey: key,
+      );
+      expect(env.sentryDsn, isEmpty);
+      expect(env.posthogKey, isEmpty);
+      expect(env.posthogHost, 'https://eu.i.posthog.com');
+    });
+
+    test('are read when set', () {
+      final env = Env.parse(
+        environment: 'dev',
+        supabaseUrl: url,
+        supabasePublishableKey: key,
+        sentryDsn: 'https://abc@o1.ingest.de.sentry.io/2',
+        posthogKey: 'phc_test',
+      );
+      expect(env.sentryDsn, startsWith('https://'));
+      expect(env.posthogKey, 'phc_test');
+    });
+
+    test('a personal PostHog API key is refused', () {
+      expect(
+        () => Env.parse(
+          environment: 'dev',
+          supabaseUrl: url,
+          supabasePublishableKey: key,
+          posthogKey: 'phx_secret',
+        ),
+        throwsA(isA<EnvException>()),
+      );
+    });
+
+    test('a DSN that is not https is refused', () {
+      expect(
+        () => Env.parse(
+          environment: 'dev',
+          supabaseUrl: url,
+          supabasePublishableKey: key,
+          sentryDsn: 'http://abc@sentry.io/2',
+        ),
+        throwsA(isA<EnvException>()),
+      );
+    });
+  });
+
   test('toString never prints the key', () {
     final env = Env.parse(
       environment: 'dev',

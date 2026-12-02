@@ -140,7 +140,7 @@ Play needs the **first** bundle uploaded by hand, and every upload needs a highe
 |---|---|
 | `SUPABASE_URL_DEV`, `SUPABASE_PUBLISHABLE_KEY_DEV` | Dev backend (`career-switch-dev`): CI builds and web previews |
 | `SUPABASE_URL_PROD`, `SUPABASE_PUBLISHABLE_KEY_PROD` | Prod backend (`career-switch-prod`): release App Bundles and the production website |
-| `SENTRY_DSN`, `POSTHOG_KEY` | Crash reporting and analytics (Sprint 4) |
+| `SENTRY_DSN`, `POSTHOG_KEY` | Crash reporting and analytics (Sprint 4). Optional: without them, that service is off. See `docs/analytics-and-crashes.md` |
 
 Use the **publishable** key (`sb_publishable_...`), never a secret key (`sb_secret_...`): the app ships to users' phones, and secret keys bypass row-level security. `Env` refuses a secret key at start-up.
 

@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../router/routes.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_buttons.dart';
+import '../../observability/analytics.dart';
+import '../../observability/analytics_event.dart';
 import '../privacy/domain/consent.dart';
 import '../privacy/presentation/consent_session.dart';
 import '../privacy/presentation/consent_sheet.dart';
@@ -150,7 +152,12 @@ Future<void> _startAgain(BuildContext context, QuizSession session) async {
 /// whatever the answer.
 Future<void> _openQuiz(BuildContext context, String location) async {
   await askConsent(context, ConsentPurpose.analytics);
-  if (context.mounted) await context.push(location);
+  if (!context.mounted) return;
+  // After the question, so a fresh "yes" counts this start.
+  AnalyticsScope.of(context).capture(
+    AnalyticsEvent.quizStarted(resumed: location.contains(Routes.resumedParam)),
+  );
+  await context.push(location);
 }
 
 class _StartAgainDialog extends StatelessWidget {

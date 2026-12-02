@@ -2,6 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../observability/analytics.dart';
+import '../../../observability/analytics_event.dart';
 import '../../../router/routes.dart';
 import '../../../theme/app_theme.dart';
 import '../../../widgets/app_buttons.dart';
@@ -44,6 +46,19 @@ class _TopMatchesScreenState extends State<TopMatchesScreen> {
       widget.content ?? loadResultsContent(rootBundle);
   bool _showAll = false;
 
+  /// match_viewed is sent once per visit, not on every rebuild.
+  bool _reportedView = false;
+
+  void _reportView(MatchResults results) {
+    if (_reportedView) return;
+    _reportedView = true;
+    AnalyticsScope.of(context).capture(
+      AnalyticsEvent.matchViewed(
+        topRoleIds: [for (final m in results.top) m.role.id],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<ResultsContent>(
@@ -74,6 +89,7 @@ class _TopMatchesScreenState extends State<TopMatchesScreen> {
           answers: quiz.answers,
           catalogue: content.catalogue,
         );
+        _reportView(results);
         return _buildResults(
           context,
           content: content,

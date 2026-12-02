@@ -1,10 +1,17 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app.dart';
 import 'backend/backend_health.dart';
 import 'config/env.dart';
+import 'features/privacy/data/consent_store.dart';
+import 'features/privacy/domain/consent.dart';
+import 'features/privacy/presentation/consent_session.dart';
+import 'observability/analytics.dart';
+import 'observability/crash_reporting.dart';
+import 'observability/posthog_analytics.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -31,5 +38,33 @@ Future<void> main() async {
     });
   }
 
-  runApp(const CareerSwitchApp());
+  // Created here, not inside the app, because crash reports and analytics
+  // must read the same consent choices the screens record (#18, #129).
+  final consent = ConsentSession(
+    content: loadPrivacyContent(rootBundle),
+    store: SharedPreferencesConsentStore(),
+  );
+  bool analyticsAllowed() => consent.allows(ConsentPurpose.analytics);
+
+  final posthog = await PostHogAnalytics.start(
+    key: env.posthogKey,
+    host: env.posthogHost,
+    environment: env.environment.name,
+    allowed: false, // opted in below, once the saved choice has loaded
+  );
+  if (posthog != null) {
+    consent.addListener(() => posthog.setAllowed(analyticsAllowed()));
+  }
+  final analytics = posthog == null
+      ? const NoAnalytics()
+      : ConsentedAnalytics(posthog, allowed: analyticsAllowed);
+
+  await startCrashReporting(
+    dsn: env.sentryDsn,
+    environment: env.environment.name,
+    allowed: analyticsAllowed,
+    runApp: () => runApp(
+      CareerSwitchApp(consentSession: consent, analytics: analytics),
+    ),
+  );
 }

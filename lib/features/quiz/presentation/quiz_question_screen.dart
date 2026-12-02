@@ -1,6 +1,8 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../observability/analytics.dart';
+import '../../../observability/analytics_event.dart';
 import '../../../router/routes.dart';
 import '../../../theme/app_theme.dart';
 import '../../../widgets/answer_option.dart';
@@ -74,7 +76,25 @@ class _QuizQuestionScreenState extends State<QuizQuestionScreen> {
   }
 
   void _onNext(QuizSession session, Quiz quiz) {
-    final isLast = widget.step == quiz.questions.length;
+    final total = quiz.questions.length;
+    final isLast = widget.step == total;
+    // Which question was answered, never the answer (#19, #129).
+    final analytics = AnalyticsScope.of(context)
+      ..capture(
+        AnalyticsEvent.questionAnswered(
+          questionId: quiz.questions[widget.step - 1].id,
+          step: widget.step,
+          total: total,
+        ),
+      );
+    if (isLast) {
+      analytics.capture(
+        AnalyticsEvent.quizCompleted(
+          answered: session.answers.answeredCount,
+          total: total,
+        ),
+      );
+    }
     // The quiz is done: the saved draft is cleared (#121).
     if (isLast) session.finish();
     // After the last question comes the region step (not a question),

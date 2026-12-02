@@ -22,6 +22,9 @@ class Env {
     required this.environment,
     required this.supabaseUrl,
     required this.supabasePublishableKey,
+    required this.sentryDsn,
+    required this.posthogKey,
+    required this.posthogHost,
   });
 
   /// Reads the values compiled into this build.
@@ -34,6 +37,9 @@ class Env {
         supabasePublishableKey: const String.fromEnvironment(
           'SUPABASE_PUBLISHABLE_KEY',
         ),
+        sentryDsn: const String.fromEnvironment('SENTRY_DSN'),
+        posthogKey: const String.fromEnvironment('POSTHOG_KEY'),
+        posthogHost: const String.fromEnvironment('POSTHOG_HOST'),
       );
 
   /// Checks raw values and turns them into an [Env], or throws an
@@ -42,6 +48,9 @@ class Env {
     required String environment,
     required String supabaseUrl,
     required String supabasePublishableKey,
+    String sentryDsn = '',
+    String posthogKey = '',
+    String posthogHost = '',
   }) {
     final env = AppEnvironment.values.asNameMap()[environment];
     if (env == null) {
@@ -77,16 +86,40 @@ class Env {
       );
     }
 
+    // Optional: without them, crash reports and analytics are simply off.
+    if (sentryDsn.isNotEmpty && !sentryDsn.startsWith('https://')) {
+      throw const EnvException('SENTRY_DSN must start with https://.');
+    }
+    if (posthogKey.isNotEmpty && !posthogKey.startsWith('phc_')) {
+      throw const EnvException(
+        'POSTHOG_KEY must be the project key (phc_...), never a personal '
+        'API key (phx_...).',
+      );
+    }
+
     return Env._(
       environment: env,
       supabaseUrl: supabaseUrl,
       supabasePublishableKey: supabasePublishableKey,
+      sentryDsn: sentryDsn,
+      posthogKey: posthogKey,
+      // The project is in PostHog's EU region.
+      posthogHost: posthogHost.isEmpty ? defaultPosthogHost : posthogHost,
     );
   }
 
   final AppEnvironment environment;
   final String supabaseUrl;
   final String supabasePublishableKey;
+
+  /// Crash reports (#20). Empty turns Sentry off.
+  final String sentryDsn;
+
+  /// Analytics (#19): the public project key. Empty turns PostHog off.
+  final String posthogKey;
+  final String posthogHost;
+
+  static const String defaultPosthogHost = 'https://eu.i.posthog.com';
 
   bool get isProd => environment == AppEnvironment.prod;
 

@@ -27,3 +27,7 @@ _Not legal advice. Check with someone qualified before launch._
 - **Privacy policy:** `/privacy`, linked from Welcome and from both sheets. It moves into settings with the Profile screen (#119).
 - **Contact email:** still empty. `tool/check_release_content.dart` fails the release workflow until it is filled in.
 - **Retention promised in the policy:** usage events up to 1 year, crash reports up to 90 days. When creating the PostHog and Sentry projects, pick the **EU** region and set retention to match.
+
+## Analytics and crash reports (#19, #20, #129)
+
+See `docs/analytics-and-crashes.md`: what is sent, the three consent checks, scrubbing, and the Google Play Data safety answers. PostHog's project is in the **EU** (`eu.i.posthog.com`) with IP anonymising on. Create Sentry in the **EU (Frankfurt)** region.
