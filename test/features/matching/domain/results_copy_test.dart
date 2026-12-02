@@ -19,6 +19,8 @@ Map<String, Object?> _valid() => {
         {'question': 'q1', 'option': 'q1_b', 'text': 'Excited tip'},
       ],
       'defaultTip': 'Default tip',
+      'becauseYouChose': 'Because you chose: {answers}',
+      'fewAnswers': 'Few answers pointed here.',
       'startPlan': 'Start this plan',
       'seeAll': 'See all roles',
       'seeFewer': 'Show fewer roles',
@@ -74,12 +76,47 @@ void main() {
     });
   });
 
+  group('whyLine', () {
+    final copy = _parse(_valid());
+
+    test('quotes each reason', () {
+      expect(
+        copy.whyLine(['Checking for mistakes', 'Sudoku']),
+        'Because you chose: \u201cChecking for mistakes\u201d, \u201cSudoku\u201d',
+      );
+    });
+
+    test('says so when no answer pointed here', () {
+      expect(copy.whyLine([]), 'Few answers pointed here.');
+    });
+  });
+
   group('validation', () {
+    test('becauseYouChose needs {answers}', () {
+      final json = _valid()..['becauseYouChose'] = 'Because you chose';
+      expect(
+        () => _parse(json),
+        throwsA(
+          isA<FormatException>().having(
+            (e) => e.message,
+            'message',
+            contains('{answers}'),
+          ),
+        ),
+      );
+    });
+
     test('rejects text that is not JSON', () {
       expect(() => parseResultsCopy('{'), throwsFormatException);
     });
 
-    for (final key in ['title', 'defaultTip', 'startPlan', 'retake']) {
+    for (final key in [
+      'title',
+      'defaultTip',
+      'fewAnswers',
+      'startPlan',
+      'retake',
+    ]) {
       test('$key is required', () {
         expect(
           () => _parse(_valid()..remove(key)),

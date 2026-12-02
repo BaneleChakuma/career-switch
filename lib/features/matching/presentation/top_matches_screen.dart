@@ -139,6 +139,7 @@ class _TopMatchesScreenState extends State<TopMatchesScreen> {
                 match: match,
                 highlight: i == 0,
                 fitLabel: copy.fitLabel(match.fit!),
+                why: copy.whyLine(results.reasonsFor(match.role.id)),
                 pay: pay(match.role.id),
                 startPlan: copy.startPlan,
               ),
@@ -228,6 +229,7 @@ class _MatchCard extends StatelessWidget {
     required this.match,
     required this.highlight,
     required this.fitLabel,
+    required this.why,
     required this.pay,
     required this.startPlan,
   });
@@ -235,6 +237,9 @@ class _MatchCard extends StatelessWidget {
   final RoleMatch match;
   final bool highlight;
   final String fitLabel;
+
+  /// "Because you chose: …" (#17).
+  final String why;
   final Widget pay;
   final String startPlan;
 
@@ -258,6 +263,8 @@ class _MatchCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.gapHairline),
           Text(match.role.summary, style: textTheme.bodyMedium),
+          const SizedBox(height: AppSpacing.gapHairline),
+          Text(why, style: textTheme.labelSmall),
           const SizedBox(height: AppSpacing.gapTiny),
           pay,
           Align(

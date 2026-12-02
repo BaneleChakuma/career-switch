@@ -30,6 +30,8 @@ class ResultsCopy {
     required Map<MatchFit, String> fitLabels,
     required List<ResultsTip> tips,
     required this.defaultTip,
+    required String becauseYouChose,
+    required this.fewAnswers,
     required this.startPlan,
     required this.seeAll,
     required this.seeFewer,
@@ -38,7 +40,8 @@ class ResultsCopy {
     required this.noResultsTitle,
     required this.noResultsBody,
     required this.noResultsAction,
-  })  : _fitLabels = Map.unmodifiable(fitLabels),
+  })  : _becauseYouChose = becauseYouChose,
+        _fitLabels = Map.unmodifiable(fitLabels),
         tips = List.unmodifiable(tips);
 
   final String title;
@@ -47,6 +50,11 @@ class ResultsCopy {
   /// In priority order: the first one whose answer was picked is shown.
   final List<ResultsTip> tips;
   final String defaultTip;
+  final String _becauseYouChose;
+
+  /// Shown instead of reasons when none of the answers clearly pointed to
+  /// the role, so a reason is never invented (#17).
+  final String fewAnswers;
   final String startPlan;
   final String seeAll;
   final String seeFewer;
@@ -59,6 +67,15 @@ class ResultsCopy {
   final String noResultsAction;
 
   String fitLabel(MatchFit fit) => _fitLabels[fit]!;
+
+  /// "Because you chose: “A”, “B”" for [reasons] (from `reasonsFor`), or
+  /// [fewAnswers] when there are none.
+  String whyLine(List<String> reasons) => reasons.isEmpty
+      ? fewAnswers
+      : _becauseYouChose.replaceAll(
+          '{answers}',
+          reasons.map((r) => '\u201c$r\u201d').join(', '),
+        );
 
   /// The tip for these [answers]: the first tip whose answer was picked,
   /// otherwise [defaultTip].
@@ -98,6 +115,8 @@ ResultsCopy parseResultsCopy(String source) {
         }(),
     ],
     defaultTip: _text(root, 'defaultTip'),
+    becauseYouChose: _placeholder(root, 'becauseYouChose', 'answers'),
+    fewAnswers: _text(root, 'fewAnswers'),
     startPlan: _text(root, 'startPlan'),
     seeAll: _text(root, 'seeAll'),
     seeFewer: _text(root, 'seeFewer'),
@@ -118,4 +137,10 @@ String _text(Map<String, Object?> map, String key, [String prefix = '']) {
   final value = map[key];
   if (value is String && value.trim().isNotEmpty) return value;
   throw FormatException('$prefix$key is missing or empty');
+}
+
+String _placeholder(Map<String, Object?> map, String key, String name) {
+  final value = _text(map, key);
+  if (value.contains('{$name}')) return value;
+  throw FormatException('$key must contain {$name}');
 }

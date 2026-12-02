@@ -79,3 +79,15 @@ Worked example: picking "I'd enjoy it" on q06 (`qa` 3, `ai_trainer` 1) and "Find
 For example, someone whose top 3 is Junior Developer, UX Designer, Data Analyst sees Front-end / Web Developer first (related to dev and ux, two of the top 3), then Mobile App Developer and Community Manager / DevRel (each related to dev only, in file order).
 
 `test/features/roles/data/role_catalogue_asset_test.dart` checks that every core role has at least one related explore role, so nobody gets an empty list.
+
+## "Because you chose" (#17)
+
+Each top match quotes up to 2 of the person's own answers that pointed to it (`reasonsFor` in `lib/features/matching/domain/why_you_fit.dart`):
+
+- Only clear signs count: a tag of weight 2 or 3. A weight-1 tag nudges the score but is too weak to give as the reason.
+- Strongest first, then in question order.
+- For a "How would you feel doing this?" question, it quotes the activity (the text up to the first comma or full stop), because "I'd enjoy it" means nothing on its own. Otherwise it quotes the answer.
+- It never quotes an answer that wasn't picked, or the free "Something else" text.
+- If no answer clearly pointed to the role, the card says "Few of your answers pointed here yet" instead of inventing a reason.
+
+The wording is `becauseYouChose` and `fewAnswers` in `assets/results/results_copy.json`.
