@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:career_switch/features/quiz/domain/quiz.dart';
 import 'package:career_switch/features/quiz/presentation/quiz_session.dart';
+import 'package:career_switch/features/quiz/data/quiz_draft_store.dart';
+import 'package:career_switch/features/quiz/domain/quiz_answers.dart';
+import 'package:career_switch/features/quiz/domain/quiz_draft.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/test_quiz.dart';
@@ -93,4 +96,122 @@ void main() {
       expect(session.answers.otherTextFor('q1'), isNull);
     });
   });
+
+  /// #121: answers are saved on the phone as you go.
+  group('saving progress', () {
+    late Quiz quiz;
+    late InMemoryQuizDraftStore store;
+    setUp(() {
+      quiz = buildTestQuiz();
+      store = InMemoryQuizDraftStore();
+    });
+
+    Future<QuizSession> load() async {
+      final session = QuizSession(Future.value(quiz), store: store);
+      addTearDown(session.dispose);
+      // Let the quiz and the saved draft load.
+      await pumpEventQueue();
+      return session;
+    }
+
+    test('each answer is saved straight away', () async {
+      final session = await load();
+      session.pick(quiz.questions[0], 'q1_b');
+      await pumpEventQueue();
+
+      final restored = decodeQuizDraft(quiz, store.saved!)!;
+      expect(restored.selectedFor('q1'), ['q1_b']);
+    });
+
+    test('the "Something else" text is saved too', () async {
+      final session = await load();
+      session
+        ..pick(quiz.questions[0], 'q1_c')
+        ..setOtherText(quiz.questions[0], 'Chef');
+      await pumpEventQueue();
+
+      expect(decodeQuizDraft(quiz, store.saved!)!.otherTextFor('q1'), 'Chef');
+    });
+
+    test('a saved draft is restored when the app starts', () async {
+      store.saved = encodeQuizDraft(
+        quiz,
+        const QuizAnswers().pick(quiz.questions[0], 'q1_a'),
+      );
+      final session = await load();
+
+      expect(session.status, QuizLoadStatus.ready);
+      expect(session.answers.selectedFor('q1'), ['q1_a']);
+      expect(session.hasUnfinishedQuiz, isTrue);
+      expect(session.resumeStep, 2);
+    });
+
+    test('a draft from older content is thrown away', () async {
+      store.saved = '{"version": 0, "selected": {"q1": ["q1_a"]}}';
+      final session = await load();
+
+      expect(session.answers.answeredCount, 0);
+      expect(session.hasUnfinishedQuiz, isFalse);
+      expect(store.saved, isNull);
+    });
+
+    test('a store that fails to read still lets the quiz start', () async {
+      final session = QuizSession(
+        Future.value(quiz),
+        store: _BrokenStore(),
+      );
+      addTearDown(session.dispose);
+      await pumpEventQueue();
+
+      expect(session.status, QuizLoadStatus.ready);
+      expect(session.answers.answeredCount, 0);
+      // Saving fails quietly too.
+      expect(session.pick(quiz.questions[0], 'q1_a'), isTrue);
+    });
+
+    test('finishing clears the draft but keeps the answers', () async {
+      final session = await load();
+      session.pick(quiz.questions[0], 'q1_a');
+      session.finish();
+      await pumpEventQueue();
+
+      expect(store.saved, isNull);
+      expect(session.answers.selectedFor('q1'), ['q1_a']);
+      expect(session.hasUnfinishedQuiz, isFalse);
+    });
+
+    test('changing an answer after finishing saves a draft again', () async {
+      final session = await load();
+      session
+        ..pick(quiz.questions[0], 'q1_a')
+        ..finish()
+        ..pick(quiz.questions[0], 'q1_b');
+      await pumpEventQueue();
+
+      expect(store.saved, isNotNull);
+      expect(session.hasUnfinishedQuiz, isTrue);
+    });
+
+    test('starting again clears the draft', () async {
+      final session = await load();
+      session.pick(quiz.questions[0], 'q1_a');
+      session.reset();
+      await pumpEventQueue();
+
+      expect(store.saved, isNull);
+      expect(session.hasUnfinishedQuiz, isFalse);
+    });
+  });
+}
+
+class _BrokenStore implements QuizDraftStore {
+  @override
+  Future<String?> read() async => throw StateError('storage is broken');
+
+  @override
+  Future<void> write(String draft) async =>
+      throw StateError('storage is broken');
+
+  @override
+  Future<void> clear() async => throw StateError('storage is broken');
 }

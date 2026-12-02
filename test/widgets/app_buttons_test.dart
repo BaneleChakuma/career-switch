@@ -90,4 +90,30 @@ void main() {
       await expectLater(tester, meetsGuideline(textContrastGuideline));
     });
   });
+
+  group('AppTextButton', () {
+    testWidgets('is teal, full width and at least 48dp tall', (tester) async {
+      var taps = 0;
+      await pumpInApp(
+        tester,
+        AppTextButton(label: 'Start again', onPressed: () => taps++),
+      );
+
+      final button = tester.widget<TextButton>(find.byType(TextButton));
+      expect(button.style!.foregroundColor!.resolve({}), AppColors.teal);
+      final size = tester.getSize(find.byType(TextButton));
+      expect(size.height, greaterThanOrEqualTo(AppSpacing.minTouchTarget));
+      expect(size.width, 360 - 2 * AppSpacing.screenPadding);
+
+      await tester.tap(find.text('Start again'));
+      expect(taps, 1);
+    });
+
+    testWidgets('meets accessibility guidelines', (tester) async {
+      await pumpInApp(tester, AppTextButton(label: 'Go', onPressed: () {}));
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+    });
+  });
 }

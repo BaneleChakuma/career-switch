@@ -4,9 +4,14 @@ import 'package:material_ui/material_ui.dart';
 import '../../router/routes.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_buttons.dart';
+import '../quiz/presentation/quiz_session.dart';
 
 /// 01 Welcome, from the clickable prototype (the design reference since
 /// #123). No account is needed: "Start the quiz" goes straight to question 1.
+///
+/// With an unfinished quiz (saved on the phone, or answered earlier in this
+/// run), it offers "Continue the quiz" from the next unanswered question,
+/// and "Start again" (#121).
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 
@@ -18,10 +23,22 @@ class WelcomeScreen extends StatelessWidget {
   static const String startQuizLabel = 'Start the quiz';
   static const String haveAccountLabel = 'I already have an account';
   static const String noAccountNote = 'No account needed to take the quiz.';
+  static const String continueQuizLabel = 'Continue the quiz';
+  static const String startAgainLabel = 'Start again';
+
+  /// Above "Continue the quiz": where they'll pick up, and that it's kept
+  /// on this phone only (guests have no account).
+  static String resumeNote(int step, int total) =>
+      "You're on question $step of $total. "
+      'Your answers are saved on this phone.';
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final session = QuizScope.maybeOf(context);
+    final resume = session != null &&
+        session.status == QuizLoadStatus.ready &&
+        session.hasUnfinishedQuiz;
 
     return Scaffold(
       body: SafeArea(
@@ -54,10 +71,34 @@ class WelcomeScreen extends StatelessWidget {
                     Text(intro, style: textTheme.bodyMedium),
                     const Spacer(),
                     const SizedBox(height: AppSpacing.screenPadding),
-                    PrimaryButton(
-                      label: startQuizLabel,
-                      onPressed: () => context.push(Routes.quiz(1)),
-                    ),
+                    if (resume) ...[
+                      Text(
+                        resumeNote(
+                          session.resumeStep,
+                          session.quiz!.questions.length,
+                        ),
+                        style: textTheme.bodySmall,
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: AppSpacing.gapSmall),
+                      PrimaryButton(
+                        label: continueQuizLabel,
+                        onPressed: () =>
+                            context.push(Routes.quiz(session.resumeStep)),
+                      ),
+                      const SizedBox(height: AppSpacing.gapTiny),
+                      AppTextButton(
+                        label: startAgainLabel,
+                        onPressed: () {
+                          session.reset();
+                          context.push(Routes.quiz(1));
+                        },
+                      ),
+                    ] else
+                      PrimaryButton(
+                        label: startQuizLabel,
+                        onPressed: () => context.push(Routes.quiz(1)),
+                      ),
                     const SizedBox(height: AppSpacing.gapSmall),
                     SecondaryButton(
                       label: haveAccountLabel,

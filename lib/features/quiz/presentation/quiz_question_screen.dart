@@ -65,8 +65,10 @@ class _QuizQuestionScreenState extends State<QuizQuestionScreen> {
     setState(() => _maxReached = !picked);
   }
 
-  void _onNext(Quiz quiz) {
+  void _onNext(QuizSession session, Quiz quiz) {
     final isLast = widget.step == quiz.questions.length;
+    // The quiz is done: the saved draft is cleared (#121).
+    if (isLast) session.finish();
     // After the last question comes the region step (not a question),
     // then the matches.
     context.push(isLast ? Routes.region : Routes.quiz(widget.step + 1));
@@ -151,7 +153,7 @@ class _QuizQuestionScreenState extends State<QuizQuestionScreen> {
           label: answered
               ? QuizQuestionScreen.nextLabel
               : QuizQuestionScreen.pickToContinueLabel,
-          onPressed: answered ? () => _onNext(quiz) : null,
+          onPressed: answered ? () => _onNext(session, quiz) : null,
         ),
       ),
     );
