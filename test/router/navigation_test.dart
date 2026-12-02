@@ -1,5 +1,7 @@
 import 'package:career_switch/app.dart';
 import 'package:career_switch/features/onboarding/welcome_screen.dart';
+import 'package:career_switch/features/pay/data/pay_repository.dart';
+import 'package:career_switch/features/pay/presentation/region_session.dart';
 import 'package:career_switch/features/quiz/presentation/quiz_question_screen.dart';
 import 'package:career_switch/features/quiz/presentation/quiz_session.dart';
 import 'package:career_switch/router/app_router.dart';
@@ -9,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../helpers/router.dart';
+import '../helpers/test_pay.dart';
 import '../helpers/test_quiz.dart';
 
 /// The app with the small 3-question test quiz, so these navigation tests
@@ -17,7 +20,11 @@ CareerSwitchApp testApp({Key? key, String? initialLocation}) => CareerSwitchApp(
       key: key,
       initialLocation: initialLocation,
       quizSession: QuizSession.ready(buildTestQuiz()),
+      regionSession: RegionSession.ready(payCopy, InMemoryRegionStore()),
     );
+
+final payCopy = realPayCopy();
+final regionTitle = payCopy.regionStep.title;
 
 final quizLength = buildTestQuiz().questions.length;
 
@@ -73,6 +80,11 @@ void main() {
       await answerAndNext(tester);
     }
 
+    // The region step comes between the quiz and the matches.
+    expect(find.text(regionTitle), findsOneWidget);
+    await tester.tap(find.text(payCopy.regionStep.skipLabel));
+    await tester.pumpAndSettle();
+
     for (final (i, title) in placeholders.indexed) {
       expect(find.text(title), findsWidgets, reason: title);
       if (i < placeholders.length - 1) await tapNext(tester);
@@ -83,6 +95,8 @@ void main() {
       await pressAndroidBack(tester);
       expect(find.text(title), findsWidgets);
     }
+    await pressAndroidBack(tester);
+    expect(find.text(regionTitle), findsOneWidget);
     for (var step = quizLength; step >= 1; step--) {
       await pressAndroidBack(tester);
       expect(find.text('Question $step of $quizLength'), findsOneWidget);
@@ -94,6 +108,7 @@ void main() {
   testWidgets('every route opens directly (deep links)', (tester) async {
     final locations = {
       Routes.quiz(1): 'Question 1 of $quizLength',
+      Routes.region: regionTitle,
       Routes.matches: '04 Top matches',
       Routes.role(placeholderRoleSlug): '05 Role overview',
       Routes.skills: '06 Skills check',

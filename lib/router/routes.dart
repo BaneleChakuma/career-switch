@@ -15,6 +15,13 @@ class Routes {
   /// 02–03 Quiz questions. Use [quiz] to build a location.
   static const String quizPattern = '/quiz/:step';
 
+  /// Region step, between the quiz and Top matches. Not a quiz question.
+  static const String region = '/region';
+
+  /// The region step opened from a "Change" link: it says Save and goes
+  /// back to where it was opened from.
+  static const String regionEdit = '/region?$editParam=true';
+
   /// 04 Top matches.
   static const String matches = '/matches';
 
@@ -42,11 +49,13 @@ class Routes {
   /// Path parameter names, shared by the patterns and the router.
   static const String stepParam = 'step';
   static const String slugParam = 'slug';
+  static const String editParam = 'edit';
 
   /// The routes every build registers (the gallery is debug-only).
   static const List<String> all = [
     welcome,
     quizPattern,
+    region,
     matches,
     rolePattern,
     skills,

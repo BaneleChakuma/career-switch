@@ -1,0 +1,64 @@
+# Opens a "Refresh salary ranges" issue every 6 months, with the checklist
+# from docs/salary-data.md, so the pay data in assets/roles/roles.json
+# doesn't quietly go stale. It never fails CI because of old dates: this
+# reminder is the safeguard.
+#
+# No third-party actions: the gh CLI is already on GitHub's runners, so
+# there is nothing to pin or trust (see #126). The checklist is read
+# through the API, so the repository isn't even checked out.
+name: Salary refresh reminder
+
+on:
+  schedule:
+    # 06:00 UTC (08:00 SAST) on 1 May and 1 November.
+    - cron: '0 6 1 5,11 *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  open-issue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TITLE: Refresh salary ranges
+    steps:
+      - name: Open the refresh issue
+        run: |
+          set -euo pipefail
+
+          # One reminder at a time: don't pile up duplicates.
+          existing=$(gh issue list --state open --search "\"$TITLE\" in:title" \
+            --json number,title --jq ".[] | select(.title == \"$TITLE\") | .number")
+          if [ -n "$existing" ]; then
+            echo "Issue #$existing is still open, so no new one was opened."
+            exit 0
+          fi
+
+          # The checklist lives between two markers in docs/salary-data.md,
+          # so the doc and the issue can't drift apart.
+          gh api "repos/$GH_REPO/contents/docs/salary-data.md" \
+            -H 'Accept: application/vnd.github.raw' > salary-data.md
+          checklist=$(sed -n '/<!-- refresh-checklist:start -->/,/<!-- refresh-checklist:end -->/p' salary-data.md \
+            | sed '1d;$d')
+          if [ -z "$checklist" ]; then
+            echo "::error::No refresh checklist found in docs/salary-data.md"
+            exit 1
+          fi
+
+          {
+            echo "It's time to refresh the entry-level pay ranges in \`assets/roles/roles.json\`."
+            echo "How and why: [docs/salary-data.md](https://github.com/$GH_REPO/blob/main/docs/salary-data.md)."
+            echo
+            echo "$checklist"
+          } > body.md
+
+          gh issue create \
+            --title "$TITLE" \
+            --body-file body.md \
+            --assignee BaneleChakuma \
+            --label "area: content"

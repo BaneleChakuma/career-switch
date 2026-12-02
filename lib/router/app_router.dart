@@ -5,6 +5,7 @@ import '../features/auth/sign_in_coming_soon_screen.dart';
 import '../features/errors/not_found_screen.dart';
 import '../features/gallery/widget_gallery_screen.dart';
 import '../features/onboarding/welcome_screen.dart';
+import '../features/pay/presentation/region_step_screen.dart';
 import '../features/placeholders/placeholder_screen.dart';
 import '../features/quiz/presentation/quiz_question_screen.dart';
 import 'routes.dart';
@@ -41,6 +42,12 @@ GoRouter createRouter({
           // The screen checks the upper bound once the quiz has loaded.
           return QuizQuestionScreen(key: ValueKey(step), step: step);
         },
+      ),
+      GoRoute(
+        path: Routes.region,
+        builder: (context, state) => RegionStepScreen(
+          editing: state.uri.queryParameters[Routes.editParam] == 'true',
+        ),
       ),
       GoRoute(
         path: Routes.matches,

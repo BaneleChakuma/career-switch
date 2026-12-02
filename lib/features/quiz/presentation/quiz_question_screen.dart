@@ -59,9 +59,9 @@ class _QuizQuestionScreenState extends State<QuizQuestionScreen> {
 
   void _onNext(Quiz quiz) {
     final isLast = widget.step == quiz.questions.length;
-    // TODO(#15, #16): the end of the quiz is a placeholder until scoring
-    // and the matches screen exist.
-    context.push(isLast ? Routes.matches : Routes.quiz(widget.step + 1));
+    // After the last question comes the region step (not a question),
+    // then the matches.
+    context.push(isLast ? Routes.region : Routes.quiz(widget.step + 1));
   }
 
   @override

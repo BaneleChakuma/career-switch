@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'features/pay/data/pay_repository.dart';
+import 'features/pay/presentation/region_session.dart';
 import 'features/quiz/data/quiz_repository.dart';
 import 'features/quiz/presentation/quiz_session.dart';
 import 'router/app_router.dart';
@@ -15,7 +17,12 @@ import 'theme/app_theme.dart';
 const bool showWidgetGallery = kDebugMode && bool.fromEnvironment('GALLERY');
 
 class CareerSwitchApp extends StatefulWidget {
-  const CareerSwitchApp({super.key, this.initialLocation, this.quizSession});
+  const CareerSwitchApp({
+    super.key,
+    this.initialLocation,
+    this.quizSession,
+    this.regionSession,
+  });
 
   /// Where the app opens. Tests use it to start on a given screen.
   final String? initialLocation;
@@ -23,6 +30,11 @@ class CareerSwitchApp extends StatefulWidget {
   /// The quiz and answers. Null (the normal case) loads the bundled quiz;
   /// tests pass a ready session with a small quiz. The app disposes it.
   final QuizSession? quizSession;
+
+  /// The region step's wording and the saved region. Null (the normal
+  /// case) loads the bundled copy and uses the device store; tests pass a
+  /// ready session with an in-memory store. The app disposes it.
+  final RegionSession? regionSession;
 
   @override
   State<CareerSwitchApp> createState() => _CareerSwitchAppState();
@@ -41,10 +53,17 @@ class _CareerSwitchAppState extends State<CareerSwitchApp> {
   late final QuizSession _quizSession =
       widget.quizSession ?? QuizSession(loadQuiz(rootBundle));
 
+  late final RegionSession _regionSession = widget.regionSession ??
+      RegionSession(
+        copy: loadPayCopy(rootBundle),
+        store: SharedPreferencesRegionStore(),
+      );
+
   @override
   void dispose() {
     _router.dispose();
     _quizSession.dispose();
+    _regionSession.dispose();
     super.dispose();
   }
 
@@ -55,8 +74,10 @@ class _CareerSwitchAppState extends State<CareerSwitchApp> {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       routerConfig: _router,
-      builder: (context, child) =>
-          QuizScope(session: _quizSession, child: child!),
+      builder: (context, child) => QuizScope(
+        session: _quizSession,
+        child: RegionScope(session: _regionSession, child: child!),
+      ),
     );
   }
 }
