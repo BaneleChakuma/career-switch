@@ -30,6 +30,7 @@ flutter:
     - assets/quiz/
     - assets/roles/
     - assets/pay/
+    - assets/results/
 
   # Inter (SIL Open Font Licence, see assets/fonts/inter/OFL.txt), bundled
   # so the app works offline with no font swap on slow connections.

@@ -1,0 +1,31 @@
+{
+  "title": "Your top matches",
+  "fitLabels": {
+    "best": "Best fit",
+    "strong": "Strong fit",
+    "worthExploring": "Worth exploring"
+  },
+  "tips": [
+    {
+      "question": "q02",
+      "option": "q02_c",
+      "text": "You said it's mostly your workplace. A new job might fix that too, so try a taster before you commit."
+    },
+    {
+      "question": "q01",
+      "option": "q01_a",
+      "text": "Make sure you're moving towards something, not just away. A taster is a cheap way to check."
+    }
+  ],
+  "defaultTip": "Based on your answers. Try a taster of each before you choose.",
+  "startPlan": "Start this plan",
+  "seeAll": "See all roles",
+  "seeFewer": "Show fewer roles",
+  "alsoWorthALook": "Also worth a look",
+  "retake": "Retake the quiz",
+  "noResults": {
+    "title": "No results yet",
+    "body": "Answer the quiz questions to see the roles that suit you.",
+    "action": "Take the quiz"
+  }
+}

@@ -8,16 +8,9 @@ library;
 import '../../quiz/domain/quiz.dart';
 import '../../quiz/domain/quiz_answers.dart';
 
-/// How the top three matches are labelled on the matches screen.
-enum MatchFit {
-  best('Best fit'),
-  strong('Strong fit'),
-  worthExploring('Worth exploring');
-
-  const MatchFit(this.label);
-
-  final String label;
-}
+/// How the top three matches are labelled on the matches screen. The
+/// words are in assets/results/results_copy.json (`fitLabels`).
+enum MatchFit { best, strong, worthExploring }
 
 /// One role and how well someone's answers fit it.
 class RoleMatch {

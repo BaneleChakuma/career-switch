@@ -1,0 +1,384 @@
+import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../router/routes.dart';
+import '../../../theme/app_theme.dart';
+import '../../../widgets/app_buttons.dart';
+import '../../../widgets/app_card.dart';
+import '../../pay/domain/pay_copy.dart';
+import '../../pay/domain/region.dart';
+import '../../pay/presentation/pay_lines.dart';
+import '../../pay/presentation/region_session.dart';
+import '../../quiz/presentation/quiz_session.dart';
+import '../data/results_repository.dart';
+import '../domain/match_results.dart';
+import '../domain/match_scorer.dart';
+import '../domain/results_copy.dart';
+
+/// 04 Top matches (#16): the 3 best roles with their fit and pay, the
+/// rest on request, and explore roles that are close to them.
+///
+/// The ranking is pure Dart ([buildMatchResults]); this screen only lays
+/// it out. Wording comes from assets/results/results_copy.json and
+/// assets/pay/pay_copy.json.
+class TopMatchesScreen extends StatefulWidget {
+  const TopMatchesScreen({super.key, this.content});
+
+  /// The catalogue, pay and wording. Null loads them from the app's asset
+  /// bundle; tests pass content read from disk.
+  final Future<ResultsContent>? content;
+
+  static const Key seeAllKey = Key('matches-see-all');
+  static const Key retakeKey = Key('matches-retake');
+
+  @override
+  State<TopMatchesScreen> createState() => _TopMatchesScreenState();
+}
+
+class _TopMatchesScreenState extends State<TopMatchesScreen> {
+  late final Future<ResultsContent> _content =
+      widget.content ?? loadResultsContent(rootBundle);
+  bool _showAll = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<ResultsContent>(
+      future: _content,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          // Bundled content is broken: a bug in our data. Loud in debug.
+          debugPrint('Results content failed to load: ${snapshot.error}');
+        }
+        final content = snapshot.data;
+        final quiz = QuizScope.of(context);
+        final region = RegionScope.of(context);
+        final payCopy = region.copy?.pay;
+        // A plain screen while loading (a few milliseconds from the app's
+        // own files). No spinner, so tests can settle.
+        if (content == null ||
+            quiz.status != QuizLoadStatus.ready ||
+            payCopy == null) {
+          return const Scaffold(body: SizedBox.expand());
+        }
+
+        if (quiz.answers.answeredCount == 0) {
+          return _NoResults(copy: content.copy);
+        }
+
+        final results = buildMatchResults(
+          quiz: quiz.quiz!,
+          answers: quiz.answers,
+          catalogue: content.catalogue,
+        );
+        return _buildResults(
+          context,
+          content: content,
+          results: results,
+          tip: content.copy.tipFor(quiz.answers),
+          region: region.region,
+          regionCopy: region.copy!,
+          onRetake: () {
+            quiz.reset();
+            context.go(Routes.quiz(1));
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildResults(
+    BuildContext context, {
+    required ResultsContent content,
+    required MatchResults results,
+    required String tip,
+    required Region? region,
+    required PayCopy regionCopy,
+    required VoidCallback onRetake,
+  }) {
+    final copy = content.copy;
+    final textTheme = Theme.of(context).textTheme;
+    final payCopy = regionCopy.pay;
+
+    Widget pay(String roleId) => PayLines(
+          salary: content.salaries.forRole(roleId),
+          region: region,
+          copy: payCopy,
+        );
+
+    return Scaffold(
+      appBar: AppBar(),
+      body: SafeArea(
+        // Scrolls, so nothing overflows at 200% text.
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.screenPadding,
+            0,
+            AppSpacing.screenPadding,
+            AppSpacing.screenPadding,
+          ),
+          children: [
+            Semantics(
+              header: true,
+              child: Text(copy.title, style: textTheme.headlineMedium),
+            ),
+            const SizedBox(height: AppSpacing.gapTiny),
+            Text(tip, style: textTheme.bodyMedium),
+            const SizedBox(height: AppSpacing.gapTiny),
+            _RegionLine(
+              label: payCopy.regionLine(
+                region == null
+                    ? null
+                    : regionCopy.regionStep.regionLabel(region),
+              ),
+              changeLabel: payCopy.changeRegion,
+            ),
+            const SizedBox(height: AppSpacing.gapSmall),
+            for (final (i, match) in results.top.indexed) ...[
+              _MatchCard(
+                match: match,
+                highlight: i == 0,
+                fitLabel: copy.fitLabel(match.fit!),
+                pay: pay(match.role.id),
+                startPlan: copy.startPlan,
+              ),
+              const SizedBox(height: AppSpacing.gapSmall),
+            ],
+            if (results.others.isNotEmpty)
+              AppTextButton(
+                key: TopMatchesScreen.seeAllKey,
+                label: _showAll ? copy.seeFewer : copy.seeAll,
+                onPressed: () => setState(() => _showAll = !_showAll),
+              ),
+            if (_showAll)
+              for (final match in results.others) ...[
+                _RoleCard(
+                  name: match.role.name,
+                  description: match.role.summary,
+                  roleId: match.role.id,
+                ),
+                const SizedBox(height: AppSpacing.gapSmall),
+              ],
+            if (results.alsoWorthALook.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.gap),
+              Semantics(
+                header: true,
+                child: Text(copy.alsoWorthALook, style: textTheme.titleMedium),
+              ),
+              const SizedBox(height: AppSpacing.gapSmall),
+              for (final role in results.alsoWorthALook) ...[
+                _RoleCard(
+                  name: role.name,
+                  description: role.description,
+                  roleId: role.id,
+                  pay: pay(role.id),
+                ),
+                const SizedBox(height: AppSpacing.gapSmall),
+              ],
+            ],
+            const SizedBox(height: AppSpacing.gapTiny),
+            AppTextButton(
+              key: TopMatchesScreen.retakeKey,
+              label: copy.retake,
+              onPressed: onRetake,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Pay for: Gauteng" and a "Change" link that reopens the region step.
+class _RegionLine extends StatelessWidget {
+  const _RegionLine({required this.label, required this.changeLabel});
+
+  final String label;
+  final String changeLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    // Wrap, not Row, so "Change" moves under the label at large text.
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: AppSpacing.gapTiny,
+      children: [
+        Text(label, style: textTheme.labelSmall),
+        TextButton(
+          style: TextButton.styleFrom(
+            foregroundColor: AppColors.teal,
+            minimumSize: const Size(
+              AppSpacing.minTouchTarget,
+              AppSpacing.minTouchTarget,
+            ),
+            textStyle: textTheme.labelMedium,
+          ),
+          onPressed: () => context.push(Routes.regionEdit),
+          child: Text(changeLabel),
+        ),
+      ],
+    );
+  }
+}
+
+/// One of the top matches. Tapping it opens the role's overview.
+class _MatchCard extends StatelessWidget {
+  const _MatchCard({
+    required this.match,
+    required this.highlight,
+    required this.fitLabel,
+    required this.pay,
+    required this.startPlan,
+  });
+
+  final RoleMatch match;
+  final bool highlight;
+  final String fitLabel;
+  final Widget pay;
+  final String startPlan;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return AppCard(
+      highlight: highlight,
+      onTap: () => context.push(Routes.role(match.role.id)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: AppSpacing.gapTiny,
+            runSpacing: AppSpacing.gapHairline,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(match.role.name, style: textTheme.titleMedium),
+              _FitPill(label: fitLabel, strong: highlight),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.gapHairline),
+          Text(match.role.summary, style: textTheme.bodyMedium),
+          const SizedBox(height: AppSpacing.gapTiny),
+          pay,
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton(
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.teal,
+                padding: EdgeInsets.zero,
+                minimumSize: const Size(
+                  AppSpacing.minTouchTarget,
+                  AppSpacing.minTouchTarget,
+                ),
+                textStyle: textTheme.labelLarge,
+              ),
+              onPressed: () => context.push(Routes.signIn),
+              child: Text(startPlan),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FitPill extends StatelessWidget {
+  const _FitPill({required this.label, required this.strong});
+
+  final String label;
+  final bool strong;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: strong ? AppColors.teal : AppColors.tealLight,
+        borderRadius: BorderRadius.circular(AppSpacing.gapSmall),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.gapSmall,
+          vertical: AppSpacing.gapHairline / 2,
+        ),
+        child: Text(
+          label,
+          style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                color: strong ? AppColors.onTeal : AppColors.teal,
+              ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A role under "See all roles" or "Also worth a look".
+class _RoleCard extends StatelessWidget {
+  const _RoleCard({
+    required this.name,
+    required this.description,
+    required this.roleId,
+    this.pay,
+  });
+
+  final String name;
+  final String description;
+  final String roleId;
+  final Widget? pay;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final pay = this.pay;
+    return AppCard(
+      onTap: () => context.push(Routes.role(roleId)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(name, style: textTheme.titleSmall),
+          const SizedBox(height: AppSpacing.gapHairline),
+          Text(description, style: textTheme.bodyMedium),
+          if (pay != null) ...[
+            const SizedBox(height: AppSpacing.gapTiny),
+            pay,
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Opened before any question was answered (a deep link, or after
+/// "Retake" and Back).
+class _NoResults extends StatelessWidget {
+  const _NoResults({required this.copy});
+
+  final ResultsCopy copy;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Scaffold(
+      appBar: AppBar(),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(AppSpacing.screenPadding),
+          children: [
+            Semantics(
+              header: true,
+              child: Text(copy.noResultsTitle, style: textTheme.headlineMedium),
+            ),
+            const SizedBox(height: AppSpacing.gapTiny),
+            Text(copy.noResultsBody, style: textTheme.bodyMedium),
+          ],
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        minimum: const EdgeInsets.all(AppSpacing.screenPadding),
+        child: PrimaryButton(
+          label: copy.noResultsAction,
+          onPressed: () => context.go(Routes.quiz(1)),
+        ),
+      ),
+    );
+  }
+}

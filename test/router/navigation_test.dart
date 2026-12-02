@@ -4,7 +4,6 @@ import 'package:career_switch/features/pay/data/pay_repository.dart';
 import 'package:career_switch/features/pay/presentation/region_session.dart';
 import 'package:career_switch/features/quiz/presentation/quiz_question_screen.dart';
 import 'package:career_switch/features/quiz/presentation/quiz_session.dart';
-import 'package:career_switch/router/app_router.dart';
 import 'package:career_switch/router/routes.dart';
 import 'package:career_switch/widgets/answer_option.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import '../helpers/router.dart';
 import '../helpers/test_pay.dart';
 import '../helpers/test_quiz.dart';
+import '../helpers/test_results.dart';
 
 /// The app with the small 3-question test quiz, so these navigation tests
 /// don't depend on the real quiz wording.
@@ -21,7 +21,10 @@ CareerSwitchApp testApp({Key? key, String? initialLocation}) => CareerSwitchApp(
       initialLocation: initialLocation,
       quizSession: QuizSession.ready(buildTestQuiz()),
       regionSession: RegionSession.ready(payCopy, InMemoryRegionStore()),
+      resultsContent: Future.value(results),
     );
+
+final results = realResultsContent();
 
 final payCopy = realPayCopy();
 final regionTitle = payCopy.regionStep.title;
@@ -41,10 +44,9 @@ Future<void> answerAndNext(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-/// The placeholder screens after the quiz, by Figma frame name, in the
+/// The placeholder screens after Top matches, by Figma frame name, in the
 /// order "Next" walks through them.
 const placeholders = [
-  '04 Top matches',
   '05 Role overview',
   '06 Skills check',
   '07 Learning plan',
@@ -85,6 +87,11 @@ void main() {
     await tester.tap(find.text(payCopy.regionStep.skipLabel));
     await tester.pumpAndSettle();
 
+    // Top matches: tapping the match card opens its role overview.
+    expect(find.text(results.copy.title), findsOneWidget);
+    await tester.tap(find.text('QA Tester'));
+    await tester.pumpAndSettle();
+
     for (final (i, title) in placeholders.indexed) {
       expect(find.text(title), findsWidgets, reason: title);
       if (i < placeholders.length - 1) await tapNext(tester);
@@ -95,6 +102,8 @@ void main() {
       await pressAndroidBack(tester);
       expect(find.text(title), findsWidgets);
     }
+    await pressAndroidBack(tester);
+    expect(find.text(results.copy.title), findsOneWidget);
     await pressAndroidBack(tester);
     expect(find.text(regionTitle), findsOneWidget);
     for (var step = quizLength; step >= 1; step--) {
@@ -109,8 +118,9 @@ void main() {
     final locations = {
       Routes.quiz(1): 'Question 1 of $quizLength',
       Routes.region: regionTitle,
-      Routes.matches: '04 Top matches',
-      Routes.role(placeholderRoleSlug): '05 Role overview',
+      // No answers yet, so Top matches says so.
+      Routes.matches: results.copy.noResultsTitle,
+      Routes.role('qa'): '05 Role overview',
       Routes.skills: '06 Skills check',
       Routes.plan: '07 Learning plan',
       Routes.home: '08 Home dashboard',

@@ -4,23 +4,25 @@ import 'package:material_ui/material_ui.dart';
 import '../features/auth/sign_in_coming_soon_screen.dart';
 import '../features/errors/not_found_screen.dart';
 import '../features/gallery/widget_gallery_screen.dart';
+import '../features/matching/data/results_repository.dart';
+import '../features/matching/presentation/top_matches_screen.dart';
 import '../features/onboarding/welcome_screen.dart';
 import '../features/pay/presentation/region_step_screen.dart';
 import '../features/placeholders/placeholder_screen.dart';
 import '../features/quiz/presentation/quiz_question_screen.dart';
 import 'routes.dart';
 
-/// Placeholder role for walking from Top matches to Role overview.
-/// Sprint 4 links each match card to its own role.
-const String placeholderRoleSlug = 'qa-tester';
-
 /// Builds the app's router.
 ///
 /// A function rather than a global, so each test (and each app instance)
 /// gets its own router with fresh history.
+///
+/// [results] is the Top matches content (role catalogue, pay, wording),
+/// loaded once by the app. Null makes the screen load it itself.
 GoRouter createRouter({
   String initialLocation = Routes.welcome,
   bool includeGallery = false,
+  Future<ResultsContent>? results,
 }) {
   return GoRouter(
     initialLocation: initialLocation,
@@ -55,10 +57,7 @@ GoRouter createRouter({
       ),
       GoRoute(
         path: Routes.matches,
-        builder: (context, state) => PlaceholderScreen(
-          title: '04 Top matches',
-          next: Routes.role(placeholderRoleSlug),
-        ),
+        builder: (context, state) => TopMatchesScreen(content: results),
       ),
       GoRoute(
         path: Routes.rolePattern,

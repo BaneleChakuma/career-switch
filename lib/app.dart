@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'features/matching/data/results_repository.dart';
 import 'features/pay/data/pay_repository.dart';
 import 'features/pay/presentation/region_session.dart';
 import 'features/quiz/data/quiz_draft_store.dart';
@@ -23,6 +24,7 @@ class CareerSwitchApp extends StatefulWidget {
     this.initialLocation,
     this.quizSession,
     this.regionSession,
+    this.resultsContent,
   });
 
   /// Where the app opens. Tests use it to start on a given screen.
@@ -37,6 +39,11 @@ class CareerSwitchApp extends StatefulWidget {
   /// ready session with an in-memory store. The app disposes it.
   final RegionSession? regionSession;
 
+  /// The Top matches content: role catalogue, pay and wording. Null (the
+  /// normal case) loads the bundled files; tests pass content read from
+  /// disk, because assets can't load inside a widget test's fake clock.
+  final Future<ResultsContent>? resultsContent;
+
   @override
   State<CareerSwitchApp> createState() => _CareerSwitchAppState();
 }
@@ -48,7 +55,12 @@ class _CareerSwitchAppState extends State<CareerSwitchApp> {
     initialLocation: widget.initialLocation ??
         (showWidgetGallery ? Routes.gallery : Routes.welcome),
     includeGallery: kDebugMode,
+    results: _results,
   );
+
+  // Loaded once, so going back to Top matches doesn't load it again.
+  late final Future<ResultsContent> _results =
+      widget.resultsContent ?? loadResultsContent(rootBundle);
 
   // Above the router, so answers survive moving between quiz screens.
   // An unfinished quiz is saved on the phone, so it can be continued

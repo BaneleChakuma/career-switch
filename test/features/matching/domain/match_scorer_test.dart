@@ -186,12 +186,6 @@ void main() {
         null,
       ]);
     });
-
-    test('each fit has the label shown on the matches screen', () {
-      expect(MatchFit.best.label, 'Best fit');
-      expect(MatchFit.strong.label, 'Strong fit');
-      expect(MatchFit.worthExploring.label, 'Worth exploring');
-    });
   });
 
   group('multi-role tags (#150)', () {
