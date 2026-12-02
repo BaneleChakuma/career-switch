@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "families": [
     {
       "id": "software",
@@ -146,6 +146,38 @@
       "salaryZar": { "status": "not_yet_sourced" }
     },
     {
+      "id": "sysadmin",
+      "tier": "core",
+      "name": "Systems Administrator",
+      "family": "infrastructure",
+      "description": "You look after a company's servers, computers and user accounts. You install updates, make backups, manage who can access what, and fix problems before people notice them.",
+      "salaryZar": { "status": "not_yet_sourced" }
+    },
+    {
+      "id": "ba",
+      "tier": "core",
+      "name": "Business Analyst",
+      "family": "business",
+      "description": "You find out how a business works and what it needs from a new system. You talk to the people who do the work, write down clear requirements, and check that the tech team builds the right thing.",
+      "salaryZar": { "status": "not_yet_sourced" }
+    },
+    {
+      "id": "devops",
+      "tier": "core",
+      "name": "Junior DevOps / Cloud",
+      "family": "infrastructure",
+      "description": "You put apps online on cloud services such as AWS or Azure, and write scripts so that building, testing and releasing an app happens automatically. When something stops working, you help find out why.",
+      "salaryZar": { "status": "not_yet_sourced" }
+    },
+    {
+      "id": "ai_trainer",
+      "tier": "core",
+      "name": "AI Trainer / Data Annotator",
+      "family": "data",
+      "description": "You label pictures, text or recordings, and check answers from AI tools, so they learn to give better and safer answers. The work needs care and consistency, and speaking more than one language is often a plus.",
+      "salaryZar": { "status": "not_yet_sourced" }
+    },
+    {
       "id": "frontend",
       "tier": "explore",
       "name": "Front-end / Web Developer",
@@ -170,7 +202,7 @@
       "family": "data",
       "description": "You build the systems that move data from one place to another, so analysts always have clean, up-to-date data. It needs more coding than data analysis.",
       "howToGetIn": "Most people start as a data analyst or junior developer, then learn SQL, Python and one cloud platform.",
-      "relatedCore": ["data", "dev"]
+      "relatedCore": ["data", "devops"]
     },
     {
       "id": "dba",
@@ -179,7 +211,7 @@
       "family": "data",
       "description": "You look after the databases that a company's systems use. You handle backups, who can see what, and speed, and you fix problems when something gets slow.",
       "howToGetIn": "Learn SQL well, practise backing up and restoring a free database, and look for junior jobs in IT support or data teams.",
-      "relatedCore": ["data", "support"]
+      "relatedCore": ["data", "sysadmin"]
     },
     {
       "id": "gis",
@@ -224,7 +256,7 @@
       "family": "business",
       "description": "You decide what a tech team builds next. You talk to users and the business, write down what is needed, and put the work in order of importance.",
       "howToGetIn": "Usually a second step: people move in from business analysis, testing, support or design once they know a product well.",
-      "relatedCore": ["ux", "data"]
+      "relatedCore": ["ba", "ux"]
     },
     {
       "id": "customer_success",
@@ -233,7 +265,7 @@
       "family": "business",
       "description": "You help business customers get real value from a software product. You set them up, train them, and check in so they keep using it.",
       "howToGetIn": "Customer service experience counts a lot here. Learn one popular business software tool well, and how software companies sell subscriptions.",
-      "relatedCore": ["support"]
+      "relatedCore": ["support", "ba"]
     },
     {
       "id": "network",
@@ -242,7 +274,7 @@
       "family": "infrastructure",
       "description": "You set up and look after the networks that connect computers: routers, switches, Wi-Fi and internet links. You fix them when they stop working.",
       "howToGetIn": "Start in IT support and study for a networking certificate, such as CompTIA Network+ or Cisco CCNA.",
-      "relatedCore": ["support", "cyber"]
+      "relatedCore": ["sysadmin", "support"]
     },
     {
       "id": "soc",
@@ -278,7 +310,7 @@
       "family": "design",
       "description": "You write the words in apps and websites, such as buttons, error messages and instructions, so people understand what to do next.",
       "howToGetIn": "Clear, simple writing is the main skill. Rewrite confusing screens from apps you use, and explain your changes in a portfolio.",
-      "relatedCore": ["ux"]
+      "relatedCore": ["ux", "ai_trainer"]
     },
     {
       "id": "low_code",
@@ -287,7 +319,7 @@
       "family": "business",
       "description": "You build simple business apps and automations with tools like Power Apps, Power Automate or UiPath, so people stop doing repetitive tasks by hand.",
       "howToGetIn": "Admin experience helps you see what to automate. Microsoft and UiPath offer free training and entry certificates.",
-      "relatedCore": ["dev", "support"]
+      "relatedCore": ["ba", "dev"]
     },
     {
       "id": "tech_writer",
@@ -305,7 +337,7 @@
       "family": "business",
       "description": "You help a tech team plan its work, run short meetings, track progress, and remove problems that slow the team down.",
       "howToGetIn": "Experience planning or leading work in any job counts. An entry certificate such as Professional Scrum Master (PSM I) helps.",
-      "relatedCore": ["qa", "support"]
+      "relatedCore": ["ba", "qa"]
     }
   ]
 }

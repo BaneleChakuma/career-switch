@@ -28,6 +28,10 @@ These roles show **"Pay range coming soon"**. Their entry in `roles.json` is the
 | QA Tester | PayScale Test/QA Engineer, <1 year: R14,803/mo (25 salaries, Nov 2026). PayScale Software Tester, <1 year: R12,654/mo (24), but that page was last updated May 2023. | Only one current publisher. Indeed's QA tester figure covers all experience levels, and its junior page has 2 salaries. |
 | UX Designer | PayScale UX Designer, <1 year: R17,088/mo (24 salaries, Aug 2026). | Only one publisher. Indeed's UX page covers all levels (15 salaries) with no junior figure. |
 | Cybersecurity Analyst | PayScale entry-level page: median R195k/yr (41 profiles), last updated Mar 2023. | Out of date, and every other figure has fewer than 10 salaries: Indeed 5, Indeed "SOC analyst" 4, PayScale Information Security Analyst <1 year 5. |
+| Systems Administrator (#150) | PayScale Systems Administrator, <1 year: R148,243/yr = R12,354/mo (19 salaries, Oct 2026). Indeed Junior Systems Administrator: R11,328/mo (4 salaries, Sep 2026). | Only one publisher with 10+ entry-level salaries. Indeed's Systems Administrator page (R22,942/mo, 76 salaries) covers all levels. |
+| Business Analyst (#150) | PayScale Business Analyst, IT, <1 year: R256,406/yr = R21,367/mo (23 salaries, Nov 2026). PayScale Business Analyst (Unspecified Type), <1 year: R280,625/yr = R23,385/mo (26, Sep 2026). | Both are PayScale, so one publisher. Indeed's junior URL serves the all-levels page (R40,654/mo, 113 salaries). |
+| Junior DevOps / Cloud (#150) | PayScale DevOps Engineer, <1 year: R283,590/yr (7 salaries, Sep 2026). | Fewer than 10 salaries. Indeed has only an all-levels figure (R519,677/yr, 64). PayScale has no Cloud Engineer page for ZA. |
+| AI Trainer / Data Annotator (#150) | No page found. Indeed's "AI trainer" URL serves the general "Trainer" page, and its data annotator page doesn't exist. | No source at all yet. |
 
 **Explore roles** (#151) aren't researched yet. They may leave out `salaryZar` entirely and show "Pay range coming soon" (only core roles must carry the explicit marker). Research them when it's easy, using the same rules. Don't block on it.
 
@@ -85,7 +89,7 @@ Every 6 months (1 May and 1 Nov), `.github/workflows/salary-refresh.yml` opens a
 - [ ] Re-read every source in `docs/salary-data.md` and note each page's figure, sample size and "last updated" date
 - [ ] Drop any figure based on fewer than 10 salaries, or from a page more than about 2 years old
 - [ ] Rebuild each range from the entry-level averages: lowest to highest, low rounded down and high rounded up to the nearest R500
-- [ ] Try again for the roles marked `not_yet_sourced`: **QA Tester, UX Designer, Cybersecurity Analyst**
+- [ ] Try again for the roles marked `not_yet_sourced`: **QA Tester, UX Designer, Cybersecurity Analyst, Systems Administrator, Business Analyst, Junior DevOps / Cloud, AI Trainer / Data Annotator**
   - [ ] PayScale (entry level, under 1 year)
   - [ ] Indeed ZA (junior pages)
   - [ ] OfferZen's State of the South African Software Developer Nation report (PDF) and salary posts
