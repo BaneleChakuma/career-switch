@@ -28,8 +28,9 @@ class AppSpacing {
   static const double gapTiny = 8;
   static const double gapHairline = 6;
 
-  // Logo placeholder on the Welcome screen.
+  // Logo on the Welcome screen (rounded square, icon inside).
   static const double logoSize = 56;
+  static const double logoIconSize = 30;
 
   // Radii
   static const double radius = 14;
@@ -95,6 +96,14 @@ class AppTheme {
           fontWeight: FontWeight.w700,
           color: AppColors.ink,
           height: 1.3,
+        ),
+        // Quiz questions.
+        headlineSmall: TextStyle(
+          letterSpacing: 0,
+          fontSize: 24,
+          fontWeight: FontWeight.w700,
+          color: AppColors.ink,
+          height: 1.25,
         ),
         titleMedium: TextStyle(
           letterSpacing: 0,

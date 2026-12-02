@@ -28,4 +28,5 @@ jq -n \
   --arg key "$SUPABASE_PUBLISHABLE_KEY" \
   '{ENV: $env, SUPABASE_URL: $url, SUPABASE_PUBLISHABLE_KEY: $key}' \
   >"env/$env_name.json"
-echo "Wrote env/$env_name.json for $SUPABASE_URL"
+# Never print the values: CI logs are public.
+echo "Wrote env/$env_name.json"

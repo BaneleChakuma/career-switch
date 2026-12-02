@@ -1,0 +1,949 @@
+{
+  "version": 2,
+  "roles": [
+    {
+      "id": "qa",
+      "name": "QA Tester",
+      "summary": "Checks that apps and websites work before people use them."
+    },
+    {
+      "id": "data",
+      "name": "Data Analyst",
+      "summary": "Turns numbers into answers a business can act on."
+    },
+    {
+      "id": "support",
+      "name": "IT Support",
+      "summary": "Keeps people's computers and systems running."
+    },
+    {
+      "id": "ux",
+      "name": "UX Designer",
+      "summary": "Makes apps easy and pleasant to use."
+    },
+    {
+      "id": "dev",
+      "name": "Junior Developer",
+      "summary": "Writes the code that builds apps and websites."
+    },
+    {
+      "id": "cyber",
+      "name": "Cybersecurity Analyst",
+      "summary": "Finds weak spots before attackers do."
+    }
+  ],
+  "sections": [
+    {
+      "id": "why_you_want_to_switch",
+      "title": "Why you want to switch"
+    },
+    {
+      "id": "work_you_d_enjoy",
+      "title": "Work you'd enjoy"
+    },
+    {
+      "id": "how_you_think",
+      "title": "How you think"
+    },
+    {
+      "id": "what_you_bring",
+      "title": "What you bring"
+    },
+    {
+      "id": "what_matters_to_you",
+      "title": "What matters to you"
+    },
+    {
+      "id": "your_reality",
+      "title": "Your reality"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q01",
+      "section": "why_you_want_to_switch",
+      "type": "single",
+      "text": "What's pulling you towards a new career?",
+      "options": [
+        {
+          "id": "q01_a",
+          "label": "I'm unhappy where I am. Anything else would be better"
+        },
+        {
+          "id": "q01_b",
+          "label": "I'm bored and want to grow, but I'm not sure into what"
+        },
+        {
+          "id": "q01_c",
+          "label": "I've seen something in tech that excites me"
+        },
+        {
+          "id": "q01_d",
+          "label": "I've already tried some tech and want to go further"
+        }
+      ]
+    },
+    {
+      "id": "q02",
+      "section": "why_you_want_to_switch",
+      "type": "single",
+      "text": "If your pay and your boss got better but the work stayed the same, would you still want to switch?",
+      "options": [
+        {
+          "id": "q02_a",
+          "label": "Yes. It's the work itself I want to change"
+        },
+        {
+          "id": "q02_b",
+          "label": "Maybe. I'm not sure"
+        },
+        {
+          "id": "q02_c",
+          "label": "Probably not. It's mostly my workplace"
+        }
+      ]
+    },
+    {
+      "id": "q03",
+      "section": "why_you_want_to_switch",
+      "type": "single",
+      "text": "Which of these have you happily spent a whole evening on, without anyone asking you to?",
+      "options": [
+        {
+          "id": "q03_a",
+          "label": "Figuring out why a phone, app or game kept glitching",
+          "role": "qa",
+          "weight": 1
+        },
+        {
+          "id": "q03_b",
+          "label": "Going through numbers, like a budget or sports stats",
+          "role": "data",
+          "weight": 1
+        },
+        {
+          "id": "q03_c",
+          "label": "Helping family set up or learn something on their phone",
+          "role": "support",
+          "weight": 1
+        },
+        {
+          "id": "q03_d",
+          "label": "Editing photos or videos, or designing posts",
+          "role": "ux",
+          "weight": 1
+        },
+        {
+          "id": "q03_e",
+          "label": "Building or modding something, like a website or game mod",
+          "role": "dev",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "q04",
+      "section": "why_you_want_to_switch",
+      "type": "single",
+      "text": "Think of your best day at any job, school or project. What made it good?",
+      "options": [
+        {
+          "id": "q04_a",
+          "label": "I cracked a tricky problem",
+          "role": "qa",
+          "weight": 1
+        },
+        {
+          "id": "q04_b",
+          "label": "I spotted something nobody else noticed",
+          "role": "data",
+          "weight": 1
+        },
+        {
+          "id": "q04_c",
+          "label": "I helped someone and they were grateful",
+          "role": "support",
+          "weight": 1
+        },
+        {
+          "id": "q04_d",
+          "label": "I made something people loved using",
+          "role": "ux",
+          "weight": 1
+        },
+        {
+          "id": "q04_e",
+          "label": "I built something that worked",
+          "role": "dev",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "q05",
+      "section": "why_you_want_to_switch",
+      "type": "single",
+      "text": "It's two years from now. Which win would make you proudest?",
+      "options": [
+        {
+          "id": "q05_a",
+          "label": "An app launched with no major bugs, because I tested it",
+          "role": "qa",
+          "weight": 1
+        },
+        {
+          "id": "q05_b",
+          "label": "My report changed how the company spends its money",
+          "role": "data",
+          "weight": 1
+        },
+        {
+          "id": "q05_c",
+          "label": "I sorted out 20 people's tech problems in one day",
+          "role": "support",
+          "weight": 1
+        },
+        {
+          "id": "q05_d",
+          "label": "Thousands of people use a screen I designed",
+          "role": "ux",
+          "weight": 1
+        },
+        {
+          "id": "q05_e",
+          "label": "Something I coded is live and used every day",
+          "role": "dev",
+          "weight": 1
+        },
+        {
+          "id": "q05_f",
+          "label": "I stopped a scam before anyone lost money",
+          "role": "cyber",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "q06",
+      "section": "work_you_d_enjoy",
+      "type": "rating",
+      "text": "Test a new app before launch and write down every bug you find.",
+      "hint": "How would you feel doing this as part of your job?",
+      "options": [
+        {
+          "id": "q06_a",
+          "label": "I'd enjoy it",
+          "role": "qa",
+          "weight": 2
+        },
+        {
+          "id": "q06_b",
+          "label": "Not sure"
+        },
+        {
+          "id": "q06_c",
+          "label": "Not for me"
+        }
+      ]
+    },
+    {
+      "id": "q07",
+      "section": "work_you_d_enjoy",
+      "type": "rating",
+      "text": "Turn a messy spreadsheet into a clear chart your manager can act on.",
+      "hint": "How would you feel doing this as part of your job?",
+      "options": [
+        {
+          "id": "q07_a",
+          "label": "I'd enjoy it",
+          "role": "data",
+          "weight": 2
+        },
+        {
+          "id": "q07_b",
+          "label": "Not sure"
+        },
+        {
+          "id": "q07_c",
+          "label": "Not for me"
+        }
+      ]
+    },
+    {
+      "id": "q08",
+      "section": "work_you_d_enjoy",
+      "type": "rating",
+      "text": "Talk someone through fixing their laptop over the phone.",
+      "hint": "How would you feel doing this as part of your job?",
+      "options": [
+        {
+          "id": "q08_a",
+          "label": "I'd enjoy it",
+          "role": "support",
+          "weight": 2
+        },
+        {
+          "id": "q08_b",
+          "label": "Not sure"
+        },
+        {
+          "id": "q08_c",
+          "label": "Not for me"
+        }
+      ]
+    },
+    {
+      "id": "q09",
+      "section": "work_you_d_enjoy",
+      "type": "rating",
+      "text": "Interview people about what frustrates them in an app, then sketch a better screen.",
+      "hint": "How would you feel doing this as part of your job?",
+      "options": [
+        {
+          "id": "q09_a",
+          "label": "I'd enjoy it",
+          "role": "ux",
+          "weight": 2
+        },
+        {
+          "id": "q09_b",
+          "label": "Not sure"
+        },
+        {
+          "id": "q09_c",
+          "label": "Not for me"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "section": "work_you_d_enjoy",
+      "type": "rating",
+      "text": "Write code that makes a website do something new.",
+      "hint": "How would you feel doing this as part of your job?",
+      "options": [
+        {
+          "id": "q10_a",
+          "label": "I'd enjoy it",
+          "role": "dev",
+          "weight": 2
+        },
+        {
+          "id": "q10_b",
+          "label": "Not sure"
+        },
+        {
+          "id": "q10_c",
+          "label": "Not for me"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "section": "work_you_d_enjoy",
+      "type": "rating",
+      "text": "Investigate how a scammer tricked someone, and stop it happening again.",
+      "hint": "How would you feel doing this as part of your job?",
+      "options": [
+        {
+          "id": "q11_a",
+          "label": "I'd enjoy it",
+          "role": "cyber",
+          "weight": 2
+        },
+        {
+          "id": "q11_b",
+          "label": "Not sure"
+        },
+        {
+          "id": "q11_c",
+          "label": "Not for me"
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "section": "work_you_d_enjoy",
+      "type": "rating",
+      "text": "Spend a whole morning tracking down the cause of one small problem.",
+      "hint": "How would you feel doing this as part of your job?",
+      "options": [
+        {
+          "id": "q12_a",
+          "label": "I'd enjoy it",
+          "role": "qa",
+          "weight": 1
+        },
+        {
+          "id": "q12_b",
+          "label": "Not sure"
+        },
+        {
+          "id": "q12_c",
+          "label": "Not for me",
+          "role": "support",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "q13",
+      "section": "how_you_think",
+      "type": "single",
+      "text": "When something breaks, what's your first instinct?",
+      "options": [
+        {
+          "id": "q13_a",
+          "label": "Find exactly where it went wrong",
+          "role": "qa",
+          "weight": 1
+        },
+        {
+          "id": "q13_b",
+          "label": "Look for a pattern in when it happens",
+          "role": "data",
+          "weight": 1
+        },
+        {
+          "id": "q13_c",
+          "label": "Check who it's affecting",
+          "role": "support",
+          "weight": 1
+        },
+        {
+          "id": "q13_d",
+          "label": "Take it apart to see how it works",
+          "role": "dev",
+          "weight": 1
+        },
+        {
+          "id": "q13_e",
+          "label": "Wonder if someone broke it on purpose",
+          "role": "cyber",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "q14",
+      "section": "how_you_think",
+      "type": "single",
+      "text": "A group chat has 300 messy RSVPs for a party. You:",
+      "options": [
+        {
+          "id": "q14_a",
+          "label": "Put them into a neat spreadsheet",
+          "role": "data",
+          "weight": 1
+        },
+        {
+          "id": "q14_b",
+          "label": "Set up a simple form for next time",
+          "role": "dev",
+          "weight": 1
+        },
+        {
+          "id": "q14_c",
+          "label": "Reply to everyone who's confused",
+          "role": "support",
+          "weight": 1
+        },
+        {
+          "id": "q14_d",
+          "label": "Design a clearer invite",
+          "role": "ux",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "q15",
+      "section": "how_you_think",
+      "type": "single",
+      "text": "Which part of a group project do you end up doing, even if nobody asks?",
+      "options": [
+        {
+          "id": "q15_a",
+          "label": "Checking for mistakes",
+          "role": "qa",
+          "weight": 1
+        },
+        {
+          "id": "q15_b",
+          "label": "Organising the information",
+          "role": "data",
+          "weight": 1
+        },
+        {
+          "id": "q15_c",
+          "label": "Keeping everyone on track",
+          "role": "support",
+          "weight": 1
+        },
+        {
+          "id": "q15_d",
+          "label": "Making it look good",
+          "role": "ux",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "q16",
+      "section": "how_you_think",
+      "type": "single",
+      "text": "Which puzzle would you pick on a long trip?",
+      "options": [
+        {
+          "id": "q16_a",
+          "label": "Spot the difference",
+          "role": "qa",
+          "weight": 1
+        },
+        {
+          "id": "q16_b",
+          "label": "Sudoku",
+          "role": "data",
+          "weight": 1
+        },
+        {
+          "id": "q16_c",
+          "label": "An escape room game",
+          "role": "cyber",
+          "weight": 1
+        },
+        {
+          "id": "q16_d",
+          "label": "A build-it-yourself model kit",
+          "role": "dev",
+          "weight": 1
+        },
+        {
+          "id": "q16_e",
+          "label": "I'd switch between a few"
+        }
+      ]
+    },
+    {
+      "id": "q17",
+      "section": "how_you_think",
+      "type": "single",
+      "text": "What do people say about you most often?",
+      "options": [
+        {
+          "id": "q17_a",
+          "label": "\"You notice everything\"",
+          "role": "qa",
+          "weight": 1
+        },
+        {
+          "id": "q17_b",
+          "label": "\"You're so patient\"",
+          "role": "support",
+          "weight": 1
+        },
+        {
+          "id": "q17_c",
+          "label": "\"You're good with numbers\"",
+          "role": "data",
+          "weight": 1
+        },
+        {
+          "id": "q17_d",
+          "label": "\"You have a good eye\"",
+          "role": "ux",
+          "weight": 1
+        },
+        {
+          "id": "q17_e",
+          "label": "\"You figure things out alone\"",
+          "role": "dev",
+          "weight": 1
+        },
+        {
+          "id": "q17_f",
+          "label": "\"You're hard to fool\"",
+          "role": "cyber",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "q18",
+      "section": "what_you_bring",
+      "type": "single",
+      "text": "What best describes your work right now?",
+      "options": [
+        {
+          "id": "q18_a",
+          "label": "Retail or customer service"
+        },
+        {
+          "id": "q18_b",
+          "label": "Admin or office work"
+        },
+        {
+          "id": "q18_c",
+          "label": "Trades or hands-on work"
+        },
+        {
+          "id": "q18_d",
+          "label": "Studying"
+        },
+        {
+          "id": "q18_e",
+          "label": "Not working at the moment"
+        },
+        {
+          "id": "q18_f",
+          "label": "Something else",
+          "other": true
+        }
+      ]
+    },
+    {
+      "id": "q19",
+      "section": "what_you_bring",
+      "type": "multi",
+      "text": "Which of these have you done, at work, school or home? Pick up to 3.",
+      "max": 3,
+      "options": [
+        {
+          "id": "q19_a",
+          "label": "Calmed down an upset customer",
+          "role": "support",
+          "weight": 1
+        },
+        {
+          "id": "q19_b",
+          "label": "Kept stock, cash or records accurate",
+          "role": "qa",
+          "weight": 1
+        },
+        {
+          "id": "q19_c",
+          "label": "Made posters, posts or designs",
+          "role": "ux",
+          "weight": 1
+        },
+        {
+          "id": "q19_d",
+          "label": "Fixed a tech problem for family or friends",
+          "role": "support",
+          "weight": 1
+        },
+        {
+          "id": "q19_e",
+          "label": "Found a shortcut for a boring task",
+          "role": "dev",
+          "weight": 1
+        },
+        {
+          "id": "q19_f",
+          "label": "Noticed something dodgy and flagged it",
+          "role": "cyber",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "q20",
+      "section": "what_you_bring",
+      "type": "single",
+      "text": "Have you written any code before?",
+      "options": [
+        {
+          "id": "q20_a",
+          "label": "Never"
+        },
+        {
+          "id": "q20_b",
+          "label": "A little, from a tutorial or school"
+        },
+        {
+          "id": "q20_c",
+          "label": "I've built something small",
+          "role": "dev",
+          "weight": 1
+        },
+        {
+          "id": "q20_d",
+          "label": "I code regularly",
+          "role": "dev",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "q21",
+      "section": "what_you_bring",
+      "type": "single",
+      "text": "How comfortable are you with spreadsheets?",
+      "options": [
+        {
+          "id": "q21_a",
+          "label": "I've never used one"
+        },
+        {
+          "id": "q21_b",
+          "label": "I can type into one"
+        },
+        {
+          "id": "q21_c",
+          "label": "I use basic formulas"
+        },
+        {
+          "id": "q21_d",
+          "label": "I make charts and pivot tables",
+          "role": "data",
+          "weight": 1
+        },
+        {
+          "id": "q21_e",
+          "label": "I practically live in them",
+          "role": "data",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "q22",
+      "section": "what_matters_to_you",
+      "type": "single",
+      "text": "Which would make you happiest at work?",
+      "options": [
+        {
+          "id": "q22_a",
+          "label": "Seeing clear results from my work"
+        },
+        {
+          "id": "q22_b",
+          "label": "Deciding how I do my work"
+        },
+        {
+          "id": "q22_c",
+          "label": "Being recognised and growing"
+        },
+        {
+          "id": "q22_d",
+          "label": "Great people around me"
+        },
+        {
+          "id": "q22_e",
+          "label": "A fair company that supports me"
+        },
+        {
+          "id": "q22_f",
+          "label": "Good pay and security"
+        }
+      ]
+    },
+    {
+      "id": "q23",
+      "section": "what_matters_to_you",
+      "type": "single",
+      "text": "Which sounds better day to day?",
+      "options": [
+        {
+          "id": "q23_a",
+          "label": "Clear tasks and routines",
+          "role": "qa",
+          "weight": 1
+        },
+        {
+          "id": "q23_b",
+          "label": "A new problem every day",
+          "role": "dev",
+          "weight": 1
+        },
+        {
+          "id": "q23_c",
+          "label": "Talking to people all day",
+          "role": "support",
+          "weight": 1
+        },
+        {
+          "id": "q23_d",
+          "label": "A mix of these"
+        }
+      ]
+    },
+    {
+      "id": "q24",
+      "section": "what_matters_to_you",
+      "type": "single",
+      "text": "Where would you like to work?",
+      "options": [
+        {
+          "id": "q24_a",
+          "label": "Fully remote"
+        },
+        {
+          "id": "q24_b",
+          "label": "An office in my city"
+        },
+        {
+          "id": "q24_c",
+          "label": "A mix of both"
+        },
+        {
+          "id": "q24_d",
+          "label": "Anywhere, I'm flexible"
+        }
+      ]
+    },
+    {
+      "id": "q25",
+      "section": "what_matters_to_you",
+      "type": "single",
+      "text": "What matters most in your next job?",
+      "options": [
+        {
+          "id": "q25_a",
+          "label": "Getting in fast"
+        },
+        {
+          "id": "q25_b",
+          "label": "The best salary"
+        },
+        {
+          "id": "q25_c",
+          "label": "Working remotely"
+        },
+        {
+          "id": "q25_d",
+          "label": "Work I find meaningful"
+        }
+      ]
+    },
+    {
+      "id": "q26",
+      "section": "your_reality",
+      "type": "single",
+      "text": "How much time can you give each week?",
+      "options": [
+        {
+          "id": "q26_a",
+          "label": "Under 5 hours"
+        },
+        {
+          "id": "q26_b",
+          "label": "5 to 10 hours"
+        },
+        {
+          "id": "q26_c",
+          "label": "10 to 20 hours"
+        },
+        {
+          "id": "q26_d",
+          "label": "More than 20 hours"
+        }
+      ]
+    },
+    {
+      "id": "q27",
+      "section": "your_reality",
+      "type": "single",
+      "text": "What will you mostly learn on?",
+      "options": [
+        {
+          "id": "q27_a",
+          "label": "My phone only"
+        },
+        {
+          "id": "q27_b",
+          "label": "A shared computer"
+        },
+        {
+          "id": "q27_c",
+          "label": "My own laptop"
+        },
+        {
+          "id": "q27_d",
+          "label": "A work computer"
+        },
+        {
+          "id": "q27_e",
+          "label": "A mix of phone and computer"
+        }
+      ]
+    },
+    {
+      "id": "q28",
+      "section": "your_reality",
+      "type": "single",
+      "text": "How do you usually get online to learn?",
+      "options": [
+        {
+          "id": "q28_a",
+          "label": "Mobile data bundles"
+        },
+        {
+          "id": "q28_b",
+          "label": "Wi-Fi or fibre at home"
+        },
+        {
+          "id": "q28_c",
+          "label": "Free Wi-Fi at a library, campus or work"
+        },
+        {
+          "id": "q28_d",
+          "label": "It's hard to get online regularly"
+        }
+      ]
+    },
+    {
+      "id": "q29",
+      "section": "your_reality",
+      "type": "multi",
+      "text": "While you switch, which of these could you handle? Pick all that apply.",
+      "max": 5,
+      "options": [
+        {
+          "id": "q29_a",
+          "label": "Studying most evenings for months"
+        },
+        {
+          "id": "q29_b",
+          "label": "Starting at a junior level"
+        },
+        {
+          "id": "q29_c",
+          "label": "Hearing \"no\" from many job applications"
+        },
+        {
+          "id": "q29_d",
+          "label": "A smaller salary at first"
+        },
+        {
+          "id": "q29_e",
+          "label": "Spending some money on a course"
+        }
+      ]
+    },
+    {
+      "id": "q30",
+      "section": "your_reality",
+      "type": "single",
+      "text": "How soon do you need a tech job?",
+      "options": [
+        {
+          "id": "q30_a",
+          "label": "Within 3 months"
+        },
+        {
+          "id": "q30_b",
+          "label": "Within 6 months"
+        },
+        {
+          "id": "q30_c",
+          "label": "Within a year"
+        },
+        {
+          "id": "q30_d",
+          "label": "No rush, I'm exploring"
+        }
+      ]
+    }
+  ]
+}

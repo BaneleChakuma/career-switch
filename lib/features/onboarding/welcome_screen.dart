@@ -5,9 +5,19 @@ import '../../router/routes.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_buttons.dart';
 
-/// Screen 01 in Figma.
+/// 01 Welcome, from the clickable prototype (the design reference since
+/// #123). No account is needed: "Start the quiz" goes straight to question 1.
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
+
+  static const String brand = 'Career Switch';
+  static const String headline = 'Switch into tech, one step at a time.';
+  static const String intro =
+      'Take a 5-minute quiz, find the tech roles that fit you, and follow a '
+      'plan that gets you there.';
+  static const String startQuizLabel = 'Start the quiz';
+  static const String haveAccountLabel = 'I already have an account';
+  static const String noAccountNote = 'No account needed to take the quiz.';
 
   @override
   Widget build(BuildContext context) {
@@ -16,8 +26,8 @@ class WelcomeScreen extends StatelessWidget {
     return Scaffold(
       body: SafeArea(
         // At large text sizes the content is taller than the screen, so it
-        // scrolls. The min-height box keeps the Figma layout (content
-        // centred, buttons at the bottom) when everything fits.
+        // scrolls. The min-height box keeps the prototype layout (text at
+        // the top, buttons at the bottom) when everything fits.
         child: LayoutBuilder(
           builder: (context, constraints) => SingleChildScrollView(
             padding: const EdgeInsets.all(AppSpacing.screenPadding),
@@ -27,39 +37,68 @@ class WelcomeScreen extends StatelessWidget {
               ),
               child: IntrinsicHeight(
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    const Align(
+                      alignment: Alignment.centerLeft,
+                      child: _Logo(),
+                    ),
+                    const SizedBox(height: AppSpacing.screenPadding),
+                    Text(brand, style: textTheme.labelMedium),
+                    const SizedBox(height: AppSpacing.gapSmall),
+                    Semantics(
+                      header: true,
+                      child: Text(headline, style: textTheme.headlineMedium),
+                    ),
+                    const SizedBox(height: AppSpacing.gapSmall),
+                    Text(intro, style: textTheme.bodyMedium),
                     const Spacer(),
-                    const CircleAvatar(
-                      radius: AppSpacing.logoSize / 2,
-                      backgroundColor: AppColors.teal,
-                    ),
-                    const SizedBox(height: AppSpacing.gap),
-                    Text(
-                      'Switch into tech with a plan',
-                      style: textTheme.headlineMedium,
-                    ),
-                    const SizedBox(height: AppSpacing.gap),
-                    Text(
-                      "Answer 8 quick questions. We'll match you to tech roles "
-                      'that use what you already know.',
-                      style: textTheme.bodyMedium,
-                    ),
-                    const Spacer(),
+                    const SizedBox(height: AppSpacing.screenPadding),
                     PrimaryButton(
-                      label: 'Start the quiz',
+                      label: startQuizLabel,
                       onPressed: () => context.push(Routes.quiz(1)),
                     ),
                     const SizedBox(height: AppSpacing.gapSmall),
                     SecondaryButton(
-                      label: 'I already have an account',
+                      label: haveAccountLabel,
                       onPressed: () => context.push(Routes.signIn),
+                    ),
+                    const SizedBox(height: AppSpacing.gapSmall),
+                    Text(
+                      noAccountNote,
+                      style: textTheme.bodySmall,
+                      textAlign: TextAlign.center,
                     ),
                   ],
                 ),
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Teal rounded square with a rising line, as in the prototype. Decorative,
+/// so screen readers skip it (the "Career Switch" text names the app).
+class _Logo extends StatelessWidget {
+  const _Logo();
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: Container(
+        width: AppSpacing.logoSize,
+        height: AppSpacing.logoSize,
+        decoration: BoxDecoration(
+          color: AppColors.teal,
+          borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+        ),
+        child: const Icon(
+          Icons.trending_up,
+          color: AppColors.onTeal,
+          size: AppSpacing.logoIconSize,
         ),
       ),
     );

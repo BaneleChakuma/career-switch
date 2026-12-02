@@ -4,10 +4,11 @@
 
 | Workflow | Runs on | What it does |
 |---|---|---|
-| `ci.yml` | Every pull request and push to `main` | Format check, `flutter analyze`, tests with coverage, debug APK build, web build |
+| `ci.yml` | Every pull request and push to `main` | Format check, `flutter analyze`, tests with coverage, dependency vulnerability scan, debug APK build, web build |
 | `release-android.yml` | Tag `v*` (or manual run) | Runs tests, builds a signed App Bundle, creates a GitHub Release, uploads to the Google Play **internal** track |
 | `deploy-web.yml` | Pull requests and `main` (off until Sprint 13) | Tests, `flutter build web`, Vercel preview for pull requests, production for `main` |
-| Dependabot | Weekly / monthly | Updates Dart packages and GitHub Actions |
+| `salary-refresh.yml` | 1 May and 1 November | Opens a "Refresh salary ranges" issue |
+| Dependabot | Weekly | Updates Dart packages and the pinned GitHub Actions |
 
 ## Branch protection
 
@@ -18,6 +19,7 @@
   - `Format, analyze and test`
   - `Build Android (debug APK)`
   - `Build web`
+  - `Scan dependencies for known vulnerabilities`
 - Branches must be up to date with `main` before merging.
 - Force pushes and branch deletion are blocked.
 
@@ -29,6 +31,50 @@ Check the current rule with:
 
 ```bash
 gh api repos/BaneleChakuma/career-switch/branches/main/protection
+```
+
+## Supply-chain rules
+
+The repo is public, so CI logs are public, and the release workflow holds the Play service-account key and the upload keystore. A hijacked third-party action could steal them or ship a fake build to testers: in March 2025 the `tj-actions/changed-files` tags were repointed to a commit that dumped secrets from 23,000+ repos. These rules (story #126) close that door. Keep them when you add or change a workflow.
+
+1. **Pin every action to a full commit SHA**, with the version as a comment:
+   `uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0`.
+   A tag like `@v4` can be moved to different code at any time; a SHA can't. Dependabot (weekly) opens PRs that bump the SHA and the comment together. Before adding a new third-party action, read its repo: who owns it, is it maintained, what does it do with your inputs? Prefer `run:` with tools already on the runner (`gh`, `jq`, `curl`) when that's easy, as `salary-refresh.yml` does.
+2. **Least privilege.** Every workflow starts with `permissions: {}` and each job asks for only what it needs (usually `contents: read`). Only `release-android.yml` gets `contents: write`, to create the GitHub Release.
+3. **`persist-credentials: false` on checkout**, so the job's token isn't left in `.git/config` for later steps to read.
+4. **Secrets go through `env:`**, never pasted into a `run:` script with `${{ secrets.X }}` and never on a command line. Scripts read them as `$X`.
+5. **Never print secrets or env files.** No `cat env/*.json`, `printenv`, `set -x` or echoing values. GitHub masks known secrets, but not values derived from them (decoded, split, reformatted).
+6. **Pinned tools, no install scripts.** Binaries are downloaded at an exact version and checked against a SHA-256 (OSV-Scanner in `ci.yml`). npm packages are installed at an exact version with `--ignore-scripts` (the Vercel CLI in `deploy-web.yml`): the 2025 Shai-Hulud worm spread through npm install scripts.
+
+### Dependency vulnerability scan
+
+The `Scan dependencies for known vulnerabilities` job in `ci.yml` runs [OSV-Scanner](https://google.github.io/osv-scanner/) on `pubspec.lock` and fails the PR if any package has a known vulnerability in the OSV database (which includes GitHub's advisories for pub packages).
+
+When it fails, upgrade the package (`flutter pub upgrade <package>`) to a fixed version. If no fix exists yet and the vulnerable code path isn't used, you can ignore that one advisory in an `osv-scanner.toml` at the repo root, with a reason and an expiry date:
+
+```toml
+[[IgnoredVulns]]
+id = "GHSA-xxxx-xxxx-xxxx"
+ignoreUntil = 2027-03-01
+reason = "No fix released; we don't call the affected API"
+```
+
+To upgrade OSV-Scanner, set `OSV_SCANNER_VERSION` and `OSV_SCANNER_SHA256` in `ci.yml` from the release's `osv-scanner_SHA256SUMS` file (the `osv-scanner_linux_amd64` line).
+
+### Repository security settings
+
+Under **Settings → Advanced Security**, these are all on:
+
+- Dependabot alerts
+- Dependabot security updates
+- Secret scanning, including non-provider patterns
+- Push protection (blocks a push that contains a secret)
+
+Check them with:
+
+```bash
+gh api repos/BaneleChakuma/career-switch --jq .security_and_analysis
+gh api repos/BaneleChakuma/career-switch/vulnerability-alerts --silent && echo "Dependabot alerts on"
 ```
 
 ## Secrets

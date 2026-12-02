@@ -12,22 +12,27 @@ on:
   pull_request:
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pull-requests: write
+permissions: {}
 
 jobs:
   deploy:
     if: vars.WEB_DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
+    # No step writes to the repo or PRs: the Vercel CLI talks to Vercel only.
+    permissions:
+      contents: read
     timeout-minutes: 20
     env:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      # Exact version, bumped on purpose. Never vercel@latest.
+      VERCEL_CLI_VERSION: 68.2.0
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
           cache: true
@@ -45,13 +50,21 @@ jobs:
 
       - run: flutter build web --release --dart-define-from-file=env/build.json
 
+      # --ignore-scripts: npm runs no install scripts, the route the 2025
+      # Shai-Hulud worm used to steal tokens.
       - name: Install Vercel CLI
-        run: npm install --global vercel@latest
+        run: npm install --global --ignore-scripts "vercel@${VERCEL_CLI_VERSION}"
 
+      # The CLI reads VERCEL_TOKEN from the environment, so the token is
+      # never on a command line.
       - name: Deploy preview
         if: github.event_name == 'pull_request'
-        run: vercel deploy build/web --token=${{ secrets.VERCEL_TOKEN }} --yes
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: vercel deploy build/web --yes
 
       - name: Deploy production
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        run: vercel deploy build/web --prod --token=${{ secrets.VERCEL_TOKEN }} --yes
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: vercel deploy build/web --prod --yes

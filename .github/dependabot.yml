@@ -6,9 +6,11 @@ updates:
       interval: weekly
     assignees: ["BaneleChakuma"]
     labels: ["type: chore"]
+  # Weekly, so the commit SHAs our workflows are pinned to stay current.
+  # Dependabot bumps the SHA and its "# vX.Y.Z" comment together.
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: monthly
+      interval: weekly
     assignees: ["BaneleChakuma"]
     labels: ["type: chore", "area: ci-cd"]
