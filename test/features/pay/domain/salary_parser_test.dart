@@ -126,6 +126,21 @@ void main() {
         ]),
         'qa: salaryZar',
       );
+      _expectInvalid(
+        _file([
+          {'id': 'qa', 'tier': 'core'},
+        ]),
+        'qa: salaryZar',
+      );
+    });
+
+    test('an explore role without salaryZar is not yet sourced (#151)', () {
+      final salaries = _parse(
+        _file([
+          {'id': 'gis', 'tier': 'explore'},
+        ]),
+      );
+      expect(salaries.forRole('gis'), isA<SalaryNotYetSourced>());
     });
 
     test('an unknown status fails', () {

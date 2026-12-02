@@ -1,14 +1,64 @@
 {
-  "version": 1,
+  "version": 2,
+  "families": [
+    {
+      "id": "software",
+      "name": "Software"
+    },
+    {
+      "id": "testing",
+      "name": "Testing and quality"
+    },
+    {
+      "id": "data",
+      "name": "Data"
+    },
+    {
+      "id": "infrastructure",
+      "name": "Support, systems and networks"
+    },
+    {
+      "id": "security",
+      "name": "Security"
+    },
+    {
+      "id": "design",
+      "name": "Design and content"
+    },
+    {
+      "id": "business",
+      "name": "Business and product"
+    },
+    {
+      "id": "marketing",
+      "name": "Marketing and community"
+    }
+  ],
+  "everyRoleNotes": [
+    {
+      "id": "translation",
+      "text": "Speak more than one language? That's a strength in any of these roles. Many teams need people who can test, support or write in isiZulu, isiXhosa, Afrikaans, Sesotho and other languages, and translation work can be a way into tech. It's a route, not a separate role."
+    }
+  ],
   "roles": [
     {
       "id": "qa",
+      "tier": "core",
+      "name": "QA Tester",
+      "family": "testing",
+      "description": "You test apps and websites before people use them. You follow steps carefully, try to break things, and write clear reports so developers can fix what's wrong.",
       "salaryZar": { "status": "not_yet_sourced" }
     },
     {
       "id": "data",
+      "tier": "core",
+      "name": "Data Analyst",
+      "family": "data",
+      "description": "You collect numbers from spreadsheets and systems, clean them up, and turn them into charts and short reports that help a business decide what to do.",
       "salaryZar": {
-        "national": { "entryMonthly": [12500, 17500] },
+        "national": {
+          "entryMonthly": [12500, 17500]
+        },
         "byRegion": {},
         "sources": [
           {
@@ -25,8 +75,14 @@
     },
     {
       "id": "support",
+      "tier": "core",
+      "name": "IT Support",
+      "family": "infrastructure",
+      "description": "You help people when their computer, phone, printer or account stops working, in person, on the phone or by chat. You also keep the office's equipment running.",
       "salaryZar": {
-        "national": { "entryMonthly": [8000, 9000] },
+        "national": {
+          "entryMonthly": [8000, 9000]
+        },
         "byRegion": {},
         "sources": [
           {
@@ -47,12 +103,22 @@
     },
     {
       "id": "ux",
+      "tier": "core",
+      "name": "UX Designer",
+      "family": "design",
+      "description": "You talk to the people who use an app, find out what confuses them, and design screens that are easier to use. Then you test your ideas with real people.",
       "salaryZar": { "status": "not_yet_sourced" }
     },
     {
       "id": "dev",
+      "tier": "core",
+      "name": "Junior Developer",
+      "family": "software",
+      "description": "You write code that makes apps and websites work. Most days you solve small problems, read other people's code and test your own.",
       "salaryZar": {
-        "national": { "entryMonthly": [15500, 22500] },
+        "national": {
+          "entryMonthly": [15500, 22500]
+        },
         "byRegion": {},
         "sources": [
           {
@@ -73,7 +139,173 @@
     },
     {
       "id": "cyber",
+      "tier": "core",
+      "name": "Cybersecurity Analyst",
+      "family": "security",
+      "description": "You watch for attacks and scams, look into anything suspicious, and help a company fix weak spots before someone uses them.",
       "salaryZar": { "status": "not_yet_sourced" }
+    },
+    {
+      "id": "frontend",
+      "tier": "explore",
+      "name": "Front-end / Web Developer",
+      "family": "software",
+      "description": "You build the parts of a website people see and click, such as pages, buttons and forms. You turn a designer's screens into working code with HTML, CSS and JavaScript.",
+      "howToGetIn": "Build 3 small websites, put them online for free, and show them in a portfolio. Many developers start here.",
+      "relatedCore": ["dev", "ux"]
+    },
+    {
+      "id": "mobile",
+      "tier": "explore",
+      "name": "Mobile App Developer",
+      "family": "software",
+      "description": "You build apps for Android phones and iPhones. You make the screens, connect them to online data, and test the app on real phones.",
+      "howToGetIn": "Learn one app framework, such as Flutter, and publish a small app that solves a problem you know well.",
+      "relatedCore": ["dev"]
+    },
+    {
+      "id": "data_engineer",
+      "tier": "explore",
+      "name": "Junior Data Engineer",
+      "family": "data",
+      "description": "You build the systems that move data from one place to another, so analysts always have clean, up-to-date data. It needs more coding than data analysis.",
+      "howToGetIn": "Most people start as a data analyst or junior developer, then learn SQL, Python and one cloud platform.",
+      "relatedCore": ["data", "dev"]
+    },
+    {
+      "id": "dba",
+      "tier": "explore",
+      "name": "Junior Database Administrator",
+      "family": "data",
+      "description": "You look after the databases that a company's systems use. You handle backups, who can see what, and speed, and you fix problems when something gets slow.",
+      "howToGetIn": "Learn SQL well, practise backing up and restoring a free database, and look for junior jobs in IT support or data teams.",
+      "relatedCore": ["data", "support"]
+    },
+    {
+      "id": "gis",
+      "tier": "explore",
+      "name": "GIS / Mapping Analyst",
+      "family": "data",
+      "description": "You work with maps and location data for municipalities, mines, farms or delivery companies. Your maps answer questions like \"Where should the new clinic go?\"",
+      "howToGetIn": "Learn QGIS, which is free, using public South African map data. A background in geography or the environment helps.",
+      "relatedCore": ["data"]
+    },
+    {
+      "id": "bi",
+      "tier": "explore",
+      "name": "BI / Reporting Analyst",
+      "family": "data",
+      "description": "You build dashboards and weekly reports that managers rely on, often in Power BI or Excel, and you make sure the numbers are correct.",
+      "howToGetIn": "Learn Excel, SQL and Power BI, then build 2 or 3 dashboards from public data. It's very close to the data analyst route.",
+      "relatedCore": ["data"]
+    },
+    {
+      "id": "digital_marketing",
+      "tier": "explore",
+      "name": "Digital Marketing / SEO",
+      "family": "marketing",
+      "description": "You help businesses get found online through ads, social media, email and appearing higher in Google search. You check the numbers to see what works.",
+      "howToGetIn": "Run real campaigns for a small business or your own page, and take the free courses and certificates from Google or Meta.",
+      "relatedCore": ["data", "ux"]
+    },
+    {
+      "id": "community",
+      "tier": "explore",
+      "name": "Community Manager / DevRel",
+      "family": "marketing",
+      "description": "You look after an online group of users or developers. You answer questions, run events, write posts, and tell the product team what people are saying.",
+      "howToGetIn": "Help run an online group or meetup you care about. To work with developers (DevRel), you also need some coding.",
+      "relatedCore": ["support", "dev"]
+    },
+    {
+      "id": "product_owner",
+      "tier": "explore",
+      "name": "Product Owner (associate)",
+      "family": "business",
+      "description": "You decide what a tech team builds next. You talk to users and the business, write down what is needed, and put the work in order of importance.",
+      "howToGetIn": "Usually a second step: people move in from business analysis, testing, support or design once they know a product well.",
+      "relatedCore": ["ux", "data"]
+    },
+    {
+      "id": "customer_success",
+      "tier": "explore",
+      "name": "Customer Success",
+      "family": "business",
+      "description": "You help business customers get real value from a software product. You set them up, train them, and check in so they keep using it.",
+      "howToGetIn": "Customer service experience counts a lot here. Learn one popular business software tool well, and how software companies sell subscriptions.",
+      "relatedCore": ["support"]
+    },
+    {
+      "id": "network",
+      "tier": "explore",
+      "name": "Network Engineer",
+      "family": "infrastructure",
+      "description": "You set up and look after the networks that connect computers: routers, switches, Wi-Fi and internet links. You fix them when they stop working.",
+      "howToGetIn": "Start in IT support and study for a networking certificate, such as CompTIA Network+ or Cisco CCNA.",
+      "relatedCore": ["support", "cyber"]
+    },
+    {
+      "id": "soc",
+      "tier": "explore",
+      "name": "SOC Analyst",
+      "family": "security",
+      "description": "You work in a security operations centre (SOC). You watch security alerts, check which ones are real attacks, and quickly pass serious ones on.",
+      "howToGetIn": "This is often the first job in cybersecurity. Learn how networks work, then take an entry certificate such as CompTIA Security+.",
+      "relatedCore": ["cyber"]
+    },
+    {
+      "id": "grc",
+      "tier": "explore",
+      "name": "GRC / Privacy Compliance",
+      "family": "security",
+      "description": "You help a company follow the rules about security and personal information, such as POPIA. You write policies, run checklists and prepare for audits.",
+      "howToGetIn": "Experience in admin, law, audit or compliance helps. Learn POPIA and a security standard such as ISO 27001.",
+      "relatedCore": ["cyber", "qa"]
+    },
+    {
+      "id": "ui_designer",
+      "tier": "explore",
+      "name": "UI / Visual Designer",
+      "family": "design",
+      "description": "You design how apps and websites look: colours, fonts, icons and layout. You make screens clear and keep them in line with the brand.",
+      "howToGetIn": "Learn Figma, which is free, and build a portfolio of 3 to 5 redesigned screens that shows your thinking, not only the final look.",
+      "relatedCore": ["ux"]
+    },
+    {
+      "id": "content_designer",
+      "tier": "explore",
+      "name": "Content Designer / UX Writer",
+      "family": "design",
+      "description": "You write the words in apps and websites, such as buttons, error messages and instructions, so people understand what to do next.",
+      "howToGetIn": "Clear, simple writing is the main skill. Rewrite confusing screens from apps you use, and explain your changes in a portfolio.",
+      "relatedCore": ["ux"]
+    },
+    {
+      "id": "low_code",
+      "tier": "explore",
+      "name": "Low-code / RPA Admin",
+      "family": "business",
+      "description": "You build simple business apps and automations with tools like Power Apps, Power Automate or UiPath, so people stop doing repetitive tasks by hand.",
+      "howToGetIn": "Admin experience helps you see what to automate. Microsoft and UiPath offer free training and entry certificates.",
+      "relatedCore": ["dev", "support"]
+    },
+    {
+      "id": "tech_writer",
+      "tier": "explore",
+      "name": "Technical Writer",
+      "family": "design",
+      "description": "You write guides, help pages and instructions that explain how software works, for the people who use it or for other developers.",
+      "howToGetIn": "Write clear how-to guides for tools you use and publish them online. Some coding helps if you want to write for developers.",
+      "relatedCore": ["support", "dev"]
+    },
+    {
+      "id": "scrum",
+      "tier": "explore",
+      "name": "Scrum Master / Project Coordinator",
+      "family": "business",
+      "description": "You help a tech team plan its work, run short meetings, track progress, and remove problems that slow the team down.",
+      "howToGetIn": "Experience planning or leading work in any job counts. An entry certificate such as Professional Scrum Master (PSM I) helps.",
+      "relatedCore": ["qa", "support"]
     }
   ]
 }

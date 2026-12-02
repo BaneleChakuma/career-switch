@@ -21,9 +21,9 @@ void main() {
     late RoleSalaries salaries;
     setUpAll(() async => salaries = await loadRoleSalaries(rootBundle));
 
-    test('every quiz role has a salary entry, and nothing else does', () {
+    test('every quiz role has a salary entry', () {
       final quiz = parseQuiz(File(quizAssetPath).readAsStringSync());
-      expect(salaries.roleIds, quiz.roles.map((r) => r.id));
+      expect(salaries.roleIds, containsAll(quiz.roles.map((r) => r.id)));
     });
 
     test('every sourced role has a national range (validated on load)', () {
@@ -39,9 +39,11 @@ void main() {
     test('roles without 2 decent sources are marked, not guessed', () {
       // From the Dec 2026 research. When a refresh finds sources, update
       // this list on purpose (see docs/salary-data.md).
+      // Explore roles (#151) aren't researched yet and don't count here.
+      final quiz = parseQuiz(File(quizAssetPath).readAsStringSync());
       final notYet = [
-        for (final id in salaries.roleIds)
-          if (salaries.forRole(id) is SalaryNotYetSourced) id,
+        for (final role in quiz.roles)
+          if (salaries.forRole(role.id) is SalaryNotYetSourced) role.id,
       ];
       expect(notYet, ['qa', 'ux', 'cyber']);
     });

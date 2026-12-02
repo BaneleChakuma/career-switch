@@ -68,7 +68,12 @@ RoleSalaries parseRoleSalaries(String source) {
     if (byId.containsKey(id)) {
       throw SalaryFormatException('Duplicate role id "$id"');
     }
-    byId[id] = _salary(id, role['salaryZar']);
+    // Explore roles never block validation (#151): one without pay data
+    // shows "Pay range coming soon". Core roles must say so explicitly.
+    final salary = role['salaryZar'];
+    byId[id] = salary == null && role['tier'] == 'explore'
+        ? const SalaryNotYetSourced()
+        : _salary(id, salary);
   }
   return RoleSalaries(version: version, byId: byId);
 }
