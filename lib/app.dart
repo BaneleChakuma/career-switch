@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'features/pay/data/pay_repository.dart';
 import 'features/pay/presentation/region_session.dart';
+import 'features/quiz/data/quiz_draft_store.dart';
 import 'features/quiz/data/quiz_repository.dart';
 import 'features/quiz/presentation/quiz_session.dart';
 import 'router/app_router.dart';
@@ -50,8 +51,13 @@ class _CareerSwitchAppState extends State<CareerSwitchApp> {
   );
 
   // Above the router, so answers survive moving between quiz screens.
-  late final QuizSession _quizSession =
-      widget.quizSession ?? QuizSession(loadQuiz(rootBundle));
+  // An unfinished quiz is saved on the phone, so it can be continued
+  // after the app is closed (#121).
+  late final QuizSession _quizSession = widget.quizSession ??
+      QuizSession(
+        loadQuiz(rootBundle),
+        store: SharedPreferencesQuizDraftStore(),
+      );
 
   late final RegionSession _regionSession = widget.regionSession ??
       RegionSession(

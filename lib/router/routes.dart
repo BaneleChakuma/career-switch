@@ -50,6 +50,7 @@ class Routes {
   static const String stepParam = 'step';
   static const String slugParam = 'slug';
   static const String editParam = 'edit';
+  static const String resumedParam = 'resumed';
 
   /// The routes every build registers (the gallery is debug-only).
   static const List<String> all = [
@@ -67,6 +68,10 @@ class Routes {
 
   /// Location of quiz question [step], counting from 1.
   static String quiz(int step) => '/quiz/$step';
+
+  /// Question [step] opened by "Continue the quiz" (#121). Back from it
+  /// goes to the previous question, not to Welcome.
+  static String quizResumed(int step) => '/quiz/$step?$resumedParam=true';
 
   /// Location of the overview for the role with this [slug].
   static String role(String slug) => '/roles/$slug';

@@ -8,11 +8,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The real 30-question file, through the real screens, at 200% text on a
+/// The real quiz file, through the real screens, at 200% text on a
 /// small phone: every question must be reachable and nothing may overflow.
 void main() {
   testWidgets(
-      'all 30 questions can be answered at 200% text without '
+      'all questions can be answered at 200% text without '
       'overflow', (tester) async {
     tester.view.physicalSize = const Size(360, 800);
     tester.view.devicePixelRatio = 1;
@@ -33,7 +33,7 @@ void main() {
     await tester.tap(find.text(WelcomeScreen.startQuizLabel));
     await tester.pumpAndSettle();
 
-    const total = 30;
+    final total = quiz.questions.length;
     for (var number = 1; number <= total; number++) {
       expect(
         find.text('Question $number of $total'),
