@@ -41,7 +41,13 @@ const _validQuiz = {
       'text': 'Test a new app before launch.',
       'hint': 'How would you feel doing this as part of your job?',
       'options': [
-        {'id': 'q2_a', 'label': "I'd enjoy it", 'role': 'qa', 'weight': 2},
+        {
+          'id': 'q2_a',
+          'label': "I'd enjoy it",
+          'tags': [
+            {'role': 'qa', 'weight': 2},
+          ],
+        },
         {'id': 'q2_b', 'label': 'Not sure'},
         {'id': 'q2_c', 'label': 'Not for me'},
       ],
@@ -53,8 +59,20 @@ const _validQuiz = {
       'text': 'Which have you done? Pick up to 2.',
       'max': 2,
       'options': [
-        {'id': 'q3_a', 'label': 'Kept records', 'role': 'data'},
-        {'id': 'q3_b', 'label': 'Fixed a phone', 'role': 'qa'},
+        {
+          'id': 'q3_a',
+          'label': 'Kept records',
+          'tags': [
+            {'role': 'data', 'weight': 1},
+          ],
+        },
+        {
+          'id': 'q3_b',
+          'label': 'Fixed a phone',
+          'tags': [
+            {'role': 'qa', 'weight': 1},
+          ],
+        },
         {'id': 'q3_c', 'label': 'Neither'},
       ],
     },
@@ -120,18 +138,32 @@ void main() {
       expect(quiz.questions[1].isMulti, isFalse);
     });
 
-    test('options carry an optional weighted role tag', () {
+    test('options carry weighted role tags', () {
       final enjoy = quiz.questions[1].options[0];
-      expect(enjoy.role, 'qa');
-      expect(enjoy.weight, 2);
-
-      final records = quiz.questions[2].options[0];
-      expect(records.role, 'data');
-      expect(records.weight, 1, reason: 'weight defaults to 1');
+      expect(enjoy.tags.single.role, 'qa');
+      expect(enjoy.tags.single.weight, 2);
+      expect(enjoy.weightFor('qa'), 2);
+      expect(enjoy.weightFor('data'), 0);
 
       final notSure = quiz.questions[1].options[1];
-      expect(notSure.role, isNull);
-      expect(notSure.weight, 0, reason: 'untagged options count for nothing');
+      expect(
+        notSure.tags,
+        isEmpty,
+        reason: 'untagged options count for nothing',
+      );
+      expect(notSure.weightFor('qa'), 0);
+    });
+
+    test('one option can count towards several roles (#150)', () {
+      final json = validJson();
+      option(json, 2, 0)['tags'] = [
+        {'role': 'data', 'weight': 2},
+        {'role': 'qa', 'weight': 1},
+      ];
+      final records = quizFromJson(json).questions[2].options[0];
+      expect(records.weightFor('data'), 2);
+      expect(records.weightFor('qa'), 1);
+      expect(() => records.tags.clear(), throwsUnsupportedError);
     });
 
     test('an option can be marked as "other"', () {
@@ -221,10 +253,12 @@ void main() {
       expectInvalid(json, 'unknown section "missing"');
     });
 
-    test("every option's role exists", () {
+    test("every tag's role exists", () {
       final json = validJson();
-      option(json, 1, 0)['role'] = 'chef';
-      expectInvalid(json, 'unknown role "chef"');
+      option(json, 1, 0)['tags'] = [
+        {'role': 'chef', 'weight': 1},
+      ];
+      expectInvalid(json, 'q2_a: unknown role "chef"');
     });
 
     test('type must be single, multi or rating', () {
@@ -261,20 +295,44 @@ void main() {
       expectInvalid(json, 'q1: needs at least 2 options');
     });
 
-    test('weight must be a positive whole number', () {
-      final json = validJson();
-      option(json, 1, 0)['weight'] = 0;
-      expectInvalid(json, 'q2_a: "weight"');
-
-      final text = validJson();
-      option(text, 1, 0)['weight'] = '2';
-      expectInvalid(text, 'q2_a: "weight"');
+    test('a tag weight is a whole number from 1 to 3', () {
+      for (final bad in [0, 4, '2', null]) {
+        final json = validJson();
+        option(json, 1, 0)['tags'] = [
+          {'role': 'qa', 'weight': bad},
+        ];
+        expectInvalid(
+          json,
+          'q2_a: "weight" must be a whole number from 1 to 3',
+        );
+      }
     });
 
-    test('weight needs a role', () {
+    test('tags must be a list of objects', () {
       final json = validJson();
-      option(json, 1, 1)['weight'] = 1;
-      expectInvalid(json, 'q2_b: "weight" needs a "role"');
+      option(json, 1, 0)['tags'] = {'role': 'qa', 'weight': 1};
+      expectInvalid(json, 'q2_a: "tags" must be a list');
+
+      final notObjects = validJson();
+      option(notObjects, 1, 0)['tags'] = ['qa'];
+      expectInvalid(notObjects, 'q2_a: each tag must be an object');
+    });
+
+    test('a role is tagged at most once per option', () {
+      final json = validJson();
+      option(json, 1, 0)['tags'] = [
+        {'role': 'qa', 'weight': 1},
+        {'role': 'qa', 'weight': 2},
+      ];
+      expectInvalid(json, 'q2_a: role "qa" is tagged twice');
+    });
+
+    test('the old single-role format is refused with a hint', () {
+      for (final key in ['role', 'weight']) {
+        final json = validJson();
+        option(json, 1, 0)[key] = key == 'role' ? 'qa' : 2;
+        expectInvalid(json, 'q2_a: "$key" is the old format. Use "tags"');
+      }
     });
 
     test('other must be true or false', () {

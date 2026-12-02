@@ -38,14 +38,16 @@ class RoleMatch {
 /// A single or rating question counts the role's best option, because
 /// only one option can be picked. A multi question counts the role's best
 /// `max` options added together, because that is how many can be picked.
-/// A role that no option tags gets 0.
+/// An option tagging several roles counts fully for each of them. A role
+/// that no option tags gets 0.
 Map<String, int> maxPointsByRole(Quiz quiz) {
   final most = {for (final role in quiz.roles) role.id: 0};
   for (final question in quiz.questions) {
     for (final role in quiz.roles) {
       final weights = [
         for (final option in question.options)
-          if (option.role == role.id) option.weight,
+          if (option.weightFor(role.id) case final weight when weight > 0)
+            weight,
       ]..sort((a, b) => b.compareTo(a));
       most[role.id] = most[role.id]! +
           weights.take(question.maxPicks).fold(0, (sum, w) => sum + w);
@@ -64,8 +66,9 @@ List<RoleMatch> scoreMatches(Quiz quiz, QuizAnswers answers) {
   for (final question in quiz.questions) {
     for (final optionId in answers.selectedFor(question.id)) {
       final option = question.options.firstWhere((o) => o.id == optionId);
-      final role = option.role;
-      if (role != null) earned[role] = earned[role]! + option.weight;
+      for (final tag in option.tags) {
+        earned[tag.role] = earned[tag.role]! + tag.weight;
+      }
     }
   }
 

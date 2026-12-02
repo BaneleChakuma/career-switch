@@ -37,29 +37,44 @@ class QuizSection {
   final String title;
 }
 
+/// How much one answer counts towards one role (#150).
+class RoleTag {
+  const RoleTag(this.role, this.weight);
+
+  /// A role id from [Quiz.roles].
+  final String role;
+
+  /// 1 to 3: 3 for "I'd enjoy this work", 2 for a clear sign, 1 for a
+  /// light one. See docs/matching.md.
+  final int weight;
+}
+
 /// One answer a person can pick.
 class QuizOption {
   const QuizOption({
     required this.id,
     required this.label,
-    this.role,
-    int? weight,
+    this.tags = const [],
     this.other = false,
-  }) : weight = weight ?? (role == null ? 0 : 1);
+  });
 
   final String id;
   final String label;
 
-  /// The role this answer counts towards, or null if it counts for none
-  /// (such as "Not sure").
-  final String? role;
-
-  /// How much it counts towards [role]: 0 when there is no role, otherwise
-  /// 1 unless the content says more. Used for scoring (#15).
-  final int weight;
+  /// The roles this answer counts towards, each at most once. Empty if it
+  /// counts for none (such as "Not sure").
+  final List<RoleTag> tags;
 
   /// True for "Something else": picking it shows an optional text box.
   final bool other;
+
+  /// How much this answer counts towards [roleId]: 0 if it isn't tagged.
+  int weightFor(String roleId) {
+    for (final tag in tags) {
+      if (tag.role == roleId) return tag.weight;
+    }
+    return 0;
+  }
 }
 
 class QuizQuestion {
