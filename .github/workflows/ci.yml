@@ -49,6 +49,37 @@ jobs:
           path: coverage/lcov.info
           if-no-files-found: ignore
 
+  vulnerability-scan:
+    name: Scan dependencies for known vulnerabilities
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      # Pinned version and checksum: a changed or tampered binary fails the
+      # job instead of running. To upgrade, take both from the release's
+      # osv-scanner_SHA256SUMS file (see docs/CI_CD.md).
+      OSV_SCANNER_VERSION: v2.7.1
+      OSV_SCANNER_SHA256: fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Install OSV-Scanner
+        run: |
+          set -euo pipefail
+          curl -fsSL -o osv-scanner \
+            "https://github.com/google/osv-scanner/releases/download/${OSV_SCANNER_VERSION}/osv-scanner_linux_amd64"
+          echo "${OSV_SCANNER_SHA256}  osv-scanner" | sha256sum --check --strict
+          chmod +x osv-scanner
+
+      # Checks every package in pubspec.lock against the OSV database
+      # (GitHub advisories included). Exits non-zero, failing CI, when any
+      # has a known vulnerability.
+      - name: Scan pubspec.lock
+        run: ./osv-scanner scan source --lockfile=pubspec.lock
+
   build-android:
     name: Build Android (debug APK)
     permissions:
