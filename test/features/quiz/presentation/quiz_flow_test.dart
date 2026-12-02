@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/router.dart';
 import '../../../helpers/test_quiz.dart';
+import '../../../helpers/test_privacy.dart';
 
 /// #12: one question per screen, with progress, selection rules and back.
 void main() {
@@ -17,7 +18,10 @@ void main() {
   /// "Start the quiz", the way a tester starts.
   Future<void> startQuiz(WidgetTester tester) async {
     await tester.pumpWidget(
-      CareerSwitchApp(quizSession: QuizSession.ready(buildTestQuiz())),
+      CareerSwitchApp(
+        consentSession: decidedConsent(),
+        quizSession: QuizSession.ready(buildTestQuiz()),
+      ),
     );
     await tester.tap(find.text(WelcomeScreen.startQuizLabel));
     await tester.pumpAndSettle();
@@ -175,6 +179,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       CareerSwitchApp(
+        consentSession: decidedConsent(),
         quizSession: QuizSession.ready(buildTestQuiz()),
         initialLocation: Routes.quiz(4),
       ),

@@ -1,6 +1,10 @@
 import 'dart:io';
 
 import 'package:career_switch/app.dart';
+import 'package:career_switch/features/privacy/data/consent_store.dart';
+import 'package:career_switch/features/privacy/domain/consent.dart';
+import 'package:career_switch/features/privacy/presentation/consent_session.dart';
+import 'package:career_switch/features/privacy/presentation/consent_sheet.dart';
 import 'package:career_switch/features/matching/domain/match_results.dart';
 import 'package:career_switch/features/matching/domain/match_scorer.dart';
 import 'package:career_switch/features/matching/presentation/top_matches_screen.dart';
@@ -19,6 +23,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../helpers/router.dart';
 import '../../../helpers/test_pay.dart';
 import '../../../helpers/test_results.dart';
+import '../../../helpers/test_privacy.dart';
 
 final payCopy = realPayCopy();
 final pay = payCopy.pay;
@@ -38,6 +43,7 @@ Future<QuizSession> openMatches(
   List<String> picks = dataPerson,
   Region? region,
   bool tall = false,
+  ConsentSession? consent,
 }) async {
   // tall: every row is built at once, so lists can be checked whole.
   tester.view.physicalSize = Size(360, tall ? 5000 : 800);
@@ -50,6 +56,7 @@ Future<QuizSession> openMatches(
   }
   await tester.pumpWidget(
     CareerSwitchApp(
+      consentSession: consent ?? decidedConsent(),
       initialLocation: Routes.matches,
       quizSession: session,
       regionSession: RegionSession.ready(
@@ -190,11 +197,81 @@ void main() {
     expect(find.text(copy.title), findsOneWidget);
   });
 
-  testWidgets('Start this plan opens sign-up', (tester) async {
-    await openMatches(tester, tall: true);
-    await tester.tap(find.text(copy.startPlan).first);
-    await tester.pumpAndSettle();
-    expect(currentPath(tester), Routes.signIn);
+  group('Start this plan asks before saving anything (#18)', () {
+    final sheet = realPrivacyContent().saveSheet;
+
+    testWidgets('agreeing records it and opens sign-up', (tester) async {
+      final store = InMemoryConsentStore();
+      await openMatches(
+        tester,
+        tall: true,
+        consent: decidedConsent(store: store, decided: const {}),
+      );
+      await tester.tap(find.text(copy.startPlan).first);
+      await tester.pumpAndSettle();
+      expect(find.text(sheet.title), findsOneWidget);
+      expect(find.textContaining('London, UK'), findsOneWidget);
+
+      await tester.tap(find.byKey(ConsentSheet.acceptKey));
+      await tester.pumpAndSettle();
+      expect(currentPath(tester), Routes.signIn);
+      final decision = store.saved.decisionFor(ConsentPurpose.saveData)!;
+      expect(decision.granted, isTrue);
+      expect(decision.policyVersion, realPrivacyContent().policyVersion);
+    });
+
+    testWidgets('Not now keeps results on the phone, and asks again later', (
+      tester,
+    ) async {
+      final store = InMemoryConsentStore();
+      await openMatches(
+        tester,
+        tall: true,
+        consent: decidedConsent(store: store, decided: const {}),
+      );
+      await tester.tap(find.text(copy.startPlan).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(ConsentSheet.declineKey));
+      await tester.pumpAndSettle();
+
+      expect(currentPath(tester), Routes.matches);
+      expect(find.text(sheet.declined!), findsOneWidget);
+      expect(
+        store.saved.decisionFor(ConsentPurpose.saveData)!.granted,
+        isFalse,
+      );
+
+      // Tapping the button again is a new request, so it asks again.
+      await tester.tap(find.text(copy.startPlan).first);
+      await tester.pumpAndSettle();
+      expect(find.text(sheet.title), findsOneWidget);
+    });
+
+    testWidgets('closing the sheet decides nothing', (tester) async {
+      final store = InMemoryConsentStore();
+      await openMatches(
+        tester,
+        tall: true,
+        consent: decidedConsent(store: store, decided: const {}),
+      );
+      await tester.tap(find.text(copy.startPlan).first);
+      await tester.pumpAndSettle();
+      await pressAndroidBack(tester);
+      expect(currentPath(tester), Routes.matches);
+      expect(store.saved.decisionFor(ConsentPurpose.saveData), isNull);
+      expect(find.text(sheet.declined!), findsNothing);
+    });
+
+    testWidgets('once agreed, it goes straight to sign-up', (tester) async {
+      await openMatches(
+        tester,
+        tall: true,
+        consent: decidedConsent(decided: {ConsentPurpose.saveData: true}),
+      );
+      await tester.tap(find.text(copy.startPlan).first);
+      await tester.pumpAndSettle();
+      expect(currentPath(tester), Routes.signIn);
+    });
   });
 
   testWidgets('See all roles lists the other 7 roles, and hides them again', (

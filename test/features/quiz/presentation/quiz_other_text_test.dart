@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/router.dart';
 import '../../../helpers/test_quiz.dart';
+import '../../../helpers/test_privacy.dart';
 
 /// #120: picking "Something else" shows an optional "What do you do?" box.
 void main() {
@@ -25,7 +26,12 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
     final session = QuizSession.ready(buildTestQuiz());
-    await tester.pumpWidget(CareerSwitchApp(quizSession: session));
+    await tester.pumpWidget(
+      CareerSwitchApp(
+        consentSession: decidedConsent(),
+        quizSession: session,
+      ),
+    );
     await tester.ensureVisible(find.text(WelcomeScreen.startQuizLabel));
     await tester.tap(find.text(WelcomeScreen.startQuizLabel));
     await tester.pumpAndSettle();

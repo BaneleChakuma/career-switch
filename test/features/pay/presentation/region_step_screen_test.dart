@@ -14,6 +14,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../helpers/router.dart';
 import '../../../helpers/test_pay.dart';
 import '../../../helpers/test_quiz.dart';
+import '../../../helpers/test_privacy.dart';
 
 final copy = realPayCopy();
 final step = copy.regionStep;
@@ -32,6 +33,7 @@ Future<({InMemoryRegionStore store, QuizSession quiz})> openRegionStep(
   final quiz = QuizSession.ready(buildTestQuiz());
   await tester.pumpWidget(
     CareerSwitchApp(
+      consentSession: decidedConsent(),
       initialLocation: location,
       quizSession: quiz,
       regionSession: RegionSession.ready(copy, store, region: saved),

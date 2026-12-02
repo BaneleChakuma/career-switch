@@ -13,10 +13,12 @@ import '../helpers/router.dart';
 import '../helpers/test_pay.dart';
 import '../helpers/test_quiz.dart';
 import '../helpers/test_results.dart';
+import '../helpers/test_privacy.dart';
 
 /// The app with the small 3-question test quiz, so these navigation tests
 /// don't depend on the real quiz wording.
 CareerSwitchApp testApp({Key? key, String? initialLocation}) => CareerSwitchApp(
+      consentSession: decidedConsent(),
       key: key,
       initialLocation: initialLocation,
       quizSession: QuizSession.ready(buildTestQuiz()),

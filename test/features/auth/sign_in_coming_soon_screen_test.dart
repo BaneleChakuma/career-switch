@@ -8,13 +8,18 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/pump_app.dart';
 import '../../helpers/router.dart';
+import '../../helpers/test_privacy.dart';
 
 const welcomeHeadline = WelcomeScreen.headline;
 
 /// Starts on Welcome and taps through to the Sign in screen, the way a
 /// tester gets there.
 Future<void> openSignIn(WidgetTester tester) async {
-  await tester.pumpWidget(const CareerSwitchApp());
+  await tester.pumpWidget(
+    CareerSwitchApp(
+      consentSession: decidedConsent(),
+    ),
+  );
   await tester.tap(find.text('I already have an account'));
   await tester.pumpAndSettle();
 }

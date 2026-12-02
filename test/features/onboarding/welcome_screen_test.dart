@@ -6,11 +6,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/router.dart';
+import '../../helpers/test_privacy.dart';
 
 /// #11: Welcome's buttons lead into the app, without an account.
 void main() {
   Future<void> openWelcome(WidgetTester tester) async {
-    await tester.pumpWidget(const CareerSwitchApp());
+    await tester.pumpWidget(
+      CareerSwitchApp(
+        consentSession: decidedConsent(),
+      ),
+    );
     await tester.pumpAndSettle();
   }
 
