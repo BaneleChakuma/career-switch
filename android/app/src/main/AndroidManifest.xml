@@ -2,10 +2,19 @@
     <!-- Supabase needs network access. Flutter only adds this to debug and
          profile builds, so release builds must ask for it here. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Backups are off (#127): from Sprint 5 the app stores session tokens,
+         and a token copied into a cloud backup or onto another phone could
+         sign someone else in. allowBackup="false" covers Android 11 and lower;
+         Android 12+ still allows device-to-device transfer unless
+         dataExtractionRules excludes it, so both rules files exclude
+         everything. -->
     <application
         android:label="Career Switch"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules">
         <activity
             android:name=".MainActivity"
             android:exported="true"

@@ -5,7 +5,7 @@
 | Workflow | Runs on | What it does |
 |---|---|---|
 | `ci.yml` | Every pull request and push to `main` | Format check, `flutter analyze`, tests with coverage, dependency vulnerability scan, debug APK build, web build |
-| `release-android.yml` | Tag `v*` (or manual run) | Runs tests, builds a signed App Bundle, creates a GitHub Release, uploads to the Google Play **internal** track |
+| `release-android.yml` | Tag `v*` (or manual run) | Runs tests, builds a signed, obfuscated App Bundle and APK, keeps the APK and debug symbols as workflow artifacts, and (on a tag) creates a GitHub Release with the App Bundle and uploads it to the Google Play **internal** track |
 | `deploy-web.yml` | Pull requests and `main` (off until Sprint 13) | Tests, `flutter build web`, Vercel preview for pull requests, production for `main` |
 | `salary-refresh.yml` | 1 May and 1 November | Opens a "Refresh salary ranges" issue |
 | Dependabot | Weekly | Updates Dart packages and the pinned GitHub Actions |
@@ -76,6 +76,18 @@ Check them with:
 gh api repos/BaneleChakuma/career-switch --jq .security_and_analysis
 gh api repos/BaneleChakuma/career-switch/vulnerability-alerts --silent && echo "Dependabot alerts on"
 ```
+
+### Release builds are obfuscated, and backups are off (#127)
+
+- **Obfuscation.** Release builds use `--obfuscate --split-debug-info=build/symbols/<appbundle|apk>`. Dart names in the app become meaningless short names, which makes it harder (not impossible) to read the app back. Nothing in the app may depend on class names at runtime (`runtimeType.toString()`). Enum `.name` is safe: it survives obfuscation.
+- **Debug symbols** are what turn an obfuscated stack trace back into real names. Each release run keeps them as the `debug-symbols-<run>` workflow artifact for 30 days, **never** on the GitHub Release. On a public repo, any signed-in GitHub user can download artifacts, so treat them as hidden, not secret. From Sprint 4 they also go to Sentry. To read a crash from a tester:
+  ```bash
+  gh run download <run-id> -n debug-symbols-<run>   # gives appbundle/ and apk/
+  flutter symbolize -i crash.txt -d apk/app.android-arm64.symbols
+  ```
+- **Release APK.** Each run also keeps `app-release-apk-<run>` (same commit, same flags, signed with the upload key) for sideloading with `adb install`.
+- **Manual runs from a branch** (`gh workflow run release-android.yml --ref <branch>`) build and keep the artifacts but never create a GitHub Release or upload to Play: both steps run on tags only.
+- **No Android backups.** `android:allowBackup="false"` plus `res/xml/data_extraction_rules.xml` (Android 12+: cloud backup, device-to-device and cross-platform transfer) and `res/xml/backup_rules.xml` (Android 11 and lower) exclude all app data. Session tokens arrive in Sprint 5, and a copied token could sign someone else in. `test/config/release_hardening_test.dart` fails if any of this is undone.
 
 ## Secrets
 
