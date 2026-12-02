@@ -18,18 +18,23 @@ void main() {
   test('the real migrations pass', () {
     for (final file in Directory('supabase/migrations').listSync()) {
       if (file is! File || !file.path.endsWith('.sql')) continue;
-      expect(checkMigration(file.readAsStringSync()), isEmpty,
-          reason: file.path);
+      expect(
+        checkMigration(file.readAsStringSync()),
+        isEmpty,
+        reason: file.path,
+      );
     }
   });
 
   group('CI fails a migration that', () {
     test('creates a table without RLS', () {
       expect(
-        rules(template.replaceAll(
-          'alter table public.things enable row level security;',
-          '',
-        )),
+        rules(
+          template.replaceAll(
+            'alter table public.things enable row level security;',
+            '',
+          ),
+        ),
         contains('rls-missing'),
       );
     });
@@ -50,10 +55,12 @@ void main() {
 
     test('uses "using (true)"', () {
       expect(
-        rules(template.replaceFirst(
-          'using ((select auth.uid()) = user_id);',
-          'using (true);',
-        )),
+        rules(
+          template.replaceFirst(
+            'using ((select auth.uid()) = user_id);',
+            'using (true);',
+          ),
+        ),
         contains('using-true'),
       );
       expect(rules('with check ( true )'), contains('using-true'));
@@ -70,14 +77,17 @@ void main() {
     test('calls auth.uid() without (select …)', () {
       expect(
         rules(
-            'create policy "x" on t for select using (auth.uid() = user_id);'),
+          'create policy "x" on t for select using (auth.uid() = user_id);',
+        ),
         contains('uid-not-wrapped'),
       );
     });
 
     test('uses auth.role(), user_metadata or SECURITY DEFINER', () {
-      expect(rules("using (auth.role() = 'authenticated')"),
-          contains('auth-role'));
+      expect(
+        rules("using (auth.role() = 'authenticated')"),
+        contains('auth-role'),
+      );
       expect(
         rules("using ((auth.jwt() -> 'user_metadata' ->> 'admin') = 'true')"),
         contains('user-metadata'),
