@@ -20,6 +20,7 @@ void main() {
   final widgets = <String, Widget>{
     'PrimaryButton': PrimaryButton(label: longLabel, onPressed: () {}),
     'SecondaryButton': SecondaryButton(label: longLabel, onPressed: () {}),
+    'AppTextButton': AppTextButton(label: longLabel, onPressed: () {}),
     'AnswerOption (unselected)': AnswerOption(
       label: longLabel,
       selected: false,

@@ -18,10 +18,18 @@ import 'quiz_session.dart';
 /// All wording comes from the quiz content; only the controls' labels are
 /// here.
 class QuizQuestionScreen extends StatefulWidget {
-  const QuizQuestionScreen({super.key, required this.step});
+  const QuizQuestionScreen({
+    super.key,
+    required this.step,
+    this.resumed = false,
+  });
 
   /// Question number, counting from 1.
   final int step;
+
+  /// Opened by "Continue the quiz" (or by Back from such a question), so
+  /// the screen below is Welcome, not the previous question (#121).
+  final bool resumed;
 
   static const String nextLabel = 'Next';
   static const String pickToContinueLabel = 'Pick an answer to continue';
@@ -65,8 +73,10 @@ class _QuizQuestionScreenState extends State<QuizQuestionScreen> {
     setState(() => _maxReached = !picked);
   }
 
-  void _onNext(Quiz quiz) {
+  void _onNext(QuizSession session, Quiz quiz) {
     final isLast = widget.step == quiz.questions.length;
+    // The quiz is done: the saved draft is cleared (#121).
+    if (isLast) session.finish();
     // After the last question comes the region step (not a question),
     // then the matches.
     context.push(isLast ? Routes.region : Routes.quiz(widget.step + 1));
@@ -100,58 +110,71 @@ class _QuizQuestionScreenState extends State<QuizQuestionScreen> {
     final answered = answers.isAnswered(question);
     final textTheme = Theme.of(context).textTheme;
 
-    return Scaffold(
-      appBar: AppBar(),
-      body: SafeArea(
-        // A ListView scrolls, so long questions at 200% text never overflow.
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.screenPadding,
-            0,
-            AppSpacing.screenPadding,
-            AppSpacing.screenPadding,
-          ),
-          children: [
-            Text(
-              quiz.sectionOf(question).title,
-              style: textTheme.labelMedium,
+    // After "Continue the quiz" the stack is Welcome, then this question.
+    // Back (system or app bar) swaps this screen for the previous question,
+    // also marked resumed, so it works as if the quiz was never closed.
+    // Only Back on question 1 returns to Welcome.
+    final backToPrevious = widget.resumed && widget.step > 1;
+
+    return PopScope(
+      canPop: !backToPrevious,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        context.pushReplacement(Routes.quizResumed(widget.step - 1));
+      },
+      child: Scaffold(
+        appBar: AppBar(),
+        body: SafeArea(
+          // A ListView scrolls, so long questions at 200% text never overflow.
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.screenPadding,
+              0,
+              AppSpacing.screenPadding,
+              AppSpacing.screenPadding,
             ),
-            const SizedBox(height: AppSpacing.gapTiny),
-            ProgressBar(
-              value: widget.step / total,
-              label: QuizQuestionScreen.progressLabel(widget.step, total),
-            ),
-            const SizedBox(height: AppSpacing.screenPadding),
-            Semantics(
-              header: true,
-              child: Text(question.text, style: textTheme.headlineSmall),
-            ),
-            ..._helperLine(question, textTheme),
-            const SizedBox(height: AppSpacing.gap),
-            for (final option in question.options) ...[
-              AnswerOption(
-                label: option.label,
-                selected: answers.isSelected(question.id, option.id),
-                onTap: () => _onTap(session, question, option.id),
+            children: [
+              Text(
+                quiz.sectionOf(question).title,
+                style: textTheme.labelMedium,
               ),
-              const SizedBox(height: AppSpacing.gapSmall),
+              const SizedBox(height: AppSpacing.gapTiny),
+              ProgressBar(
+                value: widget.step / total,
+                label: QuizQuestionScreen.progressLabel(widget.step, total),
+              ),
+              const SizedBox(height: AppSpacing.screenPadding),
+              Semantics(
+                header: true,
+                child: Text(question.text, style: textTheme.headlineSmall),
+              ),
+              ..._helperLine(question, textTheme),
+              const SizedBox(height: AppSpacing.gap),
+              for (final option in question.options) ...[
+                AnswerOption(
+                  label: option.label,
+                  selected: answers.isSelected(question.id, option.id),
+                  onTap: () => _onTap(session, question, option.id),
+                ),
+                const SizedBox(height: AppSpacing.gapSmall),
+              ],
+              if (_otherPicked(question, session))
+                _OtherTextField(
+                  initialText: answers.otherTextFor(question.id) ?? '',
+                  onChanged: (text) => session.setOtherText(question, text),
+                ),
             ],
-            if (_otherPicked(question, session))
-              _OtherTextField(
-                initialText: answers.otherTextFor(question.id) ?? '',
-                onChanged: (text) => session.setOtherText(question, text),
-              ),
-          ],
+          ),
         ),
-      ),
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.all(AppSpacing.screenPadding),
-        child: PrimaryButton(
-          key: QuizQuestionScreen.nextKey,
-          label: answered
-              ? QuizQuestionScreen.nextLabel
-              : QuizQuestionScreen.pickToContinueLabel,
-          onPressed: answered ? () => _onNext(quiz) : null,
+        bottomNavigationBar: SafeArea(
+          minimum: const EdgeInsets.all(AppSpacing.screenPadding),
+          child: PrimaryButton(
+            key: QuizQuestionScreen.nextKey,
+            label: answered
+                ? QuizQuestionScreen.nextLabel
+                : QuizQuestionScreen.pickToContinueLabel,
+            onPressed: answered ? () => _onNext(session, quiz) : null,
+          ),
         ),
       ),
     );

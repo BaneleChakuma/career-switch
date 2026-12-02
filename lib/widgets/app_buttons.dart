@@ -88,3 +88,38 @@ class SecondaryButton extends StatelessWidget {
     );
   }
 }
+
+/// Full-width teal text button for a lighter action next to the main ones,
+/// like the prototype's "Retake the quiz" link. At least 48dp tall.
+class AppTextButton extends StatelessWidget {
+  const AppTextButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+  });
+
+  final String label;
+
+  /// Pass null to disable the button.
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      child: TextButton(
+        onPressed: onPressed,
+        style: TextButton.styleFrom(
+          foregroundColor: AppColors.teal,
+          minimumSize: const Size.fromHeight(AppSpacing.minTouchTarget),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.gap,
+            vertical: AppSpacing.gapTiny,
+          ),
+          textStyle: Theme.of(context).textTheme.labelLarge,
+        ),
+        child: Text(label, textAlign: TextAlign.center),
+      ),
+    );
+  }
+}
