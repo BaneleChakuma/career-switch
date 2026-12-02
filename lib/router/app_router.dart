@@ -40,7 +40,11 @@ GoRouter createRouter({
           );
           if (step == null) return const NotFoundScreen();
           // The screen checks the upper bound once the quiz has loaded.
-          return QuizQuestionScreen(key: ValueKey(step), step: step);
+          return QuizQuestionScreen(
+            key: ValueKey(step),
+            step: step,
+            resumed: state.uri.queryParameters[Routes.resumedParam] == 'true',
+          );
         },
       ),
       GoRoute(

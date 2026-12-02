@@ -6,7 +6,9 @@ import 'package:career_switch/features/quiz/domain/quiz_draft.dart';
 import 'package:career_switch/features/quiz/presentation/quiz_question_screen.dart';
 import 'package:career_switch/features/quiz/presentation/quiz_session.dart';
 import 'package:career_switch/router/routes.dart';
+import 'package:career_switch/theme/app_theme.dart';
 import 'package:career_switch/widgets/answer_option.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -86,15 +88,174 @@ void main() {
     expect(isSelected(tester, 'I am bored'), isFalse);
   });
 
-  testWidgets('Start again clears the saved answers', (tester) async {
+  /// Opens the confirm dialog from Welcome.
+  Future<void> openConfirm(WidgetTester tester) async {
+    await tap(tester, WelcomeScreen.startAgainLabel);
+    expect(find.byType(AlertDialog), findsOneWidget);
+  }
+
+  Finder inDialog(String text) => find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text(text),
+      );
+
+  testWidgets('Start again asks first, then clears the saved answers', (
+    tester,
+  ) async {
     final store = savedAfterQuestion1();
     final session = await openApp(tester, store);
 
-    await tap(tester, WelcomeScreen.startAgainLabel);
+    await openConfirm(tester);
+    expect(inDialog(WelcomeScreen.confirmTitle), findsOneWidget);
+    expect(inDialog(WelcomeScreen.confirmMessage), findsOneWidget);
 
+    await tester.tap(inDialog(WelcomeScreen.startAgainLabel));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AlertDialog), findsNothing);
     expect(currentPath(tester), Routes.quiz(1));
     expect(session.answers.answeredCount, 0);
     expect(store.saved, isNull);
+  });
+
+  testWidgets('Cancel keeps everything', (tester) async {
+    final store = savedAfterQuestion1();
+    final saved = store.saved;
+    final session = await openApp(tester, store);
+
+    await openConfirm(tester);
+    await tester.tap(inDialog(WelcomeScreen.cancelLabel));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(currentPath(tester), Routes.welcome);
+    expect(session.answers.selectedFor('q1'), ['q1_b']);
+    expect(store.saved, saved);
+    expect(find.text(WelcomeScreen.continueQuizLabel), findsOneWidget);
+  });
+
+  testWidgets('Android back closes the dialog like Cancel', (tester) async {
+    final session = await openApp(tester, savedAfterQuestion1());
+
+    await openConfirm(tester);
+    await pressAndroidBack(tester);
+
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(session.answers.answeredCount, 1);
+  });
+
+  testWidgets('the dialog makes sense with TalkBack', (tester) async {
+    await openApp(tester, savedAfterQuestion1());
+    await openConfirm(tester);
+
+    final handle = tester.ensureSemantics();
+    // The dialog is announced by its question, as a new screen, then
+    // its message.
+    final dialog = tester.getSemantics(find.byType(AlertDialog));
+    final route = <SemanticsNode>[];
+    dialog.visitChildren((child) {
+      route.add(child);
+      return true;
+    });
+    expect(
+      route.single,
+      isSemantics(
+        label: WelcomeScreen.confirmTitle,
+        scopesRoute: true,
+        namesRoute: true,
+      ),
+    );
+    expect(
+      find.bySemanticsLabel(WelcomeScreen.confirmMessage),
+      findsOneWidget,
+    );
+    // Both buttons are buttons, named by their words.
+    for (final label in [
+      WelcomeScreen.cancelLabel,
+      WelcomeScreen.startAgainLabel,
+    ]) {
+      final button = find.ancestor(
+        of: inDialog(label),
+        matching: find.byType(TextButton),
+      );
+      expect(
+        tester.getSemantics(button),
+        isSemantics(
+          label: label,
+          isButton: true,
+          isEnabled: true,
+          hasTapAction: true,
+        ),
+      );
+      expect(
+        tester.getSize(button).height,
+        greaterThanOrEqualTo(AppSpacing.minTouchTarget),
+      );
+    }
+    handle.dispose();
+  });
+
+  testWidgets('the dialog does not overflow at 200% text', (tester) async {
+    await openApp(tester, savedAfterQuestion1(), textScale: 2);
+    await openConfirm(tester);
+
+    expect(tester.takeException(), isNull);
+    // Both choices can still be reached.
+    await tester.ensureVisible(inDialog(WelcomeScreen.startAgainLabel));
+    await tester.ensureVisible(inDialog(WelcomeScreen.cancelLabel));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Back after continuing goes to the previous question', (
+    tester,
+  ) async {
+    // Questions 1 and 2 answered: continue opens question 3.
+    final store = InMemoryQuizDraftStore(
+      encodeQuizDraft(
+        quiz,
+        const QuizAnswers()
+            .pick(quiz.questions[0], 'q1_b')
+            .pick(quiz.questions[1], 'q2_c'),
+      ),
+    );
+    await openApp(tester, store);
+    await tap(tester, WelcomeScreen.continueQuizLabel);
+    expect(currentPath(tester), Routes.quiz(3));
+
+    await pressAndroidBack(tester);
+    expect(currentPath(tester), Routes.quiz(2));
+    expect(isSelected(tester, 'Not for me'), isTrue);
+
+    // The app bar's back arrow does the same.
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(currentPath(tester), Routes.quiz(1));
+    expect(isSelected(tester, 'Tech excites me'), isTrue);
+
+    // Only Back on the first question returns to Welcome.
+    await pressAndroidBack(tester);
+    expect(currentPath(tester), Routes.welcome);
+  });
+
+  testWidgets('after continuing, Next and Back still work as usual', (
+    tester,
+  ) async {
+    await openApp(tester, savedAfterQuestion1());
+    await tap(tester, WelcomeScreen.continueQuizLabel);
+    expect(currentPath(tester), Routes.quiz(2));
+
+    await pressAndroidBack(tester);
+    expect(currentPath(tester), Routes.quiz(1));
+
+    await tester.tap(find.byKey(QuizQuestionScreen.nextKey));
+    await tester.pumpAndSettle();
+    expect(currentPath(tester), Routes.quiz(2));
+
+    // Back from a question reached with Next pops as normal.
+    await pressAndroidBack(tester);
+    expect(currentPath(tester), Routes.quiz(1));
+    await pressAndroidBack(tester);
+    expect(currentPath(tester), Routes.welcome);
   });
 
   testWidgets('going back to Welcome mid-quiz offers to continue', (

@@ -26,6 +26,11 @@ class WelcomeScreen extends StatelessWidget {
   static const String continueQuizLabel = 'Continue the quiz';
   static const String startAgainLabel = 'Start again';
 
+  /// The dialog "Start again" opens first, so one tap can't delete answers.
+  static const String confirmTitle = 'Start the quiz again?';
+  static const String confirmMessage = 'Your saved answers will be deleted.';
+  static const String cancelLabel = 'Cancel';
+
   /// Above "Continue the quiz": where they'll pick up, and that it's kept
   /// on this phone only (guests have no account).
   static String resumeNote(int step, int total) =>
@@ -83,16 +88,14 @@ class WelcomeScreen extends StatelessWidget {
                       const SizedBox(height: AppSpacing.gapSmall),
                       PrimaryButton(
                         label: continueQuizLabel,
-                        onPressed: () =>
-                            context.push(Routes.quiz(session.resumeStep)),
+                        onPressed: () => context.push(
+                          Routes.quizResumed(session.resumeStep),
+                        ),
                       ),
                       const SizedBox(height: AppSpacing.gapTiny),
                       AppTextButton(
                         label: startAgainLabel,
-                        onPressed: () {
-                          session.reset();
-                          context.push(Routes.quiz(1));
-                        },
+                        onPressed: () => _startAgain(context, session),
                       ),
                     ] else
                       PrimaryButton(
@@ -117,6 +120,55 @@ class WelcomeScreen extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Asks before deleting the saved answers. Cancel (or Back) keeps them.
+Future<void> _startAgain(BuildContext context, QuizSession session) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (context) => const _StartAgainDialog(),
+  );
+  if (confirmed != true || !context.mounted) return;
+  session.reset();
+  await context.push(Routes.quiz(1));
+}
+
+class _StartAgainDialog extends StatelessWidget {
+  const _StartAgainDialog();
+
+  @override
+  Widget build(BuildContext context) {
+    // At least 48dp tall, like every other touch target.
+    final buttonStyle = TextButton.styleFrom(
+      foregroundColor: AppColors.teal,
+      minimumSize: const Size(
+        AppSpacing.minTouchTarget,
+        AppSpacing.minTouchTarget,
+      ),
+      textStyle: Theme.of(context).textTheme.labelLarge,
+    );
+
+    return AlertDialog(
+      // TalkBack announces the dialog by its question, not just "Alert".
+      semanticLabel: WelcomeScreen.confirmTitle,
+      // Scrolls instead of overflowing at large text sizes.
+      scrollable: true,
+      title: const Text(WelcomeScreen.confirmTitle),
+      content: const Text(WelcomeScreen.confirmMessage),
+      actions: [
+        TextButton(
+          style: buttonStyle,
+          onPressed: () => Navigator.of(context).pop(false),
+          child: const Text(WelcomeScreen.cancelLabel),
+        ),
+        TextButton(
+          style: buttonStyle,
+          onPressed: () => Navigator.of(context).pop(true),
+          child: const Text(WelcomeScreen.startAgainLabel),
+        ),
+      ],
     );
   }
 }
