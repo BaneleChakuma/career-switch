@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "roles": [
+    {
+      "id": "qa",
+      "salaryZar": { "status": "not_yet_sourced" }
+    },
+    {
+      "id": "data",
+      "salaryZar": {
+        "national": { "entryMonthly": [12500, 17500] },
+        "byRegion": {},
+        "sources": [
+          {
+            "name": "PayScale",
+            "url": "https://www.payscale.com/research/ZA/Job=Data_Analyst/Salary"
+          },
+          {
+            "name": "Indeed",
+            "url": "https://za.indeed.com/career/junior-data-analyst/salaries"
+          }
+        ],
+        "checked": "2026-12"
+      }
+    },
+    {
+      "id": "support",
+      "salaryZar": {
+        "national": { "entryMonthly": [8000, 9000] },
+        "byRegion": {},
+        "sources": [
+          {
+            "name": "PayScale",
+            "url": "https://www.payscale.com/research/ZA/Job=Support_Technician%2C_Information_Technology_(IT)/Salary"
+          },
+          {
+            "name": "PayScale",
+            "url": "https://www.payscale.com/research/ZA/Job=Computer_%2F_Network_Support_Technician/Salary"
+          },
+          {
+            "name": "Indeed",
+            "url": "https://za.indeed.com/career/junior-it-support-technician/salaries"
+          }
+        ],
+        "checked": "2026-12"
+      }
+    },
+    {
+      "id": "ux",
+      "salaryZar": { "status": "not_yet_sourced" }
+    },
+    {
+      "id": "dev",
+      "salaryZar": {
+        "national": { "entryMonthly": [15500, 22500] },
+        "byRegion": {},
+        "sources": [
+          {
+            "name": "OfferZen",
+            "url": "https://www.offerzen.com/blog/software-developer-salary-south-africa"
+          },
+          {
+            "name": "PayScale",
+            "url": "https://www.payscale.com/research/ZA/Job=Junior_Software_Developer/Salary"
+          },
+          {
+            "name": "Indeed",
+            "url": "https://za.indeed.com/career/junior-developer/salaries"
+          }
+        ],
+        "checked": "2026-12"
+      }
+    },
+    {
+      "id": "cyber",
+      "salaryZar": { "status": "not_yet_sourced" }
+    }
+  ]
+}
