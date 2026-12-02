@@ -8,8 +8,8 @@ A Flutter app (Android first, web later) that helps people switch into tech. Flo
 
 - Owner and only developer: **Banele Chakuma** (`@BaneleChakuma`), a WeThinkCode_ student doing a Flutter/Dart elective with unit testing. Explain *why* when you make a non-obvious choice; this is also a learning project.
 - Stack: Flutter (stable), Dart 3, `material_ui`, Supabase (Postgres, Auth, Edge Functions in TypeScript), PostHog, Sentry, OneSignal, Vercel (web, from Sprint 13), GitHub Actions.
-- Design: the **clickable prototype** (https://claude.ai/artifact/4x3HdDz7JuUyUpVHQtWRtn) is the design reference for screen flow and layout: Welcome, Log in, Forgot password, the clarity quiz (30 questions in 6 sections) and its matches, Sign up, Verify email, Home and Profile. It's minimalist with one accent colour, growth teal `#0F766E`.
-- The Figma file "Career Switch App — Wireframes" (`RkN5q9DKLiQih0TD7X0x1g`) is **out of date** for the quiz, log-in, sign-up and home screens: it predates the 30-question quiz and has no auth screens. Still use it for the shared components (`Button/Primary`, `Button/Secondary`, `Option`). Where Figma and the prototype disagree, the prototype wins.
+- Design: the **clickable prototype** (https://claude.ai/artifact/4x3HdDz7JuUyUpVHQtWRtn) is the design reference for screen flow and layout: Welcome, Log in, Forgot password, the clarity quiz (32 questions in 6 sections) and its matches, Sign up, Verify email, Home and Profile. It's minimalist with one accent colour, growth teal `#0F766E`.
+- The Figma file "Career Switch App — Wireframes" (`RkN5q9DKLiQih0TD7X0x1g`) is **out of date** for the quiz, log-in, sign-up and home screens: it predates the current quiz and has no auth screens. Still use it for the shared components (`Button/Primary`, `Button/Secondary`, `Option`). Where Figma and the prototype disagree, the prototype wins.
 
 ## Planning lives on GitHub
 
