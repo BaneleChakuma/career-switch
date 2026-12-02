@@ -18,6 +18,8 @@
     }
   ],
   "defaultTip": "Based on your answers. Try a taster of each before you choose.",
+  "becauseYouChose": "Because you chose: {answers}",
+  "fewAnswers": "Few of your answers pointed here yet. A taster will tell you more.",
   "startPlan": "Start this plan",
   "seeAll": "See all roles",
   "seeFewer": "Show fewer roles",

@@ -82,7 +82,7 @@ Finder cardOf(String name) =>
 
 void main() {
   testWidgets('the top 3 show in order with their fit labels', (tester) async {
-    await openMatches(tester);
+    await openMatches(tester, tall: true);
 
     expect(find.text(copy.title), findsOneWidget);
     expect(find.text('Data Analyst'), findsOneWidget);
@@ -153,6 +153,33 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('each top card says which of my answers pointed there', (
+    tester,
+  ) async {
+    final session = await openMatches(tester);
+    final expected = buildMatchResults(
+      quiz: realQuiz,
+      answers: session.answers,
+      catalogue: results.catalogue,
+    );
+    final data = expected.reasonsFor('data');
+    expect(data, isNotEmpty);
+    expect(
+      find.descendant(
+        of: cardOf('Data Analyst'),
+        matching: find.text(copy.whyLine(data)),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a match with no clear reason says so', (tester) async {
+    // A single answer that only points at QA: the other two top roles
+    // have no reason to quote.
+    await openMatches(tester, picks: ['q06_a'], tall: true);
+    expect(find.text(copy.fewAnswers), findsNWidgets(2));
+  });
+
   testWidgets('tapping a match card opens that role', (tester) async {
     await openMatches(tester);
     await tester.tap(find.text('Data Analyst'));
@@ -164,7 +191,7 @@ void main() {
   });
 
   testWidgets('Start this plan opens sign-up', (tester) async {
-    await openMatches(tester);
+    await openMatches(tester, tall: true);
     await tester.tap(find.text(copy.startPlan).first);
     await tester.pumpAndSettle();
     expect(currentPath(tester), Routes.signIn);

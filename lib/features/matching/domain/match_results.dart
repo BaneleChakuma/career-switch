@@ -7,13 +7,16 @@ import '../../quiz/domain/quiz_answers.dart';
 import '../../roles/domain/role_catalogue.dart';
 import 'also_worth_a_look.dart';
 import 'match_scorer.dart';
+import 'why_you_fit.dart';
 
 class MatchResults {
   MatchResults({
     required List<RoleMatch> top,
     required List<RoleMatch> others,
     required List<CatalogueRole> alsoWorthALook,
-  })  : top = List.unmodifiable(top),
+    required Map<String, List<String>> reasons,
+  })  : _reasons = Map.unmodifiable(reasons),
+        top = List.unmodifiable(top),
         others = List.unmodifiable(others),
         alsoWorthALook = List.unmodifiable(alsoWorthALook);
 
@@ -26,6 +29,12 @@ class MatchResults {
 
   /// Up to 3 explore roles related to [top] (#151).
   final List<CatalogueRole> alsoWorthALook;
+
+  final Map<String, List<String>> _reasons;
+
+  /// Up to 2 of the person's own answers that pointed to a [top] role
+  /// (#17). Empty when none clearly did.
+  List<String> reasonsFor(String roleId) => _reasons[roleId] ?? const [];
 }
 
 MatchResults buildMatchResults({
@@ -45,5 +54,9 @@ MatchResults buildMatchResults({
       catalogue,
       [for (final match in top) match.role.id],
     ),
+    reasons: {
+      for (final match in top)
+        match.role.id: reasonsFor(quiz, answers, match.role.id),
+    },
   );
 }
