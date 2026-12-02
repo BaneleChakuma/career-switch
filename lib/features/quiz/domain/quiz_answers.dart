@@ -7,12 +7,49 @@ import 'quiz.dart';
 /// new answers. Pure Dart, so the rules (one pick for single and rating,
 /// up to max for multi) are tested without Flutter.
 class QuizAnswers {
-  const QuizAnswers() : _selected = const {};
+  const QuizAnswers()
+      : _selected = const {},
+        _otherText = const {};
 
-  const QuizAnswers._(this._selected);
+  const QuizAnswers._(this._selected, this._otherText);
 
   /// Option ids per question id, in the order they were picked.
   final Map<String, List<String>> _selected;
+
+  /// What someone typed under "Something else", by question id (#120).
+  /// Only kept while that question's "Something else" option is picked.
+  final Map<String, String> _otherText;
+
+  /// The text typed under "Something else" for [questionId], or null if
+  /// nothing was typed. It's private to this person: it helps spot skills
+  /// they already have and is never shown to anyone else.
+  String? otherTextFor(String questionId) => _otherText[questionId];
+
+  /// The answers with [text] saved for [question]'s "Something else" box.
+  ///
+  /// The text is trimmed, and blank text removes it, because the box is
+  /// optional. It's ignored unless "Something else" is picked, so a stale
+  /// answer can't be saved for an option the person no longer has.
+  QuizAnswers withOtherText(QuizQuestion question, String text) {
+    final other = question.otherOption;
+    if (other == null) {
+      throw ArgumentError.value(
+        question.id,
+        'question',
+        'Has no "Something else" option',
+      );
+    }
+    if (!isSelected(question.id, other.id)) return this;
+
+    final trimmed = text.trim();
+    final otherText = {..._otherText};
+    if (trimmed.isEmpty) {
+      otherText.remove(question.id);
+    } else {
+      otherText[question.id] = trimmed;
+    }
+    return QuizAnswers._(_selected, Map.unmodifiable(otherText));
+  }
 
   /// The option ids picked for [questionId], in pick order. Unmodifiable.
   List<String> selectedFor(String questionId) =>
@@ -67,6 +104,15 @@ class QuizAnswers {
     } else {
       selected[question.id] = List.unmodifiable(next);
     }
-    return QuizAnswers._(Map.unmodifiable(selected));
+
+    // Unpicking "Something else" drops what was typed under it.
+    final other = question.otherOption;
+    var otherText = _otherText;
+    if (other != null &&
+        !next.contains(other.id) &&
+        _otherText.containsKey(question.id)) {
+      otherText = Map.unmodifiable({..._otherText}..remove(question.id));
+    }
+    return QuizAnswers._(Map.unmodifiable(selected), otherText);
   }
 }

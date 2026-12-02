@@ -62,6 +62,15 @@ class QuizSession extends ChangeNotifier {
     return true;
   }
 
+  /// Saves what was typed in [question]'s optional "Something else" box.
+  /// See [QuizAnswers.withOtherText] for the rules.
+  void setOtherText(QuizQuestion question, String text) {
+    final next = _answers.withOtherText(question, text);
+    if (identical(next, _answers)) return;
+    _answers = next;
+    notifyListeners();
+  }
+
   /// Clears every answer, to start the quiz again.
   void reset() {
     _answers = const QuizAnswers();
