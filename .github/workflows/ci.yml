@@ -39,6 +39,11 @@ jobs:
       - name: Analyze
         run: flutter analyze
 
+      # RLS rules for every migration, and no Supabase secret key anywhere
+      # in the repo (#128, docs/SECURITY.md).
+      - name: Check Supabase guardrails
+        run: dart run tool/supabase_guard.dart
+
       - name: Run unit and widget tests
         run: flutter test --coverage
 
@@ -48,6 +53,25 @@ jobs:
           name: coverage
           path: coverage/lcov.info
           if-no-files-found: ignore
+
+  database:
+    name: Database RLS tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # A throwaway local Postgres with every migration applied, then the
+      # pgTAP tests in supabase/tests/ (#128). The CLI version is pinned.
+      - name: Start a local database with the migrations
+        run: npx --yes supabase@3.5.0 db start
+
+      - name: Run RLS tests
+        run: npx --yes supabase@3.5.0 test db
 
   vulnerability-scan:
     name: Scan dependencies for known vulnerabilities
