@@ -15,7 +15,7 @@ select is(
 
 -- Shows the offending default ACLs, if any, so a failure says why.
 select is(
-  (select string_agg(d.defaclobjtype || ' ' || d.defaclacl::text, '; ')
+  (select string_agg(d.defaclobjtype::text || ' ' || d.defaclacl::text, '; ')
     from pg_default_acl d
     join pg_namespace n on n.oid = d.defaclnamespace
     where n.nspname = 'public'
