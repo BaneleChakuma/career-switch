@@ -13,7 +13,7 @@ void main() {
 
   /// Update on purpose when questions are added or removed (see
   /// docs/QUIZ_CONTENT.md).
-  const expectedQuestions = 30;
+  const expectedQuestions = 32;
   const expectedSections = 6;
   const expectedRoles = 6;
 
@@ -69,5 +69,29 @@ void main() {
       (q) => q.text == 'What best describes your work right now?',
     );
     expect(work.otherOption?.label, 'Something else');
+  });
+
+  // #13: budget is asked once, on its own, and never moves a role's score.
+  test('the learning budget question tags no role', () {
+    final budget = quiz.questions.singleWhere(
+      (q) => q.text == 'How much could you spend on learning?',
+    );
+    expect(budget.options.where((o) => o.role != null), isEmpty);
+    expect(
+      quiz.questions.expand((q) => q.options).map((o) => o.label),
+      isNot(contains('Spending some money on a course')),
+    );
+  });
+
+  // #13: the maths question leans to Data Analyst, lightly to QA and dev.
+  test('the maths question points mainly to Data Analyst', () {
+    final maths = quiz.questions.singleWhere(
+      (q) => q.text == 'How do you feel about working with numbers?',
+    );
+    final weights = {
+      for (final o in maths.options)
+        if (o.role != null) o.role!: o.weight,
+    };
+    expect(weights, {'qa': 1, 'dev': 1, 'data': 2});
   });
 }

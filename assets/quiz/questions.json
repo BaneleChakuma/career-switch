@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "roles": [
     {
       "id": "qa",
@@ -111,7 +111,7 @@
       "options": [
         {
           "id": "q03_a",
-          "label": "Figuring out why a phone, app or game kept glitching",
+          "label": "Figuring out why a phone, app or game stopped working properly",
           "role": "qa",
           "weight": 1
         },
@@ -135,7 +135,7 @@
         },
         {
           "id": "q03_e",
-          "label": "Building or modding something, like a website or game mod",
+          "label": "Building something, like a website, or changing how a game works",
           "role": "dev",
           "weight": 1
         }
@@ -149,7 +149,7 @@
       "options": [
         {
           "id": "q04_a",
-          "label": "I cracked a tricky problem",
+          "label": "I solved a hard problem",
           "role": "qa",
           "weight": 1
         },
@@ -199,7 +199,7 @@
         },
         {
           "id": "q05_c",
-          "label": "I sorted out 20 people's tech problems in one day",
+          "label": "I fixed 20 people's tech problems in one day",
           "role": "support",
           "weight": 1
         },
@@ -428,7 +428,7 @@
       "id": "q14",
       "section": "how_you_think",
       "type": "single",
-      "text": "A group chat has 300 messy RSVPs for a party. You:",
+      "text": "A group chat has 300 messy replies about who is coming to a party. You:",
       "options": [
         {
           "id": "q14_a",
@@ -476,7 +476,7 @@
         },
         {
           "id": "q15_c",
-          "label": "Keeping everyone on track",
+          "label": "Making sure everyone finishes their tasks on time",
           "role": "support",
           "weight": 1
         },
@@ -550,7 +550,7 @@
         },
         {
           "id": "q17_d",
-          "label": "\"You have a good eye\"",
+          "label": "\"You know what looks good\"",
           "role": "ux",
           "weight": 1
         },
@@ -640,7 +640,7 @@
         },
         {
           "id": "q19_f",
-          "label": "Noticed something dodgy and flagged it",
+          "label": "Noticed something suspicious and reported it",
           "role": "cyber",
           "weight": 1
         }
@@ -700,9 +700,38 @@
         },
         {
           "id": "q21_e",
-          "label": "I practically live in them",
+          "label": "I use them almost every day",
           "role": "data",
           "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "q31",
+      "section": "what_you_bring",
+      "type": "single",
+      "text": "How do you feel about working with numbers?",
+      "hint": "There's no wrong answer. Many tech jobs need very little maths.",
+      "options": [
+        {
+          "id": "q31_a",
+          "label": "I prefer work with very few numbers"
+        },
+        {
+          "id": "q31_b",
+          "label": "I'm fine with everyday sums, like a budget or giving change",
+          "role": "qa"
+        },
+        {
+          "id": "q31_c",
+          "label": "I like logic puzzles more than sums",
+          "role": "dev"
+        },
+        {
+          "id": "q31_d",
+          "label": "I enjoy numbers and finding patterns in them",
+          "role": "data",
+          "weight": 2
         }
       ]
     },
@@ -800,7 +829,7 @@
       "options": [
         {
           "id": "q25_a",
-          "label": "Getting in fast"
+          "label": "Starting work quickly"
         },
         {
           "id": "q25_b",
@@ -897,7 +926,7 @@
       "section": "your_reality",
       "type": "multi",
       "text": "While you switch, which of these could you handle? Pick all that apply.",
-      "max": 5,
+      "max": 4,
       "options": [
         {
           "id": "q29_a",
@@ -914,10 +943,27 @@
         {
           "id": "q29_d",
           "label": "A smaller salary at first"
+        }
+      ]
+    },
+    {
+      "id": "q32",
+      "section": "your_reality",
+      "type": "single",
+      "text": "How much could you spend on learning?",
+      "hint": "Many good courses are free, so every answer works.",
+      "options": [
+        {
+          "id": "q32_a",
+          "label": "Nothing. I need free options"
         },
         {
-          "id": "q29_e",
-          "label": "Spending some money on a course"
+          "id": "q32_b",
+          "label": "A little, like data or a cheap online course"
+        },
+        {
+          "id": "q32_c",
+          "label": "Enough for a paid course"
         }
       ]
     },
