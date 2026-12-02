@@ -40,6 +40,14 @@ class QuizQuestionScreen extends StatefulWidget {
   static String pickUpToLabel(int max) => 'Pick up to $max';
   static const String pickAnyLabel = 'Pick as many as you like';
 
+  /// The optional box under "Something else" (#120). Wording from the
+  /// prototype. It's the same box for any question with that option.
+  static const Key otherTextKey = Key('quiz-other-text');
+  static const String otherTextLabel = 'What do you do? (optional)';
+  static const String otherTextHint = 'e.g. Nurse, taxi driver, chef';
+  static const String otherTextHelper =
+      'We use this to spot skills you can bring into tech.';
+
   /// Shown when someone tries to pick past a multi question's max.
   static String maxReachedMessage(int max) =>
       'You can pick up to $max. Untick one to choose another.';
@@ -128,6 +136,11 @@ class _QuizQuestionScreenState extends State<QuizQuestionScreen> {
               ),
               const SizedBox(height: AppSpacing.gapSmall),
             ],
+            if (_otherPicked(question, session))
+              _OtherTextField(
+                initialText: answers.otherTextFor(question.id) ?? '',
+                onChanged: (text) => session.setOtherText(question, text),
+              ),
           ],
         ),
       ),
@@ -142,6 +155,11 @@ class _QuizQuestionScreenState extends State<QuizQuestionScreen> {
         ),
       ),
     );
+  }
+
+  bool _otherPicked(QuizQuestion question, QuizSession session) {
+    final other = question.otherOption;
+    return other != null && session.answers.isSelected(question.id, other.id);
   }
 
   /// The hint (rating questions) and, for multi questions, how many can be
@@ -170,6 +188,73 @@ class _QuizQuestionScreenState extends State<QuizQuestionScreen> {
         line,
       ],
     ];
+  }
+}
+
+/// The optional "What do you do?" box shown when "Something else" is
+/// picked. Empty is fine: Next works either way. What's typed is saved
+/// with the answers and never shown to anyone else.
+class _OtherTextField extends StatefulWidget {
+  const _OtherTextField({required this.initialText, required this.onChanged});
+
+  final String initialText;
+  final ValueChanged<String> onChanged;
+
+  @override
+  State<_OtherTextField> createState() => _OtherTextFieldState();
+}
+
+class _OtherTextFieldState extends State<_OtherTextField> {
+  // Owned here, not rebuilt from the answers each time, so the cursor
+  // doesn't jump while typing. The saved text seeds it when the box
+  // reappears, such as after pressing Back.
+  late final TextEditingController _controller =
+      TextEditingController(text: widget.initialText);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: AppSpacing.gapTiny),
+        // The field carries this label for TalkBack, so the visible copy
+        // is hidden from it to avoid reading it twice.
+        ExcludeSemantics(
+          child: Text(
+            QuizQuestionScreen.otherTextLabel,
+            style: textTheme.labelLarge,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.gapHairline),
+        Semantics(
+          label: QuizQuestionScreen.otherTextLabel,
+          child: TextField(
+            key: QuizQuestionScreen.otherTextKey,
+            controller: _controller,
+            onChanged: widget.onChanged,
+            textCapitalization: TextCapitalization.sentences,
+            textInputAction: TextInputAction.done,
+            style: textTheme.bodyLarge,
+            decoration: InputDecoration(
+              hintText: QuizQuestionScreen.otherTextHint,
+              // Part of the field, so TalkBack reads it with the label.
+              helperText: QuizQuestionScreen.otherTextHelper,
+              helperStyle: textTheme.bodySmall,
+              // Wraps instead of being cut off at large text sizes.
+              helperMaxLines: 4,
+            ),
+          ),
+        ),
+      ],
+    );
   }
 }
 

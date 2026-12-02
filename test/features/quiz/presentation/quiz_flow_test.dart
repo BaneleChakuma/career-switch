@@ -54,7 +54,7 @@ void main() {
     expect(find.text('Question 1 of 3'), findsOneWidget);
     final bar = tester.widget<ProgressBar>(find.byType(ProgressBar));
     expect(bar.value, closeTo(1 / 3, 0.001));
-    expect(find.byType(AnswerOption), findsNWidgets(2));
+    expect(find.byType(AnswerOption), findsNWidgets(3));
 
     await tapOption(tester, 'I am bored');
     await tapNext(tester);

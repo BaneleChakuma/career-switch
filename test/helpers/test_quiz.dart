@@ -21,6 +21,7 @@ Quiz buildTestQuiz() => Quiz(
           options: const [
             QuizOption(id: 'q1_a', label: 'I am bored'),
             QuizOption(id: 'q1_b', label: 'Tech excites me'),
+            QuizOption(id: 'q1_c', label: 'Something else', other: true),
           ],
         ),
         QuizQuestion(

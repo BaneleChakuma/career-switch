@@ -72,5 +72,25 @@ void main() {
       session.reset();
       expect(session.answers.answeredCount, 0);
     });
+
+    test('setOtherText saves the "Something else" text (#120)', () {
+      final question = quiz.questions[0];
+      session.pick(question, 'q1_c');
+      var notified = 0;
+      session.addListener(() => notified++);
+
+      session.setOtherText(question, 'Nurse');
+      expect(session.answers.otherTextFor('q1'), 'Nurse');
+      expect(notified, 1);
+    });
+
+    test('reset clears the "Something else" text too', () {
+      final question = quiz.questions[0];
+      session
+        ..pick(question, 'q1_c')
+        ..setOtherText(question, 'Nurse')
+        ..reset();
+      expect(session.answers.otherTextFor('q1'), isNull);
+    });
   });
 }

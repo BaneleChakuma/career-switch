@@ -118,4 +118,75 @@ void main() {
       throwsArgumentError,
     );
   });
+
+  /// #120: the optional "What do you do?" box under "Something else".
+  group('"Something else" text', () {
+    final withOther = QuizQuestion(
+      id: 'work',
+      sectionId: 's1',
+      type: QuestionType.single,
+      text: 'What best describes your work right now?',
+      options: const [
+        QuizOption(id: 'work_retail', label: 'Retail'),
+        QuizOption(id: 'work_other', label: 'Something else', other: true),
+      ],
+    );
+    final picked = const QuizAnswers().pick(withOther, 'work_other');
+
+    test('is empty until something is typed', () {
+      expect(picked.otherTextFor(withOther.id), isNull);
+      expect(picked.isAnswered(withOther), isTrue);
+    });
+
+    test('is saved with the answers, trimmed', () {
+      final answers = picked.withOtherText(withOther, '  Nurse  ');
+      expect(answers.otherTextFor(withOther.id), 'Nurse');
+      expect(answers.selectedFor(withOther.id), ['work_other']);
+      expect(answers.answeredCount, 1);
+    });
+
+    test('blank text means no text', () {
+      final answers = picked
+          .withOtherText(withOther, 'Chef')
+          .withOtherText(withOther, '   ');
+      expect(answers.otherTextFor(withOther.id), isNull);
+    });
+
+    test('is ignored unless "Something else" is picked', () {
+      final answers = const QuizAnswers()
+          .pick(withOther, 'work_retail')
+          .withOtherText(withOther, 'Nurse');
+      expect(answers.otherTextFor(withOther.id), isNull);
+    });
+
+    test('is dropped when another answer replaces "Something else"', () {
+      final answers = picked
+          .withOtherText(withOther, 'Nurse')
+          .pick(withOther, 'work_retail');
+      expect(answers.otherTextFor(withOther.id), isNull);
+
+      // Going back to "Something else" starts with an empty box again.
+      final again = answers.pick(withOther, 'work_other');
+      expect(again.otherTextFor(withOther.id), isNull);
+    });
+
+    test('stays when "Something else" is picked again', () {
+      final answers = picked
+          .withOtherText(withOther, 'Nurse')
+          .pick(withOther, 'work_other');
+      expect(answers.otherTextFor(withOther.id), 'Nurse');
+    });
+
+    test('a question with no "Something else" option is an error', () {
+      expect(
+        () => const QuizAnswers().withOtherText(single, 'Nurse'),
+        throwsArgumentError,
+      );
+    });
+
+    test('is immutable: withOtherText leaves the old value alone', () {
+      picked.withOtherText(withOther, 'Nurse');
+      expect(picked.otherTextFor(withOther.id), isNull);
+    });
+  });
 }

@@ -58,6 +58,11 @@ class AppSpacing {
 
   /// Material's minimum touch target, from the accessibility guidelines.
   static const double minTouchTarget = 48;
+
+  // Text fields (prototype: 52 tall, 12 radius, 14 side padding).
+  static const double fieldRadius = 12;
+  static const double fieldPaddingH = 14;
+  static const double fieldPaddingV = 14;
 }
 
 /// Animation durations, so motion feels the same everywhere.
@@ -87,6 +92,30 @@ class AppTheme {
       fontFamily: fontFamily,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: AppColors.background,
+      // Text fields as in the prototype: a 1.5px grey outline that turns
+      // teal when focused. Set here once so every field (the quiz's
+      // "Something else" box now, sign-up and log-in later) matches.
+      inputDecorationTheme: InputDecorationTheme(
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.fieldPaddingH,
+          vertical: AppSpacing.fieldPaddingV,
+        ),
+        hintStyle: const TextStyle(color: AppColors.muted),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.fieldRadius),
+          borderSide: const BorderSide(
+            color: AppColors.line,
+            width: AppSpacing.secondaryBorderWidth,
+          ),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.fieldRadius),
+          borderSide: const BorderSide(
+            color: AppColors.teal,
+            width: AppSpacing.borderWidthSelected,
+          ),
+        ),
+      ),
       // Figma uses no letter spacing. Material 3 adds some to several
       // styles by default, so every style sets it to 0.
       textTheme: const TextTheme(
