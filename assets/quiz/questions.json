@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "roles": [
     {
       "id": "qa",
@@ -558,6 +558,12 @@
           "id": "q17_e",
           "label": "\"You figure things out alone\"",
           "role": "dev",
+          "weight": 1
+        },
+        {
+          "id": "q17_f",
+          "label": "\"You're hard to fool\"",
+          "role": "cyber",
           "weight": 1
         }
       ]
