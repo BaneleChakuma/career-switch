@@ -62,7 +62,7 @@ void main() {
   test('the worked example in docs/matching.md holds', () {
     expect(
       alsoWorthALook(catalogue, ['dev', 'ux', 'data']).map((r) => r.id),
-      ['frontend', 'data_engineer', 'mobile'],
+      ['frontend', 'mobile', 'community'],
     );
   });
 

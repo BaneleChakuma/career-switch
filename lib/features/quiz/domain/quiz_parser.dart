@@ -2,6 +2,10 @@ import 'dart:convert';
 
 import 'quiz.dart';
 
+/// The lightest and strongest a role tag can be (see docs/matching.md).
+const int minTagWeight = 1;
+const int maxTagWeight = 3;
+
 /// Parses quiz content from JSON text. Throws [QuizFormatException] if the
 /// text isn't JSON or breaks a rule in [quizFromJson].
 Quiz parseQuiz(String source) {
@@ -19,11 +23,13 @@ Quiz parseQuiz(String source) {
 ///
 /// Rules (also in docs/QUIZ_CONTENT.md):
 /// - ids are unique across roles, sections, questions and options
-/// - every question's section and every option's role exists
+/// - every question's section and every tagged role exists
 /// - type is single, multi or rating; only multi has a max, and it must be
 ///   between 1 and the number of options
 /// - every question has at least 2 options, and at most one "other"
-/// - weight, if present, is a positive whole number on an option with a role
+/// - an option's tags are a list of {role, weight}, with each role at most
+///   once and weight a whole number from 1 to 3 (#150). The old single
+///   "role"/"weight" fields are refused, so nothing half-migrated loads
 Quiz quizFromJson(Object? json) {
   final root = _object(json, 'The top level');
   final ids = <String>{};
@@ -71,20 +77,39 @@ Quiz quizFromJson(Object? json) {
     final map = _object(item, where);
     final id = uniqueId(map, where);
 
-    final role = _optionalString(map, 'role', id);
-    if (role != null && !roleIds.contains(role)) {
-      throw QuizFormatException('$id: unknown role "$role"');
+    for (final old in ['role', 'weight']) {
+      if (map.containsKey(old)) {
+        throw QuizFormatException(
+          '$id: "$old" is the old format. Use "tags": '
+          '[{"role": "<id>", "weight": 1-3}]',
+        );
+      }
     }
 
-    final weight = map['weight'];
-    if (weight != null) {
-      if (weight is! int || weight < 1) {
-        throw QuizFormatException('$id: "weight" must be a whole number of 1 '
-            'or more');
+    final tags = <RoleTag>[];
+    final rawTags = map['tags'] ?? const <Object?>[];
+    if (rawTags is! List<Object?>) {
+      throw QuizFormatException('$id: "tags" must be a list');
+    }
+    for (final rawTag in rawTags) {
+      if (rawTag is! Map<String, Object?>) {
+        throw QuizFormatException('$id: each tag must be an object');
       }
-      if (role == null) {
-        throw QuizFormatException('$id: "weight" needs a "role"');
+      final role = rawTag['role'];
+      if (role is! String || !roleIds.contains(role)) {
+        throw QuizFormatException('$id: unknown role "$role"');
       }
+      if (tags.any((t) => t.role == role)) {
+        throw QuizFormatException('$id: role "$role" is tagged twice');
+      }
+      final weight = rawTag['weight'];
+      if (weight is! int || weight < minTagWeight || weight > maxTagWeight) {
+        throw QuizFormatException(
+          '$id: "weight" must be a whole number from $minTagWeight to '
+          '$maxTagWeight',
+        );
+      }
+      tags.add(RoleTag(role, weight));
     }
 
     final other = map['other'] ?? false;
@@ -95,8 +120,7 @@ Quiz quizFromJson(Object? json) {
     return QuizOption(
       id: id,
       label: _string(map, 'label', id),
-      role: role,
-      weight: weight as int?,
+      tags: List.unmodifiable(tags),
       other: other,
     );
   }

@@ -45,7 +45,10 @@ void main() {
         for (final role in quiz.roles)
           if (salaries.forRole(role.id) is SalaryNotYetSourced) role.id,
       ];
-      expect(notYet, ['qa', 'ux', 'cyber']);
+      expect(
+        notYet,
+        ['qa', 'ux', 'cyber', 'sysadmin', 'ba', 'devops', 'ai_trainer'],
+      );
     });
 
     test('no regional ranges yet: none had 2 sources of 10+ salaries', () {

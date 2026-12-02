@@ -34,8 +34,7 @@ Quiz buildTestQuiz() => Quiz(
             QuizOption(
               id: 'q2_a',
               label: "I'd enjoy it",
-              role: 'qa',
-              weight: 2,
+              tags: [RoleTag('qa', 2)],
             ),
             QuizOption(id: 'q2_b', label: 'Not sure'),
             QuizOption(id: 'q2_c', label: 'Not for me'),

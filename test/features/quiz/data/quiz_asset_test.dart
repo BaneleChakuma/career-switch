@@ -13,9 +13,12 @@ void main() {
 
   /// Update on purpose when questions are added or removed (see
   /// docs/QUIZ_CONTENT.md).
-  const expectedQuestions = 32;
+  const expectedQuestions = 36;
   const expectedSections = 6;
-  const expectedRoles = 6;
+  const expectedRoles = 10;
+
+  /// #150: more roles come from multi-role tags, not more questions.
+  const maxQuestions = 36;
 
   late Quiz quiz;
   setUpAll(() async => quiz = await loadQuiz(rootBundle));
@@ -25,6 +28,7 @@ void main() {
     expect(quiz.questions, hasLength(expectedQuestions));
     expect(quiz.sections, hasLength(expectedSections));
     expect(quiz.roles, hasLength(expectedRoles));
+    expect(quiz.questions.length, lessThanOrEqualTo(maxQuestions));
   });
 
   test('the file on disk is the one the app bundles', () {
@@ -54,7 +58,7 @@ void main() {
       'questions', () {
     for (final role in quiz.roles) {
       final reaching = quiz.questions.where(
-        (q) => q.options.any((o) => o.role == role.id),
+        (q) => q.options.any((o) => o.weightFor(role.id) > 0),
       );
       expect(
         reaching.length,
@@ -76,22 +80,43 @@ void main() {
     final budget = quiz.questions.singleWhere(
       (q) => q.text == 'How much could you spend on learning?',
     );
-    expect(budget.options.where((o) => o.role != null), isEmpty);
+    expect(budget.options.where((o) => o.tags.isNotEmpty), isEmpty);
     expect(
       quiz.questions.expand((q) => q.options).map((o) => o.label),
       isNot(contains('Spending some money on a course')),
     );
   });
 
-  // #13: the maths question leans to Data Analyst, lightly to QA and dev.
+  // #13: the maths question leans to Data Analyst; every other role it
+  // touches is a light sign (weight 1), and no answer counts against anyone.
   test('the maths question points mainly to Data Analyst', () {
     final maths = quiz.questions.singleWhere(
       (q) => q.text == 'How do you feel about working with numbers?',
     );
-    final weights = {
-      for (final o in maths.options)
-        if (o.role != null) o.role!: o.weight,
-    };
-    expect(weights, {'qa': 1, 'dev': 1, 'data': 2});
+    final tags = [for (final o in maths.options) ...o.tags];
+    expect(
+      {
+        for (final t in tags)
+          if (t.role == 'data') t.role: t.weight,
+      },
+      {'data': 2},
+    );
+    expect(
+      tags.where((t) => t.role != 'data').map((t) => t.weight),
+      everyElement(1),
+    );
+  });
+
+  // #150: every new core role has its own "Would you enjoy this?" question.
+  test('every role has a weight-3 "I\'d enjoy it" answer', () {
+    for (final role in quiz.roles) {
+      expect(
+        quiz.questions.expand((q) => q.options).where(
+              (o) => o.label == "I'd enjoy it" && o.weightFor(role.id) == 3,
+            ),
+        hasLength(1),
+        reason: role.name,
+      );
+    }
   });
 }

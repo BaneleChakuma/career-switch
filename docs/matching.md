@@ -4,28 +4,41 @@ The scoring engine turns someone's quiz answers into a ranked list of roles. It 
 
 ## Role tags and weights
 
-Each answer option in `assets/quiz/questions.json` can carry a role tag and a weight (see `docs/QUIZ_CONTENT.md` for the file's shape):
+Each answer option in `assets/quiz/questions.json` carries a list of **tags**: the roles it counts towards, and how strongly (see `docs/QUIZ_CONTENT.md` for the file's shape):
 
 ```jsonc
-{ "id": "q06_a", "label": "I'd enjoy it", "role": "qa", "weight": 2 }
+{ "id": "q19_e", "label": "Found a shortcut for a boring task",
+  "tags": [{ "role": "dev", "weight": 2 }, { "role": "devops", "weight": 2 }] }
 ```
 
-- `role` is the role the answer points towards. Options such as "Not sure" have no role and add nothing.
-- `weight` is how strongly it points there. It's `1` unless the content says otherwise. The "Work you'd enjoy" questions use `2`, because saying you'd enjoy the actual work is the strongest signal in the quiz.
+| Weight | Meaning | Used for |
+|---|---|---|
+| **3** | "I'd enjoy this work" | The "I'd enjoy it" answer of each role's own question in **Work you'd enjoy** (q06–q11, q33–q36). Saying you'd enjoy the actual work is the strongest sign in the quiz. |
+| **2** | A clear sign | An answer's main role, such as "Sudoku" → Data Analyst. |
+| **1** | A light sign | A role the answer also fits, such as "You notice everything" → AI Trainer, or the maths question's QA and dev answers. |
+
+- Options such as "Not sure" have no tags and add nothing. No answer counts *against* a role.
+- An option tags each role at most once, with a weight from 1 to 3. The parser rejects anything else, and refuses the old single `role`/`weight` fields so a half-migrated file can't load.
+
+### Why multi-role tags (#150)
+
+Adding 4 core roles (Systems Administrator, Business Analyst, Junior DevOps / Cloud, AI Trainer / Data Annotator) with 6 new questions each would have taken the quiz from 32 to 56 questions. Instead, existing answers that genuinely fit a new role also count towards it. For example, "Found a shortcut for a boring task" now counts for Junior Developer *and* DevOps. Only 4 new questions were added, one "Would you enjoy this?" question per new role, plus one new answer on q05 ("The company's systems stayed online all year"). The quiz is capped at **36 questions**, and a test fails if it grows past that.
+
+**Migration** (content version 3 → 4): every old tag kept its role. Old weight 1 became 2 (a clear sign) and old weight 2 became 3 ("I'd enjoy it"), so the ratio between the two moved from 2:1 to 3:2: enjoying the work still counts most, but less overwhelmingly. Three answers were light signs before and stay at 1: the maths question's QA and dev answers, and q12's "Not for me" → IT Support. The maths question's Data Analyst answer stays at 2.
 
 ## The score
 
 For each role:
 
-1. **Points earned**: add up the weights of every picked option tagged with that role.
+1. **Points earned**: add up that role's weight on every picked option. One option can add points to several roles.
 2. **Most possible points**: for each question, take the most that role could earn from it, then add them all up.
    - Single and rating questions allow one pick, so they count the role's best option.
    - Multi questions count the role's best `max` options added together, because that's how many can be picked. For example, q19 allows 3 picks and has two `support` options, so support can earn 2 there.
 3. **Score** = points earned ÷ most possible points, as a whole number from 0 to 100. A role that no option tags scores 0.
 
-Dividing by each role's own maximum keeps the quiz fair to roles that fewer questions point to. Cyber can be reached from 6 questions and dev from 11, so comparing raw points would bury cyber.
+Dividing by each role's own maximum keeps the quiz fair to roles that fewer questions point to. AI Trainer can earn at most 8 points and QA 25, so comparing raw points would bury AI Trainer. The flip side: for a role with a small maximum, a few light signs add up quickly. Careful, detail-minded people (Thandi, Precious) score high for AI Trainer even if they're unsure about the AI work itself. Watch for this in tester feedback.
 
-Worked example: picking "I'd enjoy it" on q06 (`qa`, weight 2) and "Find exactly where it went wrong" on q13 (`qa`, 1) earns QA 3 points. QA's most possible from the whole quiz is 12, so its score is 3 ÷ 12 = 25.
+Worked example: picking "I'd enjoy it" on q06 (`qa` 3, `ai_trainer` 1) and "Find exactly where it went wrong" on q13 (`qa` 2) earns QA 5 points and AI Trainer 1. QA's most possible from the whole quiz is 25, so its score is 5 ÷ 25 = 20. AI Trainer's most possible is 8, so 1 point already scores 13.
 
 ## Ranking and labels
 
@@ -36,9 +49,9 @@ Worked example: picking "I'd enjoy it" on q06 (`qa`, weight 2) and "Find exactly
 ## Keeping it honest
 
 - `test/features/quiz/data/quiz_asset_test.dart` fails CI if any role can be reached from fewer than 6 questions.
-- `test/features/matching/domain/persona_scenarios_test.dart` answers every real question as six realistic people (Thandi in admin, Sipho in retail, and others). Each must have their expected role in their top 3, and every role must be in someone's top 3. If a wording or weight change moves someone out, the test fails, so the change has to be made on purpose: update the persona or rethink the change.
+- `test/features/matching/domain/persona_scenarios_test.dart` answers every real question as ten realistic people (Thandi in admin, Sipho in retail, Bongani the office "IT person", Precious the call-centre quality checker, and others). Each must have their expected role in their top 3, and every role must be in someone's top 3. If a wording or weight change moves someone out, the test fails, so the change has to be made on purpose: update the persona or rethink the change.
 - Answers to the "What matters to you" and "Your reality" sections (time, device, budget, how soon) don't affect the score yet. They're for the learning plan and later filters. The learning-budget question (q32) is deliberately untagged: money says nothing about which role fits someone.
-- The maths question (q31) points mainly to Data Analyst (weight 2), and lightly to QA and Junior Developer (1 each). Until multi-role tags arrive in #150, each answer can carry only one role, so "everyday sums" counts for QA and "logic puzzles" for dev. No answer counts against anyone: "I prefer work with very few numbers" simply adds nothing.
+- The maths question (q31) points mainly to Data Analyst (weight 2), and lightly to QA, Business Analyst ("everyday sums") and Junior Developer ("logic puzzles"), 1 each. No answer counts against anyone: "I prefer work with very few numbers" simply adds nothing.
 
 ## The role catalogue
 
@@ -63,6 +76,6 @@ Worked example: picking "I'd enjoy it" on q06 (`qa`, weight 2) and "Find exactly
 3. Then, a role related to more of the top 3 comes first.
 4. Then, the order in `roles.json`.
 
-For example, someone whose top 3 is Junior Developer, UX Designer, Data Analyst sees Front-end / Web Developer (related to dev and ux) and Junior Data Engineer (related to dev and data) first, then Mobile App Developer (related to dev only).
+For example, someone whose top 3 is Junior Developer, UX Designer, Data Analyst sees Front-end / Web Developer first (related to dev and ux, two of the top 3), then Mobile App Developer and Community Manager / DevRel (each related to dev only, in file order).
 
 `test/features/roles/data/role_catalogue_asset_test.dart` checks that every core role has at least one related explore role, so nobody gets an empty list.

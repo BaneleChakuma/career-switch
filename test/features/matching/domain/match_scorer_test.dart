@@ -26,9 +26,13 @@ Quiz _quiz() => Quiz(
           type: QuestionType.single,
           text: 'Pick one',
           options: const [
-            QuizOption(id: 'q1_qa', label: 'qa', role: 'qa'),
-            QuizOption(id: 'q1_data', label: 'data', role: 'data'),
-            QuizOption(id: 'q1_ux', label: 'ux', role: 'ux'),
+            QuizOption(id: 'q1_qa', label: 'qa', tags: [RoleTag('qa', 1)]),
+            QuizOption(
+              id: 'q1_data',
+              label: 'data',
+              tags: [RoleTag('data', 1)],
+            ),
+            QuizOption(id: 'q1_ux', label: 'ux', tags: [RoleTag('ux', 1)]),
             QuizOption(id: 'q1_none', label: 'none'),
           ],
         ),
@@ -38,7 +42,11 @@ Quiz _quiz() => Quiz(
           type: QuestionType.rating,
           text: 'Rate it',
           options: const [
-            QuizOption(id: 'q2_yes', label: 'yes', role: 'qa', weight: 2),
+            QuizOption(
+              id: 'q2_yes',
+              label: 'yes',
+              tags: [RoleTag('qa', 2)],
+            ),
             QuizOption(id: 'q2_no', label: 'no'),
           ],
         ),
@@ -49,10 +57,22 @@ Quiz _quiz() => Quiz(
           text: 'Pick up to 2',
           max: 2,
           options: const [
-            QuizOption(id: 'q3_qa', label: 'qa', role: 'qa'),
-            QuizOption(id: 'q3_data1', label: 'data 1', role: 'data'),
-            QuizOption(id: 'q3_data2', label: 'data 2', role: 'data'),
-            QuizOption(id: 'q3_data3', label: 'data 3', role: 'data'),
+            QuizOption(id: 'q3_qa', label: 'qa', tags: [RoleTag('qa', 1)]),
+            QuizOption(
+              id: 'q3_data1',
+              label: 'data 1',
+              tags: [RoleTag('data', 1)],
+            ),
+            QuizOption(
+              id: 'q3_data2',
+              label: 'data 2',
+              tags: [RoleTag('data', 1)],
+            ),
+            QuizOption(
+              id: 'q3_data3',
+              label: 'data 3',
+              tags: [RoleTag('data', 1)],
+            ),
           ],
         ),
       ],
@@ -171,6 +191,63 @@ void main() {
       expect(MatchFit.best.label, 'Best fit');
       expect(MatchFit.strong.label, 'Strong fit');
       expect(MatchFit.worthExploring.label, 'Worth exploring');
+    });
+  });
+
+  group('multi-role tags (#150)', () {
+    // One option counts for qa (2) and data (1); the other only for data.
+    Quiz quiz({QuestionType type = QuestionType.single, int? max}) => Quiz(
+          version: 1,
+          roles: const [
+            QuizRole(id: 'qa', name: 'QA Tester', summary: ''),
+            QuizRole(id: 'data', name: 'Data Analyst', summary: ''),
+          ],
+          sections: const [QuizSection(id: 's', title: 'Section')],
+          questions: [
+            QuizQuestion(
+              id: 'q1',
+              sectionId: 's',
+              type: type,
+              max: max,
+              text: 'Pick',
+              options: const [
+                QuizOption(
+                  id: 'both',
+                  label: 'both',
+                  tags: [RoleTag('qa', 2), RoleTag('data', 1)],
+                ),
+                QuizOption(
+                  id: 'data',
+                  label: 'data',
+                  tags: [RoleTag('data', 3)],
+                ),
+              ],
+            ),
+          ],
+        );
+
+    test('one pick adds its weight to every role it tags', () {
+      final q = quiz();
+      expect(_scores(scoreMatches(q, _answer(q, ['both']))), {
+        'qa': 100,
+        'data': 33,
+      });
+    });
+
+    test("a single question's maximum is each role's best option", () {
+      expect(maxPointsByRole(quiz()), {'qa': 2, 'data': 3});
+    });
+
+    test("a multi question's maximum adds each role's best max options", () {
+      expect(
+        maxPointsByRole(quiz(type: QuestionType.multi, max: 2)),
+        {'qa': 2, 'data': 4},
+      );
+      final q = quiz(type: QuestionType.multi, max: 2);
+      expect(_scores(scoreMatches(q, _answer(q, ['both', 'data']))), {
+        'qa': 100,
+        'data': 100,
+      });
     });
   });
 }

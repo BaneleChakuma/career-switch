@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "roles": [
     {
       "id": "qa",
@@ -30,6 +30,26 @@
       "id": "cyber",
       "name": "Cybersecurity Analyst",
       "summary": "Finds weak spots before attackers do."
+    },
+    {
+      "id": "sysadmin",
+      "name": "Systems Administrator",
+      "summary": "Keeps a company's computers, servers and accounts running safely."
+    },
+    {
+      "id": "ba",
+      "name": "Business Analyst",
+      "summary": "Works out what a business needs and explains it to the tech team."
+    },
+    {
+      "id": "devops",
+      "name": "Junior DevOps / Cloud",
+      "summary": "Puts apps online and automates the steps that keep them running."
+    },
+    {
+      "id": "ai_trainer",
+      "name": "AI Trainer / Data Annotator",
+      "summary": "Checks and labels data so AI tools give better answers."
     }
   ],
   "sections": [
@@ -112,32 +132,38 @@
         {
           "id": "q03_a",
           "label": "Figuring out why a phone, app or game stopped working properly",
-          "role": "qa",
-          "weight": 1
+          "tags": [
+            { "role": "qa", "weight": 2 }
+          ]
         },
         {
           "id": "q03_b",
           "label": "Going through numbers, like a budget or sports stats",
-          "role": "data",
-          "weight": 1
+          "tags": [
+            { "role": "data", "weight": 2 }
+          ]
         },
         {
           "id": "q03_c",
           "label": "Helping family set up or learn something on their phone",
-          "role": "support",
-          "weight": 1
+          "tags": [
+            { "role": "support", "weight": 2 },
+            { "role": "sysadmin", "weight": 1 }
+          ]
         },
         {
           "id": "q03_d",
           "label": "Editing photos or videos, or designing posts",
-          "role": "ux",
-          "weight": 1
+          "tags": [
+            { "role": "ux", "weight": 2 }
+          ]
         },
         {
           "id": "q03_e",
           "label": "Building something, like a website, or changing how a game works",
-          "role": "dev",
-          "weight": 1
+          "tags": [
+            { "role": "dev", "weight": 2 }
+          ]
         }
       ]
     },
@@ -150,32 +176,38 @@
         {
           "id": "q04_a",
           "label": "I solved a hard problem",
-          "role": "qa",
-          "weight": 1
+          "tags": [
+            { "role": "qa", "weight": 2 }
+          ]
         },
         {
           "id": "q04_b",
           "label": "I spotted something nobody else noticed",
-          "role": "data",
-          "weight": 1
+          "tags": [
+            { "role": "data", "weight": 2 },
+            { "role": "ba", "weight": 1 }
+          ]
         },
         {
           "id": "q04_c",
           "label": "I helped someone and they were grateful",
-          "role": "support",
-          "weight": 1
+          "tags": [
+            { "role": "support", "weight": 2 }
+          ]
         },
         {
           "id": "q04_d",
           "label": "I made something people loved using",
-          "role": "ux",
-          "weight": 1
+          "tags": [
+            { "role": "ux", "weight": 2 }
+          ]
         },
         {
           "id": "q04_e",
           "label": "I built something that worked",
-          "role": "dev",
-          "weight": 1
+          "tags": [
+            { "role": "dev", "weight": 2 }
+          ]
         }
       ]
     },
@@ -188,38 +220,53 @@
         {
           "id": "q05_a",
           "label": "An app launched with no major bugs, because I tested it",
-          "role": "qa",
-          "weight": 1
+          "tags": [
+            { "role": "qa", "weight": 2 }
+          ]
         },
         {
           "id": "q05_b",
           "label": "My report changed how the company spends its money",
-          "role": "data",
-          "weight": 1
+          "tags": [
+            { "role": "data", "weight": 2 },
+            { "role": "ba", "weight": 2 }
+          ]
         },
         {
           "id": "q05_c",
           "label": "I fixed 20 people's tech problems in one day",
-          "role": "support",
-          "weight": 1
+          "tags": [
+            { "role": "support", "weight": 2 }
+          ]
         },
         {
           "id": "q05_d",
           "label": "Thousands of people use a screen I designed",
-          "role": "ux",
-          "weight": 1
+          "tags": [
+            { "role": "ux", "weight": 2 }
+          ]
         },
         {
           "id": "q05_e",
           "label": "Something I coded is live and used every day",
-          "role": "dev",
-          "weight": 1
+          "tags": [
+            { "role": "dev", "weight": 2 }
+          ]
         },
         {
           "id": "q05_f",
           "label": "I stopped a scam before anyone lost money",
-          "role": "cyber",
-          "weight": 1
+          "tags": [
+            { "role": "cyber", "weight": 2 }
+          ]
+        },
+        {
+          "id": "q05_g",
+          "label": "The company's systems stayed online all year, even on the busiest day",
+          "tags": [
+            { "role": "sysadmin", "weight": 2 },
+            { "role": "devops", "weight": 2 }
+          ]
         }
       ]
     },
@@ -233,8 +280,10 @@
         {
           "id": "q06_a",
           "label": "I'd enjoy it",
-          "role": "qa",
-          "weight": 2
+          "tags": [
+            { "role": "qa", "weight": 3 },
+            { "role": "ai_trainer", "weight": 1 }
+          ]
         },
         {
           "id": "q06_b",
@@ -256,8 +305,9 @@
         {
           "id": "q07_a",
           "label": "I'd enjoy it",
-          "role": "data",
-          "weight": 2
+          "tags": [
+            { "role": "data", "weight": 3 }
+          ]
         },
         {
           "id": "q07_b",
@@ -279,8 +329,9 @@
         {
           "id": "q08_a",
           "label": "I'd enjoy it",
-          "role": "support",
-          "weight": 2
+          "tags": [
+            { "role": "support", "weight": 3 }
+          ]
         },
         {
           "id": "q08_b",
@@ -302,8 +353,10 @@
         {
           "id": "q09_a",
           "label": "I'd enjoy it",
-          "role": "ux",
-          "weight": 2
+          "tags": [
+            { "role": "ux", "weight": 3 },
+            { "role": "ba", "weight": 1 }
+          ]
         },
         {
           "id": "q09_b",
@@ -325,8 +378,9 @@
         {
           "id": "q10_a",
           "label": "I'd enjoy it",
-          "role": "dev",
-          "weight": 2
+          "tags": [
+            { "role": "dev", "weight": 3 }
+          ]
         },
         {
           "id": "q10_b",
@@ -348,8 +402,9 @@
         {
           "id": "q11_a",
           "label": "I'd enjoy it",
-          "role": "cyber",
-          "weight": 2
+          "tags": [
+            { "role": "cyber", "weight": 3 }
+          ]
         },
         {
           "id": "q11_b",
@@ -357,6 +412,106 @@
         },
         {
           "id": "q11_c",
+          "label": "Not for me"
+        }
+      ]
+    },
+    {
+      "id": "q33",
+      "section": "work_you_d_enjoy",
+      "type": "rating",
+      "text": "Set up computers and accounts for a new team, and keep them updated and backed up.",
+      "hint": "How would you feel doing this as part of your job?",
+      "options": [
+        {
+          "id": "q33_a",
+          "label": "I'd enjoy it",
+          "tags": [
+            { "role": "sysadmin", "weight": 3 },
+            { "role": "support", "weight": 1 }
+          ]
+        },
+        {
+          "id": "q33_b",
+          "label": "Not sure"
+        },
+        {
+          "id": "q33_c",
+          "label": "Not for me"
+        }
+      ]
+    },
+    {
+      "id": "q34",
+      "section": "work_you_d_enjoy",
+      "type": "rating",
+      "text": "Learn how a team does its work, then write down what a new system must do for them.",
+      "hint": "How would you feel doing this as part of your job?",
+      "options": [
+        {
+          "id": "q34_a",
+          "label": "I'd enjoy it",
+          "tags": [
+            { "role": "ba", "weight": 3 },
+            { "role": "ux", "weight": 1 }
+          ]
+        },
+        {
+          "id": "q34_b",
+          "label": "Not sure"
+        },
+        {
+          "id": "q34_c",
+          "label": "Not for me"
+        }
+      ]
+    },
+    {
+      "id": "q35",
+      "section": "work_you_d_enjoy",
+      "type": "rating",
+      "text": "Put an app online using cloud servers, and set it up so the steps run automatically next time.",
+      "hint": "How would you feel doing this as part of your job?",
+      "options": [
+        {
+          "id": "q35_a",
+          "label": "I'd enjoy it",
+          "tags": [
+            { "role": "devops", "weight": 3 },
+            { "role": "sysadmin", "weight": 1 }
+          ]
+        },
+        {
+          "id": "q35_b",
+          "label": "Not sure"
+        },
+        {
+          "id": "q35_c",
+          "label": "Not for me"
+        }
+      ]
+    },
+    {
+      "id": "q36",
+      "section": "work_you_d_enjoy",
+      "type": "rating",
+      "text": "Check hundreds of answers from an AI chatbot, and mark which ones are right, wrong or unsafe.",
+      "hint": "How would you feel doing this as part of your job?",
+      "options": [
+        {
+          "id": "q36_a",
+          "label": "I'd enjoy it",
+          "tags": [
+            { "role": "ai_trainer", "weight": 3 },
+            { "role": "qa", "weight": 1 }
+          ]
+        },
+        {
+          "id": "q36_b",
+          "label": "Not sure"
+        },
+        {
+          "id": "q36_c",
           "label": "Not for me"
         }
       ]
@@ -371,8 +526,11 @@
         {
           "id": "q12_a",
           "label": "I'd enjoy it",
-          "role": "qa",
-          "weight": 1
+          "tags": [
+            { "role": "qa", "weight": 2 },
+            { "role": "sysadmin", "weight": 1 },
+            { "role": "devops", "weight": 1 }
+          ]
         },
         {
           "id": "q12_b",
@@ -381,8 +539,9 @@
         {
           "id": "q12_c",
           "label": "Not for me",
-          "role": "support",
-          "weight": 1
+          "tags": [
+            { "role": "support", "weight": 1 }
+          ]
         }
       ]
     },
@@ -395,32 +554,40 @@
         {
           "id": "q13_a",
           "label": "Find exactly where it went wrong",
-          "role": "qa",
-          "weight": 1
+          "tags": [
+            { "role": "qa", "weight": 2 }
+          ]
         },
         {
           "id": "q13_b",
           "label": "Look for a pattern in when it happens",
-          "role": "data",
-          "weight": 1
+          "tags": [
+            { "role": "data", "weight": 2 }
+          ]
         },
         {
           "id": "q13_c",
           "label": "Check who it's affecting",
-          "role": "support",
-          "weight": 1
+          "tags": [
+            { "role": "support", "weight": 2 },
+            { "role": "ba", "weight": 1 }
+          ]
         },
         {
           "id": "q13_d",
           "label": "Take it apart to see how it works",
-          "role": "dev",
-          "weight": 1
+          "tags": [
+            { "role": "dev", "weight": 2 },
+            { "role": "sysadmin", "weight": 1 },
+            { "role": "devops", "weight": 1 }
+          ]
         },
         {
           "id": "q13_e",
           "label": "Wonder if someone broke it on purpose",
-          "role": "cyber",
-          "weight": 1
+          "tags": [
+            { "role": "cyber", "weight": 2 }
+          ]
         }
       ]
     },
@@ -433,26 +600,32 @@
         {
           "id": "q14_a",
           "label": "Put them into a neat spreadsheet",
-          "role": "data",
-          "weight": 1
+          "tags": [
+            { "role": "data", "weight": 2 },
+            { "role": "ba", "weight": 1 }
+          ]
         },
         {
           "id": "q14_b",
           "label": "Set up a simple form for next time",
-          "role": "dev",
-          "weight": 1
+          "tags": [
+            { "role": "dev", "weight": 2 },
+            { "role": "devops", "weight": 1 }
+          ]
         },
         {
           "id": "q14_c",
           "label": "Reply to everyone who's confused",
-          "role": "support",
-          "weight": 1
+          "tags": [
+            { "role": "support", "weight": 2 }
+          ]
         },
         {
           "id": "q14_d",
           "label": "Design a clearer invite",
-          "role": "ux",
-          "weight": 1
+          "tags": [
+            { "role": "ux", "weight": 2 }
+          ]
         }
       ]
     },
@@ -465,26 +638,33 @@
         {
           "id": "q15_a",
           "label": "Checking for mistakes",
-          "role": "qa",
-          "weight": 1
+          "tags": [
+            { "role": "qa", "weight": 2 },
+            { "role": "ai_trainer", "weight": 1 }
+          ]
         },
         {
           "id": "q15_b",
           "label": "Organising the information",
-          "role": "data",
-          "weight": 1
+          "tags": [
+            { "role": "data", "weight": 2 },
+            { "role": "ba", "weight": 1 }
+          ]
         },
         {
           "id": "q15_c",
           "label": "Making sure everyone finishes their tasks on time",
-          "role": "support",
-          "weight": 1
+          "tags": [
+            { "role": "support", "weight": 2 },
+            { "role": "ba", "weight": 1 }
+          ]
         },
         {
           "id": "q15_d",
           "label": "Making it look good",
-          "role": "ux",
-          "weight": 1
+          "tags": [
+            { "role": "ux", "weight": 2 }
+          ]
         }
       ]
     },
@@ -497,26 +677,31 @@
         {
           "id": "q16_a",
           "label": "Spot the difference",
-          "role": "qa",
-          "weight": 1
+          "tags": [
+            { "role": "qa", "weight": 2 },
+            { "role": "ai_trainer", "weight": 1 }
+          ]
         },
         {
           "id": "q16_b",
           "label": "Sudoku",
-          "role": "data",
-          "weight": 1
+          "tags": [
+            { "role": "data", "weight": 2 }
+          ]
         },
         {
           "id": "q16_c",
           "label": "An escape room game",
-          "role": "cyber",
-          "weight": 1
+          "tags": [
+            { "role": "cyber", "weight": 2 }
+          ]
         },
         {
           "id": "q16_d",
           "label": "A build-it-yourself model kit",
-          "role": "dev",
-          "weight": 1
+          "tags": [
+            { "role": "dev", "weight": 2 }
+          ]
         },
         {
           "id": "q16_e",
@@ -533,38 +718,47 @@
         {
           "id": "q17_a",
           "label": "\"You notice everything\"",
-          "role": "qa",
-          "weight": 1
+          "tags": [
+            { "role": "qa", "weight": 2 },
+            { "role": "ai_trainer", "weight": 1 }
+          ]
         },
         {
           "id": "q17_b",
           "label": "\"You're so patient\"",
-          "role": "support",
-          "weight": 1
+          "tags": [
+            { "role": "support", "weight": 2 }
+          ]
         },
         {
           "id": "q17_c",
           "label": "\"You're good with numbers\"",
-          "role": "data",
-          "weight": 1
+          "tags": [
+            { "role": "data", "weight": 2 }
+          ]
         },
         {
           "id": "q17_d",
           "label": "\"You know what looks good\"",
-          "role": "ux",
-          "weight": 1
+          "tags": [
+            { "role": "ux", "weight": 2 }
+          ]
         },
         {
           "id": "q17_e",
           "label": "\"You figure things out alone\"",
-          "role": "dev",
-          "weight": 1
+          "tags": [
+            { "role": "dev", "weight": 2 },
+            { "role": "sysadmin", "weight": 1 },
+            { "role": "devops", "weight": 1 }
+          ]
         },
         {
           "id": "q17_f",
           "label": "\"You're hard to fool\"",
-          "role": "cyber",
-          "weight": 1
+          "tags": [
+            { "role": "cyber", "weight": 2 }
+          ]
         }
       ]
     },
@@ -611,38 +805,47 @@
         {
           "id": "q19_a",
           "label": "Calmed down an upset customer",
-          "role": "support",
-          "weight": 1
+          "tags": [
+            { "role": "support", "weight": 2 }
+          ]
         },
         {
           "id": "q19_b",
           "label": "Kept stock, cash or records accurate",
-          "role": "qa",
-          "weight": 1
+          "tags": [
+            { "role": "qa", "weight": 2 },
+            { "role": "ai_trainer", "weight": 1 }
+          ]
         },
         {
           "id": "q19_c",
           "label": "Made posters, posts or designs",
-          "role": "ux",
-          "weight": 1
+          "tags": [
+            { "role": "ux", "weight": 2 }
+          ]
         },
         {
           "id": "q19_d",
           "label": "Fixed a tech problem for family or friends",
-          "role": "support",
-          "weight": 1
+          "tags": [
+            { "role": "support", "weight": 2 },
+            { "role": "sysadmin", "weight": 1 }
+          ]
         },
         {
           "id": "q19_e",
           "label": "Found a shortcut for a boring task",
-          "role": "dev",
-          "weight": 1
+          "tags": [
+            { "role": "dev", "weight": 2 },
+            { "role": "devops", "weight": 2 }
+          ]
         },
         {
           "id": "q19_f",
           "label": "Noticed something suspicious and reported it",
-          "role": "cyber",
-          "weight": 1
+          "tags": [
+            { "role": "cyber", "weight": 2 }
+          ]
         }
       ]
     },
@@ -663,14 +866,18 @@
         {
           "id": "q20_c",
           "label": "I've built something small",
-          "role": "dev",
-          "weight": 1
+          "tags": [
+            { "role": "dev", "weight": 2 },
+            { "role": "devops", "weight": 1 }
+          ]
         },
         {
           "id": "q20_d",
           "label": "I code regularly",
-          "role": "dev",
-          "weight": 1
+          "tags": [
+            { "role": "dev", "weight": 2 },
+            { "role": "devops", "weight": 1 }
+          ]
         }
       ]
     },
@@ -690,19 +897,25 @@
         },
         {
           "id": "q21_c",
-          "label": "I use basic formulas"
+          "label": "I use basic formulas",
+          "tags": [
+            { "role": "ba", "weight": 1 }
+          ]
         },
         {
           "id": "q21_d",
           "label": "I make charts and pivot tables",
-          "role": "data",
-          "weight": 1
+          "tags": [
+            { "role": "data", "weight": 2 },
+            { "role": "ba", "weight": 1 }
+          ]
         },
         {
           "id": "q21_e",
           "label": "I use them almost every day",
-          "role": "data",
-          "weight": 1
+          "tags": [
+            { "role": "data", "weight": 2 }
+          ]
         }
       ]
     },
@@ -720,18 +933,24 @@
         {
           "id": "q31_b",
           "label": "I'm fine with everyday sums, like a budget or giving change",
-          "role": "qa"
+          "tags": [
+            { "role": "qa", "weight": 1 },
+            { "role": "ba", "weight": 1 }
+          ]
         },
         {
           "id": "q31_c",
           "label": "I like logic puzzles more than sums",
-          "role": "dev"
+          "tags": [
+            { "role": "dev", "weight": 1 }
+          ]
         },
         {
           "id": "q31_d",
           "label": "I enjoy numbers and finding patterns in them",
-          "role": "data",
-          "weight": 2
+          "tags": [
+            { "role": "data", "weight": 2 }
+          ]
         }
       ]
     },
@@ -776,20 +995,25 @@
         {
           "id": "q23_a",
           "label": "Clear tasks and routines",
-          "role": "qa",
-          "weight": 1
+          "tags": [
+            { "role": "qa", "weight": 2 },
+            { "role": "sysadmin", "weight": 1 }
+          ]
         },
         {
           "id": "q23_b",
           "label": "A new problem every day",
-          "role": "dev",
-          "weight": 1
+          "tags": [
+            { "role": "dev", "weight": 2 },
+            { "role": "devops", "weight": 1 }
+          ]
         },
         {
           "id": "q23_c",
           "label": "Talking to people all day",
-          "role": "support",
-          "weight": 1
+          "tags": [
+            { "role": "support", "weight": 2 }
+          ]
         },
         {
           "id": "q23_d",
