@@ -45,6 +45,25 @@ void main() {
     }
   });
 
+  // #13: so no role is starved of chances to score, each one must be
+  // reachable from at least this many questions.
+  const minQuestionsPerRole = 6;
+
+  test(
+      'every role can be reached from at least $minQuestionsPerRole '
+      'questions', () {
+    for (final role in quiz.roles) {
+      final reaching = quiz.questions.where(
+        (q) => q.options.any((o) => o.role == role.id),
+      );
+      expect(
+        reaching.length,
+        greaterThanOrEqualTo(minQuestionsPerRole),
+        reason: '${role.name} is reached from ${reaching.length} questions',
+      );
+    }
+  });
+
   test('the "Something else" option is marked as other', () {
     final work = quiz.questions.singleWhere(
       (q) => q.text == 'What best describes your work right now?',
