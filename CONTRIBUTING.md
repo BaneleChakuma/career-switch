@@ -40,4 +40,4 @@ A story is done when:
 ## Releases
 
 - Android: tag `vMAJOR.MINOR.PATCH` (for example `v0.3.0`) → signed AAB → GitHub Release → Play internal testing.
-- Web (from Sprint 13): merge to `main` → production on Vercel; pull requests get preview URLs.
+- Web (from Sprint 14): merge to `main` → production on Vercel; pull requests get preview URLs.

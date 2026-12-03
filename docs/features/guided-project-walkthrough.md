@@ -1,6 +1,6 @@
 # Feature: guided project walkthrough
 
-**Phase:** web app (Sprints 13–24), with a small companion on Android.
+**Phase:** web app (Sprints 14–25), with a small companion on Android.
 **Epic:** Learn by building (`epic: build`).
 **Status:** idea agreed on 30 Nov 2026; expanded on 2 Dec 2026 with deep project guides, the come-back loop and AI-coach rules. Not yet built.
 
