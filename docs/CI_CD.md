@@ -6,7 +6,7 @@
 |---|---|---|
 | `ci.yml` | Every pull request and push to `main` | Format check, `flutter analyze`, tests with coverage, dependency vulnerability scan, debug APK build, web build |
 | `release-android.yml` | Tag `v*` (or manual run) | Runs tests, builds a signed, obfuscated App Bundle and APK, keeps the APK and debug symbols as workflow artifacts, and (on a tag) creates a GitHub Release with the App Bundle and uploads it to the Google Play **internal** track |
-| `deploy-web.yml` | Pull requests and `main` (off until Sprint 13) | Tests, `flutter build web`, Vercel preview for pull requests, production for `main` |
+| `deploy-web.yml` | Pull requests and `main` (off until Sprint 14) | Tests, `flutter build web`, Vercel preview for pull requests, production for `main` |
 | `salary-refresh.yml` | 1 May and 1 November | Opens a "Refresh salary ranges" issue |
 | Dependabot | Weekly | Updates Dart packages and the pinned GitHub Actions |
 
@@ -159,7 +159,7 @@ for e in dev prod; do U=$(echo $e | tr a-z A-Z)
 done
 ```
 
-### Web deploy (Sprint 13)
+### Web deploy (Sprint 14)
 
 | Name | Type | Purpose |
 |---|---|---|
