@@ -62,7 +62,10 @@ To check it works: run in debug with `SENTRY_DSN` set, say yes to "Help us impro
 
 Both are optional. Without them, that service is simply off.
 
-**Retention** (promised in the privacy policy): set PostHog to keep events for at most 1 year, and Sentry for at most 90 days.
+**Retention** (promised in the privacy policy: at most 1 year for events, 90 days for crash reports):
+- **PostHog:** set to 1 year for this project (2 Dec 2026), so a paid plan can't raise it to the 2-year default.
+- **Sentry:** the free plan keeps events for a fixed 30 days, inside the promise. If the plan changes, check that it stays at 90 days or fewer.
+- **Sentry's AI features (Seer) stay off.** They send crash details to an AI provider, which the privacy policy doesn't cover.
 
 ## Google Play Data safety form
 
