@@ -84,6 +84,8 @@ How I'd do it:
 
 This story has the most outside setup. Banele does the Play Console steps; Claude Code does the Gradle and CI side.
 
+> **Done (1 Dec 2026):** the first bundle was uploaded with `za.co.careerswitch.career_switch`, so the package name is now permanent. The advice below about changing it no longer applies.
+
 **Confirm the package name first:** `za.co.careerswitch.career_switch`. It **can never change** after the first upload. If Banele owns a domain or prefers something like `com.banelechakuma.careerswitch`, change it now in `android/app/build.gradle.kts` (`namespace` and `applicationId`), move `MainActivity.kt` to the matching folder, and update `release-android.yml` (`packageName`).
 
 Steps:
