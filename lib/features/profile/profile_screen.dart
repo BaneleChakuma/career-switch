@@ -63,7 +63,7 @@ class ProfileScreen extends StatelessWidget {
           _SettingsList(
             rows: [
               if (account != null) ...[
-                _Row(label: signedInWith, value: account.signInMethod.label),
+                _Row(label: signedInWith, value: account.signInMethodsLabel),
                 const _Row(label: targetRole, value: noRoleYet),
               ],
               _Row(

@@ -86,6 +86,10 @@ class SupabaseAuthRepository implements AuthRepository {
     return Account.fromMetadata(
       email: user.email ?? '',
       provider: provider is String ? provider : null,
+      providers: switch (user.appMetadata['providers']) {
+        final List<dynamic> list => list.whereType<String>().toList(),
+        _ => null,
+      },
       metadata: user.userMetadata,
     );
   }

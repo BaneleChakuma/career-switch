@@ -81,4 +81,38 @@ void main() {
       );
     });
   });
+
+  group('every way in (#22)', () {
+    test('an email account that later used Google shows both', () {
+      // Supabase links Google to an existing account with the same email,
+      // keeping `provider` as the first way in and adding to `providers`.
+      final account = Account.fromMetadata(
+        email: 'you@gmail.com',
+        provider: 'email',
+        providers: const ['email', 'google'],
+        metadata: null,
+      );
+      expect(account.signInMethods, [SignInMethod.email, SignInMethod.google]);
+      expect(account.signInMethodsLabel, 'Email and Google');
+    });
+
+    test('three ways in read naturally', () {
+      final account = Account.fromMetadata(
+        email: 'you@gmail.com',
+        provider: 'google',
+        providers: const ['google', 'github', 'email'],
+        metadata: null,
+      );
+      expect(account.signInMethodsLabel, 'Email, Google and GitHub');
+    });
+
+    test('without providers, falls back to provider', () {
+      final account = Account.fromMetadata(
+        email: 'you@gmail.com',
+        provider: 'google',
+        metadata: null,
+      );
+      expect(account.signInMethodsLabel, 'Google');
+    });
+  });
 }
