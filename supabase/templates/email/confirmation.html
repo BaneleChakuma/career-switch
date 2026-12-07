@@ -1,0 +1,9 @@
+<!-- Sign-up confirmation (#21). The app asks for this 6-digit code, so the
+     email shows the code ({{ .Token }}), not a link. Keep it plain: some
+     mail apps strip styles. Pushed to the hosted projects with the
+     Management API (see docs/auth.md). -->
+<h2>Your Career Switch code</h2>
+<p>Enter this code in the app to confirm your email:</p>
+<p style="font-size:28px;font-weight:700;letter-spacing:6px">{{ .Token }}</p>
+<p>It expires in 10 minutes.</p>
+<p>If you didn't sign up for Career Switch, you can ignore this email.</p>

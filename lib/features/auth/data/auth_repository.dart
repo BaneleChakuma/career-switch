@@ -1,0 +1,195 @@
+import 'dart:async';
+import 'package:http/http.dart' show ClientException;
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../domain/auth_failure.dart';
+import '../domain/auth_validation.dart';
+
+/// The account calls the app makes, behind an interface so widget tests
+/// use a fake instead of the network (the same idea as `BackendClient`
+/// in the Sprint 1 brief).
+///
+/// Every method throws [AuthFailureException] when it fails, never a
+/// Supabase type, so screens only deal with [AuthFailure].
+abstract interface class AuthRepository {
+  /// The signed-in person's email, or null when nobody is signed in.
+  String? get currentEmail;
+
+  /// Fires with the new email (or null) whenever someone signs in or out,
+  /// including when a saved session expires.
+  Stream<String?> get emailChanges;
+
+  /// Creates an account. Supabase emails a 6-digit code; nobody is signed
+  /// in until [verifySignUpCode] succeeds.
+  Future<void> signUp({
+    required String firstName,
+    required String lastName,
+    required String email,
+    required String password,
+  });
+
+  /// Confirms the email with the [code] from it, and signs in.
+  Future<void> verifySignUpCode({required String email, required String code});
+
+  /// Sends a new sign-up code to [email].
+  Future<void> resendSignUpCode({required String email});
+
+  Future<void> signIn({required String email, required String password});
+
+  /// Signs out on this phone. Works offline.
+  Future<void> signOut();
+}
+
+class SupabaseAuthRepository implements AuthRepository {
+  SupabaseAuthRepository(this._auth);
+
+  final GoTrueClient _auth;
+
+  @override
+  String? get currentEmail => _auth.currentUser?.email;
+
+  @override
+  Stream<String?> get emailChanges => _auth.onAuthStateChange
+      .map((state) => state.session?.user.email)
+      // A refresh that fails offline arrives as a stream error. The
+      // session is still on the phone, so it isn't a sign-out: drop it.
+      .handleError((Object _) {});
+
+  @override
+  Future<void> signUp({
+    required String firstName,
+    required String lastName,
+    required String email,
+    required String password,
+  }) =>
+      _guard(() async {
+        final response = await _auth.signUp(
+          email: normaliseEmail(email),
+          password: password,
+          // Kept in the user's metadata until the profile table arrives
+          // with #23.
+          data: {'first_name': firstName.trim(), 'last_name': lastName.trim()},
+        );
+        // With email confirmation on, signing up with an email that already
+        // has a confirmed account returns a user with no identities instead
+        // of an error, so nobody can probe which emails are registered.
+        // Tell the person to log in instead: they own the inbox the code
+        // would go to, so this leaks nothing to them that the email
+        // wouldn't.
+        if (response.user?.identities?.isEmpty ?? false) {
+          throw const AuthFailureException(AuthFailure.emailInUse);
+        }
+      });
+
+  @override
+  Future<void> verifySignUpCode({
+    required String email,
+    required String code,
+  }) =>
+      _guard(
+        () => _auth.verifyOTP(
+          email: normaliseEmail(email),
+          token: code.trim(),
+          type: OtpType.signup,
+        ),
+      );
+
+  @override
+  Future<void> resendSignUpCode({required String email}) => _guard(
+        () => _auth.resend(email: normaliseEmail(email), type: OtpType.signup),
+      );
+
+  @override
+  Future<void> signIn({required String email, required String password}) =>
+      _guard(
+        () => _auth.signInWithPassword(
+          email: normaliseEmail(email),
+          password: password,
+        ),
+      );
+
+  @override
+  Future<void> signOut() async {
+    try {
+      await _auth.signOut();
+    } on Object {
+      // The session is already gone from the phone; only telling the
+      // server failed (offline, say). That's still a sign-out here.
+    }
+  }
+
+  /// Runs [call] and turns any failure into an [AuthFailureException].
+  Future<void> _guard(Future<void> Function() call) async {
+    try {
+      await call();
+    } on AuthFailureException {
+      rethrow;
+    } on AuthRetryableFetchException {
+      throw const AuthFailureException(AuthFailure.offline);
+    } on AuthException catch (error) {
+      throw AuthFailureException(_failureFor(error));
+    } on ClientException {
+      // No dart:io here, so this file still builds for the web app.
+      throw const AuthFailureException(AuthFailure.offline);
+    } on TimeoutException {
+      throw const AuthFailureException(AuthFailure.offline);
+    }
+  }
+
+  static AuthFailure _failureFor(AuthException error) {
+    final failure = AuthFailure.fromCode(error.code);
+    // A wrong or expired code comes back as 403 "otp_expired" from newer
+    // servers, but some versions send a bare 401/403 with no code.
+    if (failure == AuthFailure.unknown &&
+        (error.statusCode == '401' || error.statusCode == '403') &&
+        error.message.toLowerCase().contains('token')) {
+      return AuthFailure.codeWrongOrExpired;
+    }
+    return failure;
+  }
+}
+
+/// Used when the app is built without a backend, as in widget tests that
+/// aren't about accounts. Nobody is ever signed in, and every call fails
+/// politely instead of crashing. `main()` passes [SupabaseAuthRepository].
+class NoAuthRepository implements AuthRepository {
+  const NoAuthRepository();
+
+  static const _unavailable = AuthFailureException(AuthFailure.unknown);
+
+  @override
+  String? get currentEmail => null;
+
+  @override
+  Stream<String?> get emailChanges => const Stream.empty();
+
+  @override
+  Future<void> signUp({
+    required String firstName,
+    required String lastName,
+    required String email,
+    required String password,
+  }) async =>
+      throw _unavailable;
+
+  @override
+  Future<void> verifySignUpCode({
+    required String email,
+    required String code,
+  }) async =>
+      throw _unavailable;
+
+  @override
+  Future<void> resendSignUpCode({required String email}) async =>
+      throw _unavailable;
+
+  @override
+  Future<void> signIn({
+    required String email,
+    required String password,
+  }) async =>
+      throw _unavailable;
+
+  @override
+  Future<void> signOut() async {}
+}

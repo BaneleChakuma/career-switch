@@ -89,16 +89,21 @@ class SecondaryButton extends StatelessWidget {
   }
 }
 
-/// Full-width teal text button for a lighter action next to the main ones,
-/// like the prototype's "Retake the quiz" link. At least 48dp tall.
+/// Teal text button for a lighter action next to the main ones, like the
+/// prototype's "Retake the quiz" link. At least 48dp tall.
+///
+/// Full width by default. Pass `fullWidth: false` to sit inline after a
+/// line of text, as in "New here? Take the quiz".
 class AppTextButton extends StatelessWidget {
   const AppTextButton({
     super.key,
     required this.label,
     required this.onPressed,
+    this.fullWidth = true,
   });
 
   final String label;
+  final bool fullWidth;
 
   /// Pass null to disable the button.
   final VoidCallback? onPressed;
@@ -106,12 +111,14 @@ class AppTextButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: double.infinity,
+      width: fullWidth ? double.infinity : null,
       child: TextButton(
         onPressed: onPressed,
         style: TextButton.styleFrom(
           foregroundColor: AppColors.teal,
-          minimumSize: const Size.fromHeight(AppSpacing.minTouchTarget),
+          minimumSize: fullWidth
+              ? const Size.fromHeight(AppSpacing.minTouchTarget)
+              : const Size.square(AppSpacing.minTouchTarget),
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.gap,
             vertical: AppSpacing.gapTiny,

@@ -1,7 +1,10 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../features/auth/sign_in_coming_soon_screen.dart';
+import '../features/auth/presentation/auth_session.dart';
+import '../features/auth/presentation/log_in_screen.dart';
+import '../features/auth/presentation/sign_up_screen.dart';
+import '../features/auth/presentation/verify_email_screen.dart';
 import '../features/errors/not_found_screen.dart';
 import '../features/gallery/widget_gallery_screen.dart';
 import '../features/matching/data/results_repository.dart';
@@ -11,6 +14,7 @@ import '../features/onboarding/welcome_screen.dart';
 import '../features/pay/presentation/region_step_screen.dart';
 import '../features/placeholders/placeholder_screen.dart';
 import '../features/quiz/presentation/quiz_question_screen.dart';
+import 'auth_redirect.dart';
 import 'routes.dart';
 
 /// Builds the app's router.
@@ -20,13 +24,25 @@ import 'routes.dart';
 ///
 /// [results] is the Top matches content (role catalogue, pay, wording),
 /// loaded once by the app. Null makes the screen load it itself.
+///
+/// [auth] keeps signed-in people off the log-in screens (see
+/// [authRedirect]); the router re-checks whenever it changes.
 GoRouter createRouter({
   String initialLocation = Routes.welcome,
   bool includeGallery = false,
   Future<ResultsContent>? results,
+  AuthSession? auth,
 }) {
   return GoRouter(
     initialLocation: initialLocation,
+    refreshListenable: auth,
+    redirect: auth == null
+        ? null
+        : (context, state) => authRedirect(
+              path: state.uri.path,
+              signedIn: auth.isSignedIn,
+              hasPendingEmail: auth.pendingEmail != null,
+            ),
     errorBuilder: (context, state) => const NotFoundScreen(),
     // Flat, top-level routes: screens are stacked with `push`, so Android
     // back always returns to whatever screen came before.
@@ -95,7 +111,15 @@ GoRouter createRouter({
       ),
       GoRoute(
         path: Routes.signIn,
-        builder: (context, state) => const SignInComingSoonScreen(),
+        builder: (context, state) => const LogInScreen(),
+      ),
+      GoRoute(
+        path: Routes.signUp,
+        builder: (context, state) => const SignUpScreen(),
+      ),
+      GoRoute(
+        path: Routes.verifyEmail,
+        builder: (context, state) => const VerifyEmailScreen(),
       ),
       GoRoute(
         path: Routes.privacy,

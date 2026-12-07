@@ -109,6 +109,30 @@ void main() {
       expect(taps, 1);
     });
 
+    testWidgets('inline, it fits its label but is still 48dp to tap', (
+      tester,
+    ) async {
+      await pumpInApp(
+        tester,
+        Row(
+          children: [
+            const Text('New here?'),
+            AppTextButton(
+              label: 'Go',
+              onPressed: () {},
+              fullWidth: false,
+            ),
+          ],
+        ),
+      );
+
+      final size = tester.getSize(find.byType(TextButton));
+      expect(size.width, lessThan(360 / 2));
+      expect(size.width, greaterThanOrEqualTo(AppSpacing.minTouchTarget));
+      expect(size.height, greaterThanOrEqualTo(AppSpacing.minTouchTarget));
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    });
+
     testWidgets('meets accessibility guidelines', (tester) async {
       await pumpInApp(tester, AppTextButton(label: 'Go', onPressed: () {}));
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));

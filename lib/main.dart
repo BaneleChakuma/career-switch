@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app.dart';
 import 'backend/backend_health.dart';
 import 'config/env.dart';
+import 'features/auth/data/auth_repository.dart';
 import 'features/privacy/data/consent_store.dart';
 import 'features/privacy/domain/consent.dart';
 import 'features/privacy/presentation/consent_session.dart';
@@ -64,7 +65,11 @@ Future<void> main() async {
     environment: env.environment.name,
     allowed: analyticsAllowed,
     runApp: () => runApp(
-      CareerSwitchApp(consentSession: consent, analytics: analytics),
+      CareerSwitchApp(
+        consentSession: consent,
+        analytics: analytics,
+        authRepository: SupabaseAuthRepository(Supabase.instance.client.auth),
+      ),
     ),
   );
 }
