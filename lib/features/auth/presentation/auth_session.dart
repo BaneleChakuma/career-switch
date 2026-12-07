@@ -102,6 +102,15 @@ class AuthSession extends ChangeNotifier {
     _setEmail(_repository.currentEmail);
   }
 
+  bool get canSignInWithGoogle => _repository.canSignInWithGoogle;
+
+  /// Signs in with a Google account (#22). False if they cancelled.
+  Future<bool> signInWithGoogle() async {
+    final signedIn = await _repository.signInWithGoogle();
+    if (signedIn) _setEmail(_repository.currentEmail);
+    return signedIn;
+  }
+
   /// Emails a code for a new password (#118).
   Future<void> sendResetCode(String email) async {
     final normalised = normaliseEmail(email);

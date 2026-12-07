@@ -155,4 +155,43 @@ void main() {
     expect(env.toString(), isNot(contains(key)));
     expect(env.toString(), contains('dev'));
   });
+
+  group('Google sign-in (#22, optional)', () {
+    const clientId = '1234-abc.apps.googleusercontent.com';
+
+    test('is off when the web client ID is not set', () {
+      final env = Env.parse(
+        environment: 'dev',
+        supabaseUrl: url,
+        supabasePublishableKey: key,
+      );
+      expect(env.googleWebClientId, isEmpty);
+      expect(env.hasGoogleSignIn, isFalse);
+    });
+
+    test('is on with a web client ID', () {
+      final env = Env.parse(
+        environment: 'dev',
+        supabaseUrl: url,
+        supabasePublishableKey: key,
+        googleWebClientId: clientId,
+      );
+      expect(env.googleWebClientId, clientId);
+      expect(env.hasGoogleSignIn, isTrue);
+    });
+
+    test('rejects something that is not a Google client ID', () {
+      // Easy to paste the client *secret* (GOCSPX-...) by mistake, and the
+      // secret must never ship in an app.
+      expect(
+        () => Env.parse(
+          environment: 'dev',
+          supabaseUrl: url,
+          supabasePublishableKey: key,
+          googleWebClientId: 'GOCSPX-not-the-id',
+        ),
+        throwsA(isA<EnvException>()),
+      );
+    });
+  });
 }

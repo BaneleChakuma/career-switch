@@ -8,6 +8,7 @@ import '../../../widgets/labelled_field.dart';
 import '../domain/auth_failure.dart';
 import '../domain/auth_validation.dart';
 import 'auth_session.dart';
+import 'google_sign_in_section.dart';
 
 /// Create an account to save your matches (prototype: Signup.dc.html).
 ///
@@ -133,6 +134,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 const SizedBox(height: AppSpacing.gapTiny),
                 Text(SignUpScreen.intro, style: textTheme.bodyMedium),
                 const SizedBox(height: AppSpacing.screenPadding),
+                GoogleSignInSection(enabled: !_busy),
                 if (stackNames) ...[
                   firstName,
                   const SizedBox(height: AppSpacing.gap),

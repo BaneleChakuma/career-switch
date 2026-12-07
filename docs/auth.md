@@ -36,6 +36,55 @@ The email lives in `AuthSession.pendingResetEmail`, like `pendingEmail`. The
 router keeps Reset open while signed in, because the code signs in before
 the password is saved and the screen must stay to show an error.
 
+## Google sign-in (#22)
+
+"Continue with Google" sits at the top of Log in and Sign up. On Android it
+opens the phone's own account sheet (Credential Manager, via
+`google_sign_in`), with no browser. The app gets an **ID token** for our
+*web* OAuth client and hands it to Supabase (`signInWithIdToken`), which
+checks the token was issued for that client and signs in, creating the
+account the first time. Cancelling the sheet changes nothing and shows no
+error.
+
+The button only shows when the build has `GOOGLE_WEB_CLIENT_ID` and isn't
+the web app. The web app (Sprint 14) will use Supabase's redirect flow
+with the same web client.
+
+### One-time setup
+
+**Google Cloud** (console.cloud.google.com, signed in as
+careerswitch.za@gmail.com, project "Career Switch"):
+
+1. **Google Auth Platform > Branding:** app name "Career Switch", support
+   email careerswitch.za@gmail.com. **Audience:** External. While the app
+   is in *Testing*, only listed test users can sign in; **Publish** it to
+   let anyone in (email and profile need no Google review).
+2. **Clients > Create client > Web application**, named "Supabase".
+   Authorised redirect URIs:
+   `https://lcpvejhvsoxxohsjesgg.supabase.co/auth/v1/callback` and
+   `https://ehrpinyogocdzeezldfd.supabase.co/auth/v1/callback`.
+   This gives the **client ID** (public) and **client secret** (`GOCSPX-…`,
+   secret).
+3. **Clients > Create client > Android**, one per signing key, all with
+   package `za.co.careerswitch.career_switch`:
+
+   | Key | SHA-1 from |
+   |---|---|
+   | Debug (each laptop) | `keytool -list -v -keystore ~/.android/debug.keystore -storepass android` |
+   | Upload key | Play Console > Test and release > App integrity > App signing |
+   | Play app signing key | the same page |
+
+   The Android clients need no ID in the app: Google matches the
+   package and SHA-1. A missing SHA-1 is the usual reason the sheet
+   closes by itself (it comes back as "cancelled").
+
+**Supabase:** `tool/push_google_settings.sh dev` (then `prod`) turns on the
+Google provider with the web client ID and secret.
+
+**App:** add `"GOOGLE_WEB_CLIENT_ID": "…apps.googleusercontent.com"` to
+`env/dev.json` and `env/prod.json`. It's public, but `Env` refuses the
+secret by mistake.
+
 ## Code layout
 
 | Layer | File | |
@@ -43,7 +92,8 @@ the password is saved and the screen must stay to show an error.
 | domain | `lib/features/auth/domain/auth_validation.dart` | Form checks (pure Dart) |
 | domain | `lib/features/auth/domain/auth_failure.dart` | Supabase error codes to helpful messages |
 | data | `lib/features/auth/data/auth_repository.dart` | `AuthRepository`, `SupabaseAuthRepository`, `NoAuthRepository` |
-| presentation | `lib/features/auth/presentation/` | `AuthSession`, Log in, Sign up, Verify email |
+| data | `lib/features/auth/data/google_account_picker.dart` | Google's account sheet, behind an interface |
+| presentation | `lib/features/auth/presentation/` | `AuthSession`, Log in, Sign up, Verify email, Forgot and Reset password, `GoogleSignInSection` |
 | router | `lib/router/auth_redirect.dart` | Signed-in people skip the auth screens |
 
 Widget tests use `FakeAuthRepository` (`test/helpers/test_auth.dart`), which

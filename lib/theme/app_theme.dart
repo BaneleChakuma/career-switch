@@ -43,6 +43,9 @@ class AppSpacing {
   static const double logoSize = 56;
   static const double logoIconSize = 30;
 
+  /// A mark inside a button, such as Google's "G" (prototype: 24px).
+  static const double buttonMarkSize = 24;
+
   // Radii
   static const double radius = 14;
   static const double cardRadius = 16;

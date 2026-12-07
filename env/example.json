@@ -3,5 +3,6 @@
   "SUPABASE_URL": "https://<project-ref>.supabase.co",
   "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_...",
   "SENTRY_DSN": "",
-  "POSTHOG_KEY": ""
+  "POSTHOG_KEY": "",
+  "GOOGLE_WEB_CLIENT_ID": ""
 }

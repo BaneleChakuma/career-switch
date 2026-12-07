@@ -2,6 +2,7 @@ import 'package:career_switch/app.dart';
 import 'package:career_switch/features/auth/domain/auth_failure.dart';
 import 'package:career_switch/features/auth/presentation/auth_session.dart';
 import 'package:career_switch/features/auth/presentation/forgot_password_screen.dart';
+import 'package:career_switch/features/auth/presentation/google_sign_in_section.dart';
 import 'package:career_switch/features/auth/presentation/log_in_screen.dart';
 import 'package:career_switch/features/auth/presentation/reset_password_screen.dart';
 import 'package:career_switch/features/auth/presentation/sign_up_screen.dart';
@@ -14,6 +15,8 @@ import 'package:career_switch/features/quiz/presentation/quiz_session.dart';
 import 'package:career_switch/router/routes.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'package:career_switch/widgets/labelled_field.dart';
 
 import '../../../helpers/router.dart';
 import '../../../helpers/test_auth.dart';
@@ -343,6 +346,58 @@ void main() {
       expect(quiz.answers.answeredCount, 0);
       expect(drafts.saved, isNull);
       expect(region.region, isNull);
+    });
+  });
+
+  group('Google sign-in (#22)', () {
+    const gmail = 'you@gmail.com';
+
+    for (final screen in [Routes.signIn, Routes.signUp]) {
+      testWidgets('$screen: picking an account signs in and opens Home', (
+        tester,
+      ) async {
+        auth.nextGoogleEmail = gmail;
+        await openApp(tester, screen);
+
+        await tapText(tester, GoogleSignInSection.label);
+
+        expect(find.text(home), findsWidgets);
+        expect(auth.currentEmail, gmail);
+      });
+    }
+
+    testWidgets('cancelling stays on Log in with no error', (tester) async {
+      auth.nextGoogleEmail = null;
+      await openApp(tester, Routes.signIn);
+
+      await tapText(tester, GoogleSignInSection.label);
+
+      expect(currentPath(tester), Routes.signIn);
+      expect(auth.calls, contains('google'));
+      expect(find.byType(FormErrorText), findsNothing);
+      expect(auth.currentEmail, isNull);
+    });
+
+    testWidgets('a failure says so and suggests email instead', (
+      tester,
+    ) async {
+      auth.failNext = AuthFailure.googleFailed;
+      await openApp(tester, Routes.signIn);
+
+      await tapText(tester, GoogleSignInSection.label);
+
+      expect(find.text(AuthFailure.googleFailed.message), findsOneWidget);
+      expect(currentPath(tester), Routes.signIn);
+    });
+
+    testWidgets('no Google button when this build can\'t offer it', (
+      tester,
+    ) async {
+      auth.googleEnabled = false;
+      await openApp(tester, Routes.signIn);
+
+      expect(find.text(GoogleSignInSection.label), findsNothing);
+      expect(find.text(GoogleSignInSection.orWithEmail), findsNothing);
     });
   });
 

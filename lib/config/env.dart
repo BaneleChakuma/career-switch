@@ -25,6 +25,7 @@ class Env {
     required this.sentryDsn,
     required this.posthogKey,
     required this.posthogHost,
+    required this.googleWebClientId,
   });
 
   /// Reads the values compiled into this build.
@@ -40,6 +41,9 @@ class Env {
         sentryDsn: const String.fromEnvironment('SENTRY_DSN'),
         posthogKey: const String.fromEnvironment('POSTHOG_KEY'),
         posthogHost: const String.fromEnvironment('POSTHOG_HOST'),
+        googleWebClientId: const String.fromEnvironment(
+          'GOOGLE_WEB_CLIENT_ID',
+        ),
       );
 
   /// Checks raw values and turns them into an [Env], or throws an
@@ -51,6 +55,7 @@ class Env {
     String sentryDsn = '',
     String posthogKey = '',
     String posthogHost = '',
+    String googleWebClientId = '',
   }) {
     final env = AppEnvironment.values.asNameMap()[environment];
     if (env == null) {
@@ -97,6 +102,16 @@ class Env {
       );
     }
 
+    // The client *ID* is public; the client *secret* (GOCSPX-...) lives
+    // only in Supabase and must never ship in an app.
+    if (googleWebClientId.isNotEmpty &&
+        !googleWebClientId.endsWith('.apps.googleusercontent.com')) {
+      throw const EnvException(
+        'GOOGLE_WEB_CLIENT_ID must be the web client ID '
+        '(...apps.googleusercontent.com), never the client secret.',
+      );
+    }
+
     return Env._(
       environment: env,
       supabaseUrl: supabaseUrl,
@@ -105,6 +120,7 @@ class Env {
       posthogKey: posthogKey,
       // The project is in PostHog's EU region.
       posthogHost: posthogHost.isEmpty ? defaultPosthogHost : posthogHost,
+      googleWebClientId: googleWebClientId,
     );
   }
 
@@ -118,6 +134,12 @@ class Env {
   /// Analytics (#19): the public project key. Empty turns PostHog off.
   final String posthogKey;
   final String posthogHost;
+
+  /// Google sign-in (#22): the *web* OAuth client ID from Google Cloud,
+  /// which Supabase also uses to check the token. Empty hides the button.
+  final String googleWebClientId;
+
+  bool get hasGoogleSignIn => googleWebClientId.isNotEmpty;
 
   static const String defaultPosthogHost = 'https://eu.i.posthog.com';
 

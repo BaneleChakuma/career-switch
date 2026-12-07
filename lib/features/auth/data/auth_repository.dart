@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../domain/account.dart';
 import '../domain/auth_failure.dart';
+import 'google_account_picker.dart';
 import '../domain/auth_validation.dart';
 
 /// The account calls the app makes, behind an interface so widget tests
@@ -41,6 +42,13 @@ abstract interface class AuthRepository {
 
   Future<void> signIn({required String email, required String password});
 
+  /// Whether this build can offer "Continue with Google" (#22).
+  bool get canSignInWithGoogle;
+
+  /// Shows Google's account picker and signs in with the account picked.
+  /// Returns false, changing nothing, if the person cancels.
+  Future<bool> signInWithGoogle();
+
   /// Emails a 6-digit code for choosing a new password (#118). Succeeds
   /// whether or not [email] has an account, so nobody can use it to find
   /// out which emails are registered.
@@ -58,9 +66,14 @@ abstract interface class AuthRepository {
 }
 
 class SupabaseAuthRepository implements AuthRepository {
-  SupabaseAuthRepository(this._auth);
+  SupabaseAuthRepository(this._auth, {GoogleAccountPicker? google})
+      : _google = google;
 
   final GoTrueClient _auth;
+
+  /// Null when this build has no Google client ID, or runs on the web
+  /// (which signs in with Google through a redirect instead; Sprint 14).
+  final GoogleAccountPicker? _google;
 
   @override
   String? get currentEmail => _auth.currentUser?.email;
@@ -136,6 +149,29 @@ class SupabaseAuthRepository implements AuthRepository {
           password: password,
         ),
       );
+
+  @override
+  bool get canSignInWithGoogle => _google != null;
+
+  @override
+  Future<bool> signInWithGoogle() async {
+    final google = _google;
+    if (google == null) {
+      throw const AuthFailureException(AuthFailure.googleFailed);
+    }
+    final idToken = await google.pickIdToken();
+    if (idToken == null) return false;
+    // Supabase checks the token was issued for our web client ID (set in
+    // the dashboard's Google provider), then signs in, creating the
+    // account the first time.
+    await _guard(
+      () => _auth.signInWithIdToken(
+        provider: OAuthProvider.google,
+        idToken: idToken,
+      ),
+    );
+    return true;
+  }
 
   @override
   Future<void> sendPasswordResetCode({required String email}) =>
@@ -246,6 +282,12 @@ class NoAuthRepository implements AuthRepository {
     required String password,
   }) async =>
       throw _unavailable;
+
+  @override
+  bool get canSignInWithGoogle => false;
+
+  @override
+  Future<bool> signInWithGoogle() async => throw _unavailable;
 
   @override
   Future<void> sendPasswordResetCode({required String email}) async =>

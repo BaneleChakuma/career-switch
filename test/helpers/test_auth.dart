@@ -119,6 +119,27 @@ class FakeAuthRepository implements AuthRepository {
     _signInAs(email);
   }
 
+  /// Whether the Google button shows (#22).
+  bool googleEnabled = true;
+
+  /// The Google account the next pick returns; null means they cancel.
+  String? nextGoogleEmail;
+
+  @override
+  bool get canSignInWithGoogle => googleEnabled;
+
+  @override
+  Future<bool> signInWithGoogle() async {
+    calls.add('google');
+    _maybeFail();
+    final email = nextGoogleEmail;
+    if (email == null) return false;
+    // Google emails are already verified, so Supabase confirms them.
+    _confirmed.add(email);
+    _signInAs(email);
+    return true;
+  }
+
   @override
   Future<void> sendPasswordResetCode({required String email}) async {
     calls.add('sendReset $email');

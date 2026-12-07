@@ -203,4 +203,31 @@ void main() {
       expect(repository.calls.last, 'sendReset you@example.com');
     });
   });
+
+  group('Google sign-in (#22)', () {
+    test('picking an account signs in with it', () async {
+      repository.nextGoogleEmail = 'you@gmail.com';
+
+      expect(await session.signInWithGoogle(), isTrue);
+      expect(session.isSignedIn, isTrue);
+      expect(session.email, 'you@gmail.com');
+    });
+
+    test('cancelling changes nothing and is not an error', () async {
+      repository.nextGoogleEmail = null;
+
+      expect(await session.signInWithGoogle(), isFalse);
+      expect(session.isSignedIn, isFalse);
+    });
+
+    test('a failure is reported, not swallowed', () async {
+      repository.failNext = AuthFailure.googleFailed;
+
+      await expectLater(
+        session.signInWithGoogle(),
+        throwsA(isA<AuthFailureException>()),
+      );
+      expect(session.isSignedIn, isFalse);
+    });
+  });
 }

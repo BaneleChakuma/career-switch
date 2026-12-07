@@ -51,10 +51,14 @@ class SecondaryButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.danger = false,
+    this.leading,
   });
 
   /// Red text and border, for actions like Log out.
   final bool danger;
+
+  /// A mark before the label, such as Google's "G" (#22).
+  final Widget? leading;
 
   final String label;
 
@@ -91,7 +95,16 @@ class SecondaryButton extends StatelessWidget {
           ),
           textStyle: Theme.of(context).textTheme.labelLarge,
         ),
-        child: Text(label, textAlign: TextAlign.center),
+        child: leading == null
+            ? Text(label, textAlign: TextAlign.center)
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  leading!,
+                  const SizedBox(width: AppSpacing.gapSmall),
+                  Flexible(child: Text(label, textAlign: TextAlign.center)),
+                ],
+              ),
       ),
     );
   }
