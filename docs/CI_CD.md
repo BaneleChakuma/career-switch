@@ -6,7 +6,7 @@
 |---|---|---|
 | `ci.yml` | Every pull request and push to `main` | Format check, `flutter analyze`, tests with coverage, dependency vulnerability scan, debug APK build, web build |
 | `release-android.yml` | Tag `v*` (or manual run) | Runs tests, builds a signed, obfuscated App Bundle and APK, keeps the APK and debug symbols as workflow artifacts, and (on a tag) creates a GitHub Release with the App Bundle and uploads it to the Google Play **internal** track |
-| `deploy-web.yml` | Pull requests and `main` (off until Sprint 13) | Tests, `flutter build web`, Vercel preview for pull requests, production for `main` |
+| `deploy-web.yml` | Pull requests and `main` (off until Sprint 14) | Tests, `flutter build web`, Vercel preview for pull requests, production for `main` |
 | `salary-refresh.yml` | 1 May and 1 November | Opens a "Refresh salary ranges" issue |
 | Dependabot | Weekly | Updates Dart packages and the pinned GitHub Actions |
 
@@ -126,7 +126,11 @@ unset P
 
 #### Getting the first build onto Play
 
-Play needs the **first** bundle uploaded by hand, and every upload needs a higher version code. The workflow uses the run number as the version code, so the first manual upload is the bundle CI builds:
+**Status:** steps 1–3 are done. The first bundle (`za.co.careerswitch.career_switch`, version code 1) has been on internal testing since 1 Dec 2026, so the package name can no longer change. Steps 4–5 (automatic uploads) are #173. Until then, upload each release's `.aab` by hand.
+
+**Version codes:** Play needs every upload to have a higher version code than the last. The release workflow passes `--build-number=${{ github.run_number }}`, so the version code is the **Release Android run number**, not the `+N` in `pubspec.yaml` (that one is only used by local builds). Run numbers only go up, and manual runs use them too, so a tag built after a smoke-test run gets a higher number. Check the code of a downloaded bundle with `bundletool dump manifest --bundle app-release.aab --xpath /manifest/@android:versionCode`.
+
+Play needs the **first** bundle uploaded by hand. How it was done:
 
 1. **Play Console → Create app**: name "Career Switch", app, free. Then **Test and release → Internal testing**: create an email list of testers (start with yourself).
 2. Push tag `v0.1.0` (version name comes from `pubspec.yaml`). The workflow builds a signed AAB and attaches it to a GitHub Release.
@@ -155,7 +159,7 @@ for e in dev prod; do U=$(echo $e | tr a-z A-Z)
 done
 ```
 
-### Web deploy (Sprint 13)
+### Web deploy (Sprint 14)
 
 | Name | Type | Purpose |
 |---|---|---|
