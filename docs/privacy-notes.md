@@ -31,3 +31,9 @@ _Not legal advice. Check with someone qualified before launch._
 ## Analytics and crash reports (#19, #20, #129)
 
 See `docs/analytics-and-crashes.md`: what is sent, the three consent checks, scrubbing, and the Google Play Data safety answers. PostHog's project is in the **EU** (`eu.i.posthog.com`) with IP anonymising on. Create Sentry in the **EU (Frankfurt)** region.
+
+## Account emails and names (#21, #194, policy version 2)
+
+- **Names:** sign-up stores first and last name in the Supabase user's metadata (`first_name`, `last_name`), next to the email address. The policy didn't mention names, so it was raised to **version 2** (Dec 2026): everyone is asked again, and an old yes no longer counts.
+- **Gmail sends auth emails:** sign-up codes go out through careerswitch.za@gmail.com, so Google processes the recipient's email address. The policy now says so. When auth email moves to Resend (#195), update the policy and raise the version again.
+

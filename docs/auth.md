@@ -62,10 +62,32 @@ would also have turned **off** email confirmation on dev, changed the site
 URL and MFA, and resized the pooler. Keep hosted auth changes to the script
 or the dashboard.
 
-## Email delivery
+## Email delivery (#194)
 
-Supabase's built-in email only sends to members of the Supabase
-organisation, and only a few emails an hour. That's fine for testing on
-dev, but **testers can't sign up until a custom SMTP provider is set up**
-(Supabase > Auth > SMTP settings). This needs a decision before the
-closed-testing sprints.
+Auth emails (the sign-up code) go through the app's own Gmail account,
+**careerswitch.za@gmail.com**, over SMTP. Supabase's built-in mailer only
+delivers to members of the Supabase organisation, so testers never got a
+code.
+
+| Setting | Value |
+|---|---|
+| Host, port | `smtp.gmail.com`, `465` |
+| Username, sender | `careerswitch.za@gmail.com`, "Career Switch" |
+| Password | a Google **app password** (needs 2-step verification on the account) |
+| Supabase email rate limit | 30 an hour |
+
+Set it with the script below. It asks for the app password without showing
+it, so the password never lands in your shell history or in git:
+
+```bash
+export SUPABASE_ACCESS_TOKEN=...
+tool/push_smtp_settings.sh dev     # then prod before a release
+```
+
+Gmail allows about 500 emails a day, which is plenty for testing but not
+for launch. Before the production release, auth email moves to Resend on
+our own domain (#195).
+
+If codes stop arriving, check: the app password still exists (Google
+revokes it when the account password changes), the Gmail account isn't
+locked, and Supabase > Logs > Auth for SMTP errors.
