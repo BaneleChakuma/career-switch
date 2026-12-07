@@ -65,11 +65,12 @@ The app depends on these on both hosted projects:
 Push them with:
 
 ```bash
-export SUPABASE_ACCESS_TOKEN=...   # dashboard > Account > Access tokens
 tool/push_auth_settings.sh dev     # then prod before a release
 ```
 
-The script sends only those fields to the Management API and reads them back.
+It asks for the Supabase access token (hidden) unless `SUPABASE_ACCESS_TOKEN`
+is already exported. It sends only those fields to the Management API and
+reads them back.
 
 **Why not `supabase config push`?** Our `config.jsonc` is for the local
 stack, and the CLI pushes every auth property, filling in defaults for any

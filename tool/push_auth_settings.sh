@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Pushes the email sign-up settings #21 needs to a hosted Supabase project,
-# and nothing else. See docs/auth.md for why this isn't `supabase config push`.
+# Pushes the email settings #21 (sign-up) and #118 (password reset) need to
+# a hosted Supabase project, and nothing else. See docs/auth.md for why this
+# isn't `supabase config push`.
 #
-# Usage:  SUPABASE_ACCESS_TOKEN=... tool/push_auth_settings.sh dev|prod
+# Usage:  tool/push_auth_settings.sh dev|prod   (asks for the token)
 # Token:  https://supabase.com/dashboard/account/tokens (never commit it).
 set -euo pipefail
 
@@ -12,9 +13,18 @@ case "${1:-}" in
   *) echo "Usage: $0 dev|prod" >&2; exit 2 ;;
 esac
 
-if [[ -z "${SUPABASE_ACCESS_TOKEN:-}" ]]; then
-  echo "Set SUPABASE_ACCESS_TOKEN first (dashboard > Account > Access tokens)." >&2
-  exit 2
+# Asked for here (hidden) unless already exported, so it never has to be
+# typed into a command line or shell history.
+if [[ -z "${SUPABASE_ACCESS_TOKEN:-}" || "${SUPABASE_ACCESS_TOKEN}" != sbp_* ||
+      "${SUPABASE_ACCESS_TOKEN}" == *your_token* ]]; then
+  echo "Supabase access token: supabase.com/dashboard/account/tokens"
+  read -r -s -p "Paste it (starts with sbp_, hidden): " SUPABASE_ACCESS_TOKEN
+  echo
+  SUPABASE_ACCESS_TOKEN="${SUPABASE_ACCESS_TOKEN//[[:space:]]/}"
+  if [[ "$SUPABASE_ACCESS_TOKEN" != sbp_* ]]; then
+    echo "That doesn't look like a Supabase token (they start with sbp_)." >&2
+    exit 2
+  fi
 fi
 
 if [[ "$1" == prod ]]; then
