@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/auth_repository.dart';
+import '../domain/account.dart';
 import '../domain/auth_failure.dart';
 import '../domain/auth_validation.dart';
 
@@ -31,6 +32,9 @@ class AuthSession extends ChangeNotifier {
 
   /// The signed-in person's email.
   String? get email => _email;
+
+  /// Name, email and sign-in method for Profile, or null when signed out.
+  Account? get account => isSignedIn ? _repository.currentAccount : null;
 
   /// The email waiting for its verification code, kept here rather than in
   /// the URL so it never shows up in web history or analytics page views.
