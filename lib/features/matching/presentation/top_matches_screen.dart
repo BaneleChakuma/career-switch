@@ -80,13 +80,13 @@ class _TopMatchesScreenState extends State<TopMatchesScreen> {
           return const Scaffold(body: SizedBox.expand());
         }
 
-        if (quiz.answers.answeredCount == 0) {
+        if (quiz.resultAnswers.answeredCount == 0) {
           return _NoResults(copy: content.copy);
         }
 
         final results = buildMatchResults(
           quiz: quiz.quiz!,
-          answers: quiz.answers,
+          answers: quiz.resultAnswers,
           catalogue: content.catalogue,
         );
         _reportView(results);
@@ -94,7 +94,7 @@ class _TopMatchesScreenState extends State<TopMatchesScreen> {
           context,
           content: content,
           results: results,
-          tip: content.copy.tipFor(quiz.answers),
+          tip: content.copy.tipFor(quiz.resultAnswers),
           region: region.region,
           regionCopy: region.copy!,
           onRetake: () {

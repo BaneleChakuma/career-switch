@@ -50,6 +50,9 @@ class Routes {
   /// kept in the auth session, never in the URL.
   static const String verifyEmail = '/verify-email';
 
+  /// Profile: account, retake the quiz, privacy, log out (#119).
+  static const String profile = '/profile';
+
   /// The privacy policy (#18).
   static const String privacy = '/privacy';
 
@@ -76,6 +79,7 @@ class Routes {
     signIn,
     signUp,
     verifyEmail,
+    profile,
     privacy,
   ];
 

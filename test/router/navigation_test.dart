@@ -127,6 +127,7 @@ void main() {
       Routes.plan: '07 Learning plan',
       Routes.home: '08 Home dashboard',
       Routes.checkIn: '09 Weekly check-in',
+      Routes.profile: 'Profile',
       Routes.signIn: 'Welcome back',
       Routes.signUp: 'Save your matches',
       // Nobody is waiting for a code, so Verify sends them to Sign up.

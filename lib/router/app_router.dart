@@ -13,7 +13,9 @@ import '../features/privacy/presentation/privacy_policy_screen.dart';
 import '../features/onboarding/welcome_screen.dart';
 import '../features/pay/presentation/region_step_screen.dart';
 import '../features/placeholders/placeholder_screen.dart';
+import '../features/profile/profile_screen.dart';
 import '../features/quiz/presentation/quiz_question_screen.dart';
+import '../widgets/app_nav_bar.dart';
 import 'auth_redirect.dart';
 import 'routes.dart';
 
@@ -90,19 +92,30 @@ GoRouter createRouter({
           next: Routes.plan,
         ),
       ),
-      GoRoute(
-        path: Routes.plan,
-        builder: (context, state) => const PlaceholderScreen(
-          title: '07 Learning plan',
-          next: Routes.home,
-        ),
-      ),
-      GoRoute(
-        path: Routes.home,
-        builder: (context, state) => const PlaceholderScreen(
-          title: '08 Home dashboard',
-          next: Routes.checkIn,
-        ),
+      // The tab screens share the bottom navigation (#119).
+      ShellRoute(
+        builder: (context, state, child) =>
+            AppShell(currentPath: state.uri.path, child: child),
+        routes: [
+          GoRoute(
+            path: Routes.plan,
+            builder: (context, state) => const PlaceholderScreen(
+              title: '07 Learning plan',
+              next: Routes.home,
+            ),
+          ),
+          GoRoute(
+            path: Routes.home,
+            builder: (context, state) => const PlaceholderScreen(
+              title: '08 Home dashboard',
+              next: Routes.checkIn,
+            ),
+          ),
+          GoRoute(
+            path: Routes.profile,
+            builder: (context, state) => const ProfileScreen(),
+          ),
+        ],
       ),
       GoRoute(
         path: Routes.checkIn,
@@ -137,5 +150,9 @@ GoRouter createRouter({
 /// The paths registered on [router], for tests and debugging.
 List<String> registeredPaths(GoRouter router) => [
       for (final route in router.configuration.routes)
-        if (route is GoRoute) route.path,
+        if (route is GoRoute)
+          route.path
+        else if (route is ShellRoute)
+          for (final child in route.routes)
+            if (child is GoRoute) child.path,
     ];
