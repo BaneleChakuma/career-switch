@@ -210,30 +210,30 @@ class _SettingsList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
+    // Material draws the border over its content, so the rows' tap
+    // highlight and background can't paint over the rounded corners.
+    return Material(
+      color: AppColors.background,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
-        border: Border.all(
+        side: const BorderSide(
           color: AppColors.line,
           width: AppSpacing.secondaryBorderWidth,
         ),
       ),
-      clipBehavior: Clip.antiAlias,
-      child: Material(
-        color: AppColors.background,
-        child: Column(
-          children: [
-            for (var i = 0; i < rows.length; i++) ...[
-              if (i > 0)
-                const Divider(
-                  height: AppSpacing.borderWidth,
-                  thickness: AppSpacing.borderWidth,
-                  color: AppColors.soft,
-                ),
-              rows[i],
-            ],
+      child: Column(
+        children: [
+          for (var i = 0; i < rows.length; i++) ...[
+            if (i > 0)
+              const Divider(
+                height: AppSpacing.borderWidth,
+                thickness: AppSpacing.borderWidth,
+                color: AppColors.soft,
+              ),
+            rows[i],
           ],
-        ),
+        ],
       ),
     );
   }

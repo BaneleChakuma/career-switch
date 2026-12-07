@@ -24,7 +24,7 @@ _Not legal advice. Check with someone qualified before launch._
 - Closing a sheet without choosing decides nothing.
 - **Kept on the phone** (`SharedPreferences`, key `consent`) as a `ConsentRecord`: for each purpose, yes or no, the policy version and the time (UTC). When accounts arrive (#21, #23), the record is sent with the new account.
 - **Policy version:** `policyVersion` in `assets/legal/privacy.json`. Raise it whenever what we collect changes. Everyone is then asked again, and an old yes no longer counts.
-- **Privacy policy:** `/privacy`, linked from Welcome and from both sheets. It moves into settings with the Profile screen (#119).
+- **Privacy policy:** `/privacy`, linked from Welcome, from both sheets and from Profile (#119).
 - **Contact email:** still empty. `tool/check_release_content.dart` fails the release workflow until it is filled in.
 - **Retention promised in the policy:** usage events up to 1 year, crash reports up to 90 days. When creating the PostHog and Sentry projects, pick the **EU** region and set retention to match.
 

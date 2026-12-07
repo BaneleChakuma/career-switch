@@ -12,6 +12,10 @@ class AppColors {
   static const Color soft = Color(0xFFF3F4F6);
   static const Color background = Color(0xFFFFFFFF);
   static const Color onTeal = Color(0xFFFFFFFF);
+
+  /// Destructive actions such as Log out (prototype: Profile).
+  static const Color danger = Color(0xFFB42318);
+  static const Color dangerLine = Color(0xFFF3C4C0);
 }
 
 /// Spacing, size and radius tokens shared by every screen.

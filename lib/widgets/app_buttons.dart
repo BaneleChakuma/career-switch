@@ -50,7 +50,11 @@ class SecondaryButton extends StatelessWidget {
     super.key,
     required this.label,
     required this.onPressed,
+    this.danger = false,
   });
+
+  /// Red text and border, for actions like Log out.
+  final bool danger;
 
   final String label;
 
@@ -67,7 +71,7 @@ class SecondaryButton extends StatelessWidget {
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
           backgroundColor: AppColors.background,
-          foregroundColor: AppColors.teal,
+          foregroundColor: danger ? AppColors.danger : AppColors.teal,
           disabledForegroundColor: AppColors.muted,
           minimumSize: const Size.fromHeight(AppSpacing.buttonHeight),
           padding: const EdgeInsets.symmetric(
@@ -75,7 +79,11 @@ class SecondaryButton extends StatelessWidget {
             vertical: AppSpacing.gapSmall,
           ),
           side: BorderSide(
-            color: enabled ? AppColors.teal : AppColors.line,
+            color: !enabled
+                ? AppColors.line
+                : danger
+                    ? AppColors.dangerLine
+                    : AppColors.teal,
             width: AppSpacing.secondaryBorderWidth,
           ),
           shape: RoundedRectangleBorder(
