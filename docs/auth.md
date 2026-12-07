@@ -122,6 +122,10 @@ It asks for the Supabase access token (hidden) unless `SUPABASE_ACCESS_TOKEN`
 is already exported. It sends only those fields to the Management API and
 reads them back.
 
+**On a new project, run `tool/push_smtp_settings.sh` first.** Supabase
+refuses email-template changes (a bare `400`) until the project has its own
+SMTP server. Found on prod, 7 Dec 2026.
+
 **Why not `supabase config push`?** Our `config.jsonc` is for the local
 stack, and the CLI pushes every auth property, filling in defaults for any
 the file leaves out. On 7 Dec 2026, `supabase config diff` showed a push

@@ -8,6 +8,8 @@ name: Release Android
 #   ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD,
 #   ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
 #   SUPABASE_URL_PROD, SUPABASE_PUBLISHABLE_KEY_PROD (release builds use prod)
+# Optional (turns on features):
+#   SENTRY_DSN, POSTHOG_KEY, GOOGLE_WEB_CLIENT_ID
 # Optional (enables the Play upload step):
 #   PLAY_SERVICE_ACCOUNT_JSON
 
@@ -83,6 +85,8 @@ jobs:
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY_PROD }}
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
           POSTHOG_KEY: ${{ secrets.POSTHOG_KEY }}
+          # Google sign-in (#22). Public, but kept with the other config.
+          GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
         run: tool/write_env.sh prod
 
       # --obfuscate renames Dart classes and functions in the compiled app, so
