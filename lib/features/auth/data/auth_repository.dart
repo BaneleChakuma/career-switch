@@ -178,8 +178,8 @@ class SupabaseAuthRepository implements AuthRepository {
       await call();
     } on AuthFailureException {
       rethrow;
-    } on AuthRetryableFetchException {
-      throw const AuthFailureException(AuthFailure.offline);
+    } on AuthRetryableFetchException catch (error) {
+      throw AuthFailureException(AuthFailure.forRetryable(error.statusCode));
     } on AuthException catch (error) {
       throw AuthFailureException(_failureFor(error));
     } on ClientException {

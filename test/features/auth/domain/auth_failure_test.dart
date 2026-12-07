@@ -46,6 +46,15 @@ void main() {
       expect(AuthFailure.fromCode('same_password'), AuthFailure.samePassword);
     });
 
+    test('a retryable error is offline only when the server never answered',
+        () {
+      // gotrue raises AuthRetryableFetchException both for no network and
+      // for a 5xx answer, such as "Error sending recovery email".
+      expect(AuthFailure.forRetryable(null), AuthFailure.offline);
+      expect(AuthFailure.forRetryable('500'), AuthFailure.unknown);
+      expect(AuthFailure.forRetryable('503'), AuthFailure.unknown);
+    });
+
     test('an unknown or missing code is a general failure, not a crash', () {
       expect(AuthFailure.fromCode('something_new'), AuthFailure.unknown);
       expect(AuthFailure.fromCode(null), AuthFailure.unknown);

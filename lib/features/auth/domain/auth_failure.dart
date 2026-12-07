@@ -36,6 +36,13 @@ enum AuthFailure {
 
   const AuthFailure(this.message);
 
+  /// For a retryable error, which gotrue raises both when there's no
+  /// network and when the server answers 500 or more (Supabase failing to
+  /// send an email, say). Only no answer at all means offline; blaming the
+  /// connection for a server error sends people to check the wrong thing.
+  static AuthFailure forRetryable(String? statusCode) =>
+      statusCode == null ? offline : unknown;
+
   /// What to show the person.
   final String message;
 
