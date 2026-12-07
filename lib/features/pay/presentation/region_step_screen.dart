@@ -5,6 +5,7 @@ import '../../../router/routes.dart';
 import '../../../theme/app_theme.dart';
 import '../../../widgets/answer_option.dart';
 import '../../../widgets/app_buttons.dart';
+import '../../../widgets/stepping_stones_loader.dart';
 import '../domain/region.dart';
 import 'region_session.dart';
 
@@ -25,6 +26,9 @@ class RegionStepScreen extends StatefulWidget {
 
   static const Key continueKey = Key('region-continue');
   static const Key skipKey = Key('region-skip');
+
+  /// Shown, after a moment, while the step's wording loads (#196).
+  static const String loadingLabel = 'Getting the next step ready';
 
   @override
   State<RegionStepScreen> createState() => _RegionStepScreenState();
@@ -75,7 +79,9 @@ class _RegionStepScreenState extends State<RegionStepScreen> {
     final copy = session.copy;
     if (session.status != RegionLoadStatus.ready || copy == null) {
       return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
+        body: Center(
+          child: SteppingStonesLoader(label: RegionStepScreen.loadingLabel),
+        ),
       );
     }
 

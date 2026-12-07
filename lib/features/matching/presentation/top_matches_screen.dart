@@ -8,6 +8,7 @@ import '../../../router/routes.dart';
 import '../../../theme/app_theme.dart';
 import '../../../widgets/app_buttons.dart';
 import '../../../widgets/app_card.dart';
+import '../../../widgets/matching_shuffle.dart';
 import '../../pay/domain/pay_copy.dart';
 import '../../pay/domain/region.dart';
 import '../../pay/presentation/pay_lines.dart';
@@ -36,6 +37,9 @@ class TopMatchesScreen extends StatefulWidget {
 
   static const Key seeAllKey = Key('matches-see-all');
   static const Key retakeKey = Key('matches-retake');
+
+  /// Shown, after a moment, while the matches are worked out (#196).
+  static const String findingLabel = 'Finding roles that fit you';
 
   @override
   State<TopMatchesScreen> createState() => _TopMatchesScreenState();
@@ -72,12 +76,17 @@ class _TopMatchesScreenState extends State<TopMatchesScreen> {
         final quiz = QuizScope.of(context);
         final region = RegionScope.of(context);
         final payCopy = region.copy?.pay;
-        // A plain screen while loading (a few milliseconds from the app's
-        // own files). No spinner, so tests can settle.
+        // Loading takes a few milliseconds from the app's own files, so
+        // the shuffling cards only show if it takes longer than a moment.
+        // They stop after a few loops, so tests can settle.
         if (content == null ||
             quiz.status != QuizLoadStatus.ready ||
             payCopy == null) {
-          return const Scaffold(body: SizedBox.expand());
+          return const Scaffold(
+            body: Center(
+              child: MatchingShuffle(label: TopMatchesScreen.findingLabel),
+            ),
+          );
         }
 
         if (quiz.resultAnswers.answeredCount == 0) {
