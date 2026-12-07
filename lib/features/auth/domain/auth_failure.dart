@@ -20,6 +20,9 @@ enum AuthFailure {
   weakPassword(
     'Choose a stronger password: at least 8 characters, and not a common one.',
   ),
+  samePassword(
+    'That\'s your current password. Choose a new one.',
+  ),
   codeWrongOrExpired(
     'That code is wrong or has expired. Check the email or send a new code.',
   ),
@@ -45,6 +48,7 @@ enum AuthFailure {
         'user_already_exists' || 'email_exists' => emailInUse,
         'email_address_invalid' => invalidEmail,
         'weak_password' => weakPassword,
+        'same_password' => samePassword,
         'otp_expired' => codeWrongOrExpired,
         'over_email_send_rate_limit' ||
         'over_request_rate_limit' =>

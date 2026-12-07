@@ -42,6 +42,10 @@ void main() {
       );
     });
 
+    test('reusing the old password is its own reason (#118)', () {
+      expect(AuthFailure.fromCode('same_password'), AuthFailure.samePassword);
+    });
+
     test('an unknown or missing code is a general failure, not a crash', () {
       expect(AuthFailure.fromCode('something_new'), AuthFailure.unknown);
       expect(AuthFailure.fromCode(null), AuthFailure.unknown);

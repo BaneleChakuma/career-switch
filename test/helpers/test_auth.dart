@@ -120,6 +120,34 @@ class FakeAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<void> sendPasswordResetCode({required String email}) async {
+    calls.add('sendReset $email');
+    _maybeFail();
+  }
+
+  @override
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {
+    calls.add('reset $email');
+    _maybeFail();
+    if (code != FakeAuthRepository.code || !_passwords.containsKey(email)) {
+      throw const AuthFailureException(AuthFailure.codeWrongOrExpired);
+    }
+    if (_passwords[email] == newPassword) {
+      throw const AuthFailureException(AuthFailure.samePassword);
+    }
+    _passwords[email] = newPassword;
+    _confirmed.add(email);
+    _signInAs(email);
+  }
+
+  /// The password [email] has now, to check a reset.
+  String? passwordOf(String email) => _passwords[email];
+
+  @override
   Future<void> signOut() async {
     calls.add('signOut');
     _signInAs(null);

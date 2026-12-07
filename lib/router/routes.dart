@@ -50,6 +50,13 @@ class Routes {
   /// kept in the auth session, never in the URL.
   static const String verifyEmail = '/verify-email';
 
+  /// Forgot password: enter your email for a reset code (#118).
+  static const String forgotPassword = '/forgot-password';
+
+  /// Enter the reset code and a new password (#118). The email is kept in
+  /// the auth session, never in the URL.
+  static const String resetPassword = '/reset-password';
+
   /// Profile: account, retake the quiz, privacy, log out (#119).
   static const String profile = '/profile';
 
@@ -79,6 +86,8 @@ class Routes {
     signIn,
     signUp,
     verifyEmail,
+    forgotPassword,
+    resetPassword,
     profile,
     privacy,
   ];

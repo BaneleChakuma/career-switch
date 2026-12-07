@@ -26,6 +26,7 @@ class AuthSession extends ChangeNotifier {
   late final StreamSubscription<String?> _subscription;
   String? _email;
   String? _pendingEmail;
+  String? _pendingResetEmail;
   bool _disposed = false;
 
   bool get isSignedIn => _email != null;
@@ -39,6 +40,10 @@ class AuthSession extends ChangeNotifier {
   /// The email waiting for its verification code, kept here rather than in
   /// the URL so it never shows up in web history or analytics page views.
   String? get pendingEmail => _pendingEmail;
+
+  /// The email a password-reset code was sent to (#118). Like
+  /// [pendingEmail], kept in memory and never in the URL.
+  String? get pendingResetEmail => _pendingResetEmail;
 
   void _setEmail(String? email) {
     if (email == _email || _disposed) return;
@@ -94,6 +99,39 @@ class AuthSession extends ChangeNotifier {
       }
       rethrow;
     }
+    _setEmail(_repository.currentEmail);
+  }
+
+  /// Emails a code for a new password (#118).
+  Future<void> sendResetCode(String email) async {
+    final normalised = normaliseEmail(email);
+    await _repository.sendPasswordResetCode(email: normalised);
+    _pendingResetEmail = normalised;
+    notifyListeners();
+  }
+
+  Future<void> resendResetCode() async {
+    final email = _pendingResetEmail;
+    if (email == null) return;
+    await _repository.sendPasswordResetCode(email: email);
+  }
+
+  /// Checks [code] for [pendingResetEmail], sets [newPassword] and signs
+  /// in.
+  Future<void> resetPassword({
+    required String code,
+    required String newPassword,
+  }) async {
+    final email = _pendingResetEmail;
+    if (email == null) {
+      throw const AuthFailureException(AuthFailure.codeWrongOrExpired);
+    }
+    await _repository.resetPassword(
+      email: email,
+      code: code,
+      newPassword: newPassword,
+    );
+    _pendingResetEmail = null;
     _setEmail(_repository.currentEmail);
   }
 

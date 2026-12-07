@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../features/auth/presentation/auth_session.dart';
 import '../features/auth/presentation/log_in_screen.dart';
 import '../features/auth/presentation/sign_up_screen.dart';
+import '../features/auth/presentation/forgot_password_screen.dart';
+import '../features/auth/presentation/reset_password_screen.dart';
 import '../features/auth/presentation/verify_email_screen.dart';
 import '../features/errors/not_found_screen.dart';
 import '../features/gallery/widget_gallery_screen.dart';
@@ -44,6 +46,7 @@ GoRouter createRouter({
               path: state.uri.path,
               signedIn: auth.isSignedIn,
               hasPendingEmail: auth.pendingEmail != null,
+              hasPendingResetEmail: auth.pendingResetEmail != null,
             ),
     errorBuilder: (context, state) => const NotFoundScreen(),
     // Flat, top-level routes: screens are stacked with `push`, so Android
@@ -133,6 +136,14 @@ GoRouter createRouter({
       GoRoute(
         path: Routes.verifyEmail,
         builder: (context, state) => const VerifyEmailScreen(),
+      ),
+      GoRoute(
+        path: Routes.forgotPassword,
+        builder: (context, state) => const ForgotPasswordScreen(),
+      ),
+      GoRoute(
+        path: Routes.resetPassword,
+        builder: (context, state) => const ResetPasswordScreen(),
       ),
       GoRoute(
         path: Routes.privacy,

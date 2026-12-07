@@ -1,0 +1,8 @@
+<!-- Password reset (#118). Like sign-up, the app asks for this 6-digit
+     code, so the email shows the code ({{ .Token }}), not a link. Pushed
+     to the hosted projects with tool/push_auth_settings.sh. -->
+<h2>Reset your Career Switch password</h2>
+<p>Enter this code in the app to choose a new password:</p>
+<p style="font-size:28px;font-weight:700;letter-spacing:6px">{{ .Token }}</p>
+<p>It expires in 10 minutes.</p>
+<p>If you didn't ask to reset your password, you can ignore this email. Your password stays the same.</p>
