@@ -3,8 +3,9 @@
 # Gmail account instead of Supabase's built-in mailer (#194), and raises
 # the email rate limit. Changes nothing else. See docs/auth.md.
 #
-# Usage:  SUPABASE_ACCESS_TOKEN=... tool/push_smtp_settings.sh dev|prod
-# It asks for the Gmail app password without showing it. Never commit it.
+# Usage:  tool/push_smtp_settings.sh dev|prod
+# It asks for the Supabase access token and the Gmail app password without
+# showing them. Never commit either.
 set -euo pipefail
 
 sender="careerswitch.za@gmail.com"
@@ -16,9 +17,18 @@ case "${1:-}" in
   *) echo "Usage: $0 dev|prod" >&2; exit 2 ;;
 esac
 
-if [[ -z "${SUPABASE_ACCESS_TOKEN:-}" ]]; then
-  echo "Set SUPABASE_ACCESS_TOKEN first (dashboard > Account > Access tokens)." >&2
-  exit 2
+# Asked for here (hidden) unless already exported, so it never has to be
+# typed into a command line or shell history.
+if [[ -z "${SUPABASE_ACCESS_TOKEN:-}" || "${SUPABASE_ACCESS_TOKEN}" != sbp_* ||
+      "${SUPABASE_ACCESS_TOKEN}" == *your_token* ]]; then
+  echo "Supabase access token: supabase.com/dashboard/account/tokens"
+  read -r -s -p "Paste it (starts with sbp_, hidden): " SUPABASE_ACCESS_TOKEN
+  echo
+  SUPABASE_ACCESS_TOKEN="${SUPABASE_ACCESS_TOKEN//[[:space:]]/}"
+  if [[ "$SUPABASE_ACCESS_TOKEN" != sbp_* ]]; then
+    echo "That doesn't look like a Supabase token (they start with sbp_)." >&2
+    exit 2
+  fi
 fi
 
 if [[ "$1" == prod ]]; then
@@ -33,6 +43,7 @@ echo
 app_password="$(printf '%s' "$app_password" | LC_ALL=C tr -cd 'A-Za-z')"
 if [[ ${#app_password} -ne 16 ]]; then
   echo "An app password has 16 letters; that was ${#app_password}." >&2
+  echo "Copy it again from Google (or type it carefully) and run this again." >&2
   exit 2
 fi
 

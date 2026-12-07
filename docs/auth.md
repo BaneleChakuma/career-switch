@@ -80,9 +80,11 @@ Set it with the script below. It asks for the app password without showing
 it, so the password never lands in your shell history or in git:
 
 ```bash
-export SUPABASE_ACCESS_TOKEN=...
 tool/push_smtp_settings.sh dev     # then prod before a release
 ```
+
+It asks for the Supabase access token too (hidden), unless
+`SUPABASE_ACCESS_TOKEN` is already exported.
 
 Gmail allows about 500 emails a day, which is plenty for testing but not
 for launch. Before the production release, auth email moves to Resend on
