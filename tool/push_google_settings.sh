@@ -31,14 +31,15 @@ if [[ "$1" == prod ]]; then
 fi
 
 read -r -p "Google web client ID (...apps.googleusercontent.com): " client_id
-client_id="${client_id//[[:space:]]/}"
+client_id="$(printf '%s' "$client_id" | LC_ALL=C tr -cd 'A-Za-z0-9._-')"
 if [[ "$client_id" != *.apps.googleusercontent.com ]]; then
   echo "That isn't a client ID (it should end .apps.googleusercontent.com)." >&2
   exit 2
 fi
 read -r -s -p "Google client secret (GOCSPX-..., hidden): " client_secret
 echo
-client_secret="${client_secret//[[:space:]]/}"
+# Keep printable characters only: copy buttons can add invisible ones.
+client_secret="$(printf '%s' "$client_secret" | LC_ALL=C tr -cd 'A-Za-z0-9_-')"
 if [[ "$client_secret" != GOCSPX-* ]]; then
   echo "That isn't a client secret (it should start GOCSPX-)." >&2
   exit 2
@@ -56,11 +57,16 @@ print(json.dumps({
 unset client_secret
 
 api="https://api.supabase.com/v1/projects/$ref/config/auth"
-curl --fail-with-body -sS -X PATCH "$api" \
+# On failure, show Supabase's reason (it never echoes the secret back).
+if ! reply="$(curl --fail-with-body -sS -X PATCH "$api" \
   -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
   -H "Content-Type: application/json" \
-  --data-binary @- <<<"$body" >/dev/null
-unset body
+  --data-binary @- <<<"$body" 2>&1)"; then
+  unset body
+  echo "Supabase refused it: $reply" >&2
+  exit 1
+fi
+unset body reply
 
 # Read back (Supabase never returns the secret itself).
 curl --fail-with-body -sS "$api" \
