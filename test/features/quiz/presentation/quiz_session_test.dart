@@ -202,6 +202,75 @@ void main() {
       expect(session.hasUnfinishedQuiz, isFalse);
     });
   });
+  group('retaking the quiz (#119)', () {
+    late QuizSession session;
+    late Quiz quiz;
+
+    void answerAll() {
+      for (final question in quiz.questions) {
+        session.pick(question, question.options.first.id);
+      }
+    }
+
+    setUp(() {
+      quiz = buildTestQuiz();
+      session = QuizSession.ready(quiz);
+    });
+    tearDown(() => session.dispose());
+
+    test('starts with no answers, but the old results stay for matches', () {
+      answerAll();
+      session.finish();
+      final finished = session.answers;
+
+      session.retake();
+
+      expect(session.answers.answeredCount, 0);
+      expect(session.isRetaking, isTrue);
+      expect(session.resultAnswers, same(finished));
+    });
+
+    test('finishing the retake replaces the old results', () {
+      answerAll();
+      session.finish();
+
+      session.retake();
+      final question = quiz.questions.first;
+      session.pick(question, question.options.last.id);
+      expect(
+        session.resultAnswers.answeredCount,
+        quiz.questions.length,
+        reason: 'still the old results while unfinished',
+      );
+
+      session.finish();
+
+      expect(session.isRetaking, isFalse);
+      expect(session.resultAnswers, same(session.answers));
+      expect(session.resultAnswers.answeredCount, 1);
+    });
+
+    test('with no finished quiz, results are just the current answers', () {
+      final question = quiz.questions.first;
+      session.pick(question, question.options.first.id);
+
+      session.retake();
+
+      expect(session.isRetaking, isFalse);
+      expect(session.resultAnswers.answeredCount, 0);
+    });
+
+    test('reset forgets the old results too (used by log out)', () {
+      answerAll();
+      session.finish();
+      session.retake();
+
+      session.reset();
+
+      expect(session.isRetaking, isFalse);
+      expect(session.resultAnswers.answeredCount, 0);
+    });
+  });
 }
 
 class _BrokenStore implements QuizDraftStore {

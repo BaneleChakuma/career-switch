@@ -1,5 +1,5 @@
 {
-  "policyVersion": 1,
+  "policyVersion": 2,
   "updated": "December 2026",
   "responsibleParty": "Banele Chakuma",
   "contactEmail": "careerswitch.za@gmail.com",
@@ -14,7 +14,7 @@
   },
   "saveSheet": {
     "title": "Save your results?",
-    "body": "To keep your plan, we'll store your quiz results, chosen role and progress with your account. They're stored by Supabase in London, UK, because there's no data centre in Africa yet. Only you can see them, and you can delete them at any time.",
+    "body": "To keep your plan, we'll store your name, email address, quiz results, chosen role and progress with your account. They're stored by Supabase in London, UK, because there's no data centre in Africa yet. Only you can see them, and you can delete them at any time.",
     "accept": "Agree and continue",
     "decline": "Not now",
     "declined": "No problem. Your results stay on this phone."
@@ -39,9 +39,10 @@
       {
         "heading": "If you save your results",
         "paragraphs": [
-          "We ask first. If you agree, we store your email address, your quiz results, the role you choose and your progress, so you can carry on later and on other devices.",
+          "We ask first. If you agree, we store your name, email address, your quiz results, the role you choose and your progress, so you can carry on later and on other devices.",
           "We use them only to run your plan. We never sell them or show them to employers without asking you.",
-          "They're stored by Supabase in London, UK. Supabase has no data centre in Africa yet. UK law protects personal information in much the same way as POPIA."
+          "They're stored by Supabase in London, UK. Supabase has no data centre in Africa yet. UK law protects personal information in much the same way as POPIA.",
+          "Emails from us, such as the code that confirms your email address, are sent through Gmail, run by Google."
         ]
       },
       {

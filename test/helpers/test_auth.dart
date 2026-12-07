@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:career_switch/features/auth/data/auth_repository.dart';
+import 'package:career_switch/features/auth/domain/account.dart';
 import 'package:career_switch/features/auth/domain/auth_failure.dart';
 
 /// An in-memory [AuthRepository] that behaves like Supabase Auth with
@@ -16,6 +17,7 @@ class FakeAuthRepository implements AuthRepository {
       StreamController<String?>.broadcast();
   final Map<String, String> _passwords = {};
   final Set<String> _confirmed = {};
+  final Map<String, Map<String, String>> _names = {};
   String? _email;
 
   /// Every call, in order, such as `signUp you@example.com`.
@@ -35,6 +37,21 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   String? get currentEmail => _email;
+
+  @override
+  Account? get currentAccount {
+    final email = _email;
+    if (email == null) return null;
+    return Account.fromMetadata(
+      email: email,
+      provider: 'email',
+      metadata: _names[email],
+    );
+  }
+
+  /// Gives [email] a name, as if it had signed up with one.
+  void nameAccount(String email, String first, String last) =>
+      _names[email] = {'first_name': first, 'last_name': last};
 
   @override
   Stream<String?> get emailChanges => _changes.stream;
@@ -65,6 +82,7 @@ class FakeAuthRepository implements AuthRepository {
       throw const AuthFailureException(AuthFailure.emailInUse);
     }
     lastSignUpNames = {'first_name': firstName, 'last_name': lastName};
+    _names[email] = lastSignUpNames!;
     _passwords[email] = password;
   }
 

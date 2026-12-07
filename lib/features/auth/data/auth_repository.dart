@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:http/http.dart' show ClientException;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../domain/account.dart';
 import '../domain/auth_failure.dart';
 import '../domain/auth_validation.dart';
 
@@ -14,6 +15,10 @@ import '../domain/auth_validation.dart';
 abstract interface class AuthRepository {
   /// The signed-in person's email, or null when nobody is signed in.
   String? get currentEmail;
+
+  /// The signed-in person's name, email and sign-in method (#119), or
+  /// null when nobody is signed in.
+  Account? get currentAccount;
 
   /// Fires with the new email (or null) whenever someone signs in or out,
   /// including when a saved session expires.
@@ -47,6 +52,18 @@ class SupabaseAuthRepository implements AuthRepository {
 
   @override
   String? get currentEmail => _auth.currentUser?.email;
+
+  @override
+  Account? get currentAccount {
+    final user = _auth.currentUser;
+    if (user == null) return null;
+    final provider = user.appMetadata['provider'];
+    return Account.fromMetadata(
+      email: user.email ?? '',
+      provider: provider is String ? provider : null,
+      metadata: user.userMetadata,
+    );
+  }
 
   @override
   Stream<String?> get emailChanges => _auth.onAuthStateChange
@@ -159,6 +176,9 @@ class NoAuthRepository implements AuthRepository {
 
   @override
   String? get currentEmail => null;
+
+  @override
+  Account? get currentAccount => null;
 
   @override
   Stream<String?> get emailChanges => const Stream.empty();

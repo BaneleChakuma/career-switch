@@ -39,6 +39,9 @@ class QuizSession extends ChangeNotifier {
   Object? _error;
   QuizAnswers _answers = const QuizAnswers();
   bool _finished = false;
+
+  /// The last finished quiz, kept while a retake is under way (#119).
+  QuizAnswers? _previous;
   bool _disposed = false;
 
   Future<void> _load(Future<Quiz> quiz) async {
@@ -107,7 +110,15 @@ class QuizSession extends ChangeNotifier {
   /// Why loading failed, when [status] is [QuizLoadStatus.failed].
   Object? get error => _error;
 
+  /// The answers being given now, on the question screens.
   QuizAnswers get answers => _answers;
+
+  /// The answers Top matches is built from: the last finished quiz while a
+  /// retake is under way, otherwise the current answers.
+  QuizAnswers get resultAnswers => _previous ?? _answers;
+
+  /// True between [retake] and finishing the new quiz.
+  bool get isRetaking => _previous != null;
 
   /// True when some questions are answered but the quiz isn't finished,
   /// so Welcome offers "Continue the quiz".
@@ -144,15 +155,28 @@ class QuizSession extends ChangeNotifier {
   /// the answers stay for the matches.
   void finish() {
     _finished = true;
+    _previous = null;
     _clearSaved();
     notifyListeners();
   }
 
-  /// Clears every answer and the saved draft, to start the quiz again.
+  /// Clears every answer, the saved draft and any old results, to start
+  /// again from nothing (Start again on Welcome, and log out).
   void reset() {
     _answers = const QuizAnswers();
     _finished = false;
+    _previous = null;
     _clearSaved();
+    notifyListeners();
+  }
+
+  /// "Retake the quiz" on Profile (#119): a fresh quiz, while the last
+  /// finished one stays in [resultAnswers] until the new one is finished.
+  /// With no finished quiz, it's the same as [reset].
+  void retake() {
+    final previous = _finished ? _answers : _previous;
+    reset();
+    _previous = previous;
     notifyListeners();
   }
 
