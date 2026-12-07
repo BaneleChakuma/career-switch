@@ -1,7 +1,7 @@
 name: career_switch
 description: "Helps people switch into tech: clarity quiz, best-fit roles, learning by building and a path to the first job."
 publish_to: "none"
-version: 0.2.0+4
+version: 0.3.0+5
 
 environment:
   sdk: ">=3.5.0 <4.0.0"
