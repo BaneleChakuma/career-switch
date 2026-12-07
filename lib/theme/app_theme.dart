@@ -12,6 +12,13 @@ class AppColors {
   static const Color soft = Color(0xFFF3F4F6);
   static const Color background = Color(0xFFFFFFFF);
   static const Color onTeal = Color(0xFFFFFFFF);
+
+  // Illustrations only (loading and offline animations, #196).
+  static const Color tealDark = Color(0xFF115E59);
+  static const Color tealPale = Color(0xFF99F6E4);
+  static const Color amber = Color(0xFFF59E0B);
+  static const Color amberLight = Color(0xFFFEF3C7);
+  static const Color shadow = Color(0x1A0F172A);
 }
 
 /// Spacing, size and radius tokens shared by every screen.
