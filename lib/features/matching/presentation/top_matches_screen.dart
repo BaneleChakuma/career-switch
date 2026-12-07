@@ -318,7 +318,7 @@ Future<void> _startPlan(BuildContext context) async {
   );
   if (!context.mounted) return;
   if (agreed) {
-    await context.push(Routes.signIn);
+    await context.push(Routes.signUp);
     return;
   }
   final session = ConsentScope.read(context);

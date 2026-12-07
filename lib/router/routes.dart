@@ -40,8 +40,15 @@ class Routes {
   /// 09 Weekly check-in.
   static const String checkIn = '/check-in';
 
-  /// Sign-in. Shows a coming-soon screen until accounts ship in Sprint 5.
+  /// Log in with email (#21). The path keeps its Sprint 1 name.
   static const String signIn = '/sign-in';
+
+  /// Create an account ("Save your matches", #21).
+  static const String signUp = '/sign-up';
+
+  /// Enter the 6-digit code from the sign-up email (#21). The email is
+  /// kept in the auth session, never in the URL.
+  static const String verifyEmail = '/verify-email';
 
   /// The privacy policy (#18).
   static const String privacy = '/privacy';
@@ -67,6 +74,8 @@ class Routes {
     home,
     checkIn,
     signIn,
+    signUp,
+    verifyEmail,
     privacy,
   ];
 

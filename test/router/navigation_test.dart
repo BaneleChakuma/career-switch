@@ -59,14 +59,14 @@ const placeholders = [
 void main() {
   const welcomeHeadline = WelcomeScreen.headline;
 
-  testWidgets('I already have an account opens sign-in, and back returns', (
+  testWidgets('I already have an account opens Log in, and back returns', (
     tester,
   ) async {
     await tester.pumpWidget(testApp());
 
     await tester.tap(find.text('I already have an account'));
     await tester.pumpAndSettle();
-    expect(find.text('Sign in'), findsWidgets);
+    expect(find.text('Welcome back'), findsWidgets);
 
     await pressAndroidBack(tester);
     expect(find.text(welcomeHeadline), findsOneWidget);
@@ -127,7 +127,10 @@ void main() {
       Routes.plan: '07 Learning plan',
       Routes.home: '08 Home dashboard',
       Routes.checkIn: '09 Weekly check-in',
-      Routes.signIn: 'Sign in',
+      Routes.signIn: 'Welcome back',
+      Routes.signUp: 'Save your matches',
+      // Nobody is waiting for a code, so Verify sends them to Sign up.
+      Routes.verifyEmail: 'Save your matches',
     };
 
     for (final MapEntry(key: location, value: title) in locations.entries) {

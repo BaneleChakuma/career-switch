@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'features/auth/data/auth_repository.dart';
+import 'features/auth/presentation/auth_session.dart';
 import 'features/matching/data/results_repository.dart';
 import 'features/pay/data/pay_repository.dart';
 import 'features/pay/presentation/region_session.dart';
@@ -30,6 +32,7 @@ class CareerSwitchApp extends StatefulWidget {
     this.resultsContent,
     this.consentSession,
     this.analytics = const NoAnalytics(),
+    this.authRepository = const NoAuthRepository(),
   });
 
   /// Where the app opens. Tests use it to start on a given screen.
@@ -57,6 +60,10 @@ class CareerSwitchApp extends StatefulWidget {
   /// main() passes PostHog behind the consent check.
   final Analytics analytics;
 
+  /// Accounts (#21). Nobody can sign in by default; main() passes
+  /// Supabase, and account tests pass a fake.
+  final AuthRepository authRepository;
+
   @override
   State<CareerSwitchApp> createState() => _CareerSwitchAppState();
 }
@@ -69,6 +76,7 @@ class _CareerSwitchAppState extends State<CareerSwitchApp> {
         (showWidgetGallery ? Routes.gallery : Routes.welcome),
     includeGallery: kDebugMode,
     results: _results,
+    auth: _authSession,
   );
 
   // Loaded once, so going back to Top matches doesn't load it again.
@@ -96,9 +104,21 @@ class _CareerSwitchAppState extends State<CareerSwitchApp> {
         store: SharedPreferencesConsentStore(),
       );
 
+  // Signing out clears what this phone remembers about the person: the
+  // unfinished quiz and the region (#21). Consent choices stay, because
+  // they're about this device's privacy settings, not about the person.
+  late final AuthSession _authSession = AuthSession(
+    widget.authRepository,
+    clearLocalData: () async {
+      _quizSession.reset();
+      await _regionSession.choose(null);
+    },
+  );
+
   @override
   void dispose() {
     _router.dispose();
+    _authSession.dispose();
     _consentSession.dispose();
     _quizSession.dispose();
     _regionSession.dispose();
@@ -112,13 +132,16 @@ class _CareerSwitchAppState extends State<CareerSwitchApp> {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       routerConfig: _router,
-      builder: (context, child) => AnalyticsScope(
-        analytics: widget.analytics,
-        child: ConsentScope(
-          session: _consentSession,
-          child: QuizScope(
-            session: _quizSession,
-            child: RegionScope(session: _regionSession, child: child!),
+      builder: (context, child) => AuthScope(
+        session: _authSession,
+        child: AnalyticsScope(
+          analytics: widget.analytics,
+          child: ConsentScope(
+            session: _consentSession,
+            child: QuizScope(
+              session: _quizSession,
+              child: RegionScope(session: _regionSession, child: child!),
+            ),
           ),
         ),
       ),

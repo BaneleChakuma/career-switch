@@ -214,7 +214,7 @@ void main() {
 
       await tester.tap(find.byKey(ConsentSheet.acceptKey));
       await tester.pumpAndSettle();
-      expect(currentPath(tester), Routes.signIn);
+      expect(currentPath(tester), Routes.signUp);
       final decision = store.saved.decisionFor(ConsentPurpose.saveData)!;
       expect(decision.granted, isTrue);
       expect(decision.policyVersion, realPrivacyContent().policyVersion);
@@ -270,7 +270,7 @@ void main() {
       );
       await tester.tap(find.text(copy.startPlan).first);
       await tester.pumpAndSettle();
-      expect(currentPath(tester), Routes.signIn);
+      expect(currentPath(tester), Routes.signUp);
     });
   });
 
