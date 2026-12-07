@@ -41,6 +41,18 @@ abstract interface class AuthRepository {
 
   Future<void> signIn({required String email, required String password});
 
+  /// Emails a 6-digit code for choosing a new password (#118). Succeeds
+  /// whether or not [email] has an account, so nobody can use it to find
+  /// out which emails are registered.
+  Future<void> sendPasswordResetCode({required String email});
+
+  /// Checks the reset [code], which signs in, then sets [newPassword].
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  });
+
   /// Signs out on this phone. Works offline.
   Future<void> signOut();
 }
@@ -126,6 +138,31 @@ class SupabaseAuthRepository implements AuthRepository {
       );
 
   @override
+  Future<void> sendPasswordResetCode({required String email}) =>
+      _guard(() => _auth.resetPasswordForEmail(normaliseEmail(email)));
+
+  @override
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) =>
+      _guard(() async {
+        final normalised = normaliseEmail(email);
+        // The code signs in and can only be used once. If saving the
+        // password failed last time (offline, say), this email is already
+        // signed in, so a retry goes straight to saving it.
+        if (_auth.currentUser?.email != normalised) {
+          await _auth.verifyOTP(
+            email: normalised,
+            token: code.trim(),
+            type: OtpType.recovery,
+          );
+        }
+        await _auth.updateUser(UserAttributes(password: newPassword));
+      });
+
+  @override
   Future<void> signOut() async {
     try {
       await _auth.signOut();
@@ -207,6 +244,18 @@ class NoAuthRepository implements AuthRepository {
   Future<void> signIn({
     required String email,
     required String password,
+  }) async =>
+      throw _unavailable;
+
+  @override
+  Future<void> sendPasswordResetCode({required String email}) async =>
+      throw _unavailable;
+
+  @override
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
   }) async =>
       throw _unavailable;
 

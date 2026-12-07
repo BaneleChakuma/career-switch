@@ -155,4 +155,52 @@ void main() {
     expect(session.isSignedIn, isFalse);
     expect(cleared, 0);
   });
+
+  group('forgot password (#118)', () {
+    test('sending a code remembers the email, normalised', () async {
+      await session.sendResetCode('  You@Example.com ');
+
+      expect(session.pendingResetEmail, 'you@example.com');
+      expect(repository.calls.last, 'sendReset you@example.com');
+    });
+
+    test('the right code and a new password sign in with it', () async {
+      repository.addAccount('you@example.com', 'oldpassword');
+      await session.sendResetCode('you@example.com');
+
+      await session.resetPassword(
+        code: FakeAuthRepository.code,
+        newPassword: 'newpassword',
+      );
+
+      expect(session.isSignedIn, isTrue);
+      expect(session.pendingResetEmail, isNull);
+      expect(repository.passwordOf('you@example.com'), 'newpassword');
+    });
+
+    test('a wrong code changes nothing', () async {
+      repository.addAccount('you@example.com', 'oldpassword');
+      await session.sendResetCode('you@example.com');
+
+      await expectLater(
+        session.resetPassword(code: '000000', newPassword: 'newpassword'),
+        throwsA(
+          isA<AuthFailureException>().having(
+            (e) => e.failure,
+            'failure',
+            AuthFailure.codeWrongOrExpired,
+          ),
+        ),
+      );
+      expect(session.isSignedIn, isFalse);
+      expect(repository.passwordOf('you@example.com'), 'oldpassword');
+      expect(session.pendingResetEmail, 'you@example.com');
+    });
+
+    test('resend sends another code to the same email', () async {
+      await session.sendResetCode('you@example.com');
+      await session.resendResetCode();
+      expect(repository.calls.last, 'sendReset you@example.com');
+    });
+  });
 }

@@ -23,17 +23,20 @@ if [[ "$1" == prod ]]; then
 fi
 
 here="$(cd "$(dirname "$0")/.." && pwd)"
-template="$here/supabase/templates/email/confirmation.html"
+templates="$here/supabase/templates/email"
 
 # Only these fields are sent, so every other auth setting stays as it is.
-body="$(python3 - "$template" <<'PY'
+body="$(python3 - "$templates" <<'PY'
 import json, sys
+templates = sys.argv[1]
 print(json.dumps({
     "mailer_otp_length": 6,      # the app asks for a 6-digit code
     "mailer_otp_exp": 600,       # "It expires in 10 minutes"
     "password_min_length": 8,    # "At least 8 characters"
     "mailer_subjects_confirmation": "Your Career Switch code",
-    "mailer_templates_confirmation_content": open(sys.argv[1]).read(),
+    "mailer_templates_confirmation_content": open(f"{templates}/confirmation.html").read(),
+    "mailer_subjects_recovery": "Your Career Switch reset code",  # #118
+    "mailer_templates_recovery_content": open(f"{templates}/recovery.html").read(),
 }))
 PY
 )"
@@ -56,7 +59,9 @@ for key, value in want.items():
     mark = "ok " if c.get(key) == value else "BAD"
     ok &= mark == "ok "
     print(f"{mark} {key} = {c.get(key)!r} (want {value!r})")
-has_code = "{{ .Token }}" in (c.get("mailer_templates_confirmation_content") or "")
-print(("ok " if has_code else "BAD") + " confirmation email shows the code")
-sys.exit(0 if ok and has_code else 1)
+for email in ("confirmation", "recovery"):
+    has_code = "{{ .Token }}" in (c.get(f"mailer_templates_{email}_content") or "")
+    ok &= has_code
+    print(("ok " if has_code else "BAD") + f" {email} email shows the code")
+sys.exit(0 if ok else 1)
 '

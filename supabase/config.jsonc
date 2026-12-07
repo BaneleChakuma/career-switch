@@ -285,12 +285,16 @@
       //   "sender_name": "Admin"
       // },
 
-      // #21: the app verifies sign-up with the 6-digit code, so the
-      // confirmation email shows {{ .Token }} instead of a link.
+      // #21 and #118: the app checks a 6-digit code for sign-up and for a
+      // password reset, so both emails show {{ .Token }} instead of a link.
       "template": {
         "confirmation": {
           "subject": "Your Career Switch code",
           "content_path": "./supabase/templates/email/confirmation.html"
+        },
+        "recovery": {
+          "subject": "Your Career Switch reset code",
+          "content_path": "./supabase/templates/email/recovery.html"
         }
       },
 

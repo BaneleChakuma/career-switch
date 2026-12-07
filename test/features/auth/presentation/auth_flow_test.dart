@@ -1,7 +1,9 @@
 import 'package:career_switch/app.dart';
 import 'package:career_switch/features/auth/domain/auth_failure.dart';
 import 'package:career_switch/features/auth/presentation/auth_session.dart';
+import 'package:career_switch/features/auth/presentation/forgot_password_screen.dart';
 import 'package:career_switch/features/auth/presentation/log_in_screen.dart';
+import 'package:career_switch/features/auth/presentation/reset_password_screen.dart';
 import 'package:career_switch/features/auth/presentation/sign_up_screen.dart';
 import 'package:career_switch/features/auth/presentation/verify_email_screen.dart';
 import 'package:career_switch/features/pay/data/pay_repository.dart';
@@ -344,8 +346,128 @@ void main() {
     });
   });
 
+  group('Forgot password (#118)', () {
+    const newPassword = 'brandnewpassword';
+
+    Future<void> sendCode(WidgetTester tester, String toEmail) async {
+      await openApp(tester, Routes.signIn);
+      await tapText(tester, LogInScreen.forgotLabel);
+      await type(tester, ForgotPasswordScreen.emailLabel, toEmail);
+      await tapText(tester, ForgotPasswordScreen.sendLabel);
+    }
+
+    Future<void> enterCode(WidgetTester tester, String code) async {
+      await type(tester, ResetPasswordScreen.codeLabel, code);
+      await type(tester, ResetPasswordScreen.passwordLabel, newPassword);
+      await tapText(tester, ResetPasswordScreen.saveLabel);
+    }
+
+    testWidgets('Log in > Forgot password? > code > new password > Home', (
+      tester,
+    ) async {
+      auth.addAccount(email, password);
+      await sendCode(tester, email);
+
+      expect(currentPath(tester), Routes.resetPassword);
+      expect(find.text(ResetPasswordScreen.intro(email)), findsOneWidget);
+
+      await enterCode(tester, FakeAuthRepository.code);
+
+      expect(find.text(home), findsWidgets);
+      expect(auth.currentEmail, email);
+      expect(auth.passwordOf(email), newPassword);
+    });
+
+    testWidgets('an email with no account looks exactly the same', (
+      tester,
+    ) async {
+      // No account enumeration: the same screen and words either way.
+      const stranger = 'nobody@example.com';
+      await sendCode(tester, stranger);
+
+      expect(currentPath(tester), Routes.resetPassword);
+      expect(find.text(ResetPasswordScreen.intro(stranger)), findsOneWidget);
+      expect(auth.calls.last, 'sendReset $stranger');
+    });
+
+    testWidgets('the screen points Google and GitHub users to their button', (
+      tester,
+    ) async {
+      await openApp(tester, Routes.forgotPassword);
+      expect(find.text(ForgotPasswordScreen.socialNote), findsOneWidget);
+    });
+
+    testWidgets('a bad email is caught before anything is sent', (
+      tester,
+    ) async {
+      await sendCode(tester, 'not-an-email');
+
+      expect(currentPath(tester), Routes.forgotPassword);
+      expect(auth.calls.where((c) => c.startsWith('sendReset')), isEmpty);
+    });
+
+    testWidgets('a wrong code says so and keeps the old password', (
+      tester,
+    ) async {
+      auth.addAccount(email, password);
+      await sendCode(tester, email);
+
+      await enterCode(tester, '000000');
+
+      expect(find.text(AuthFailure.codeWrongOrExpired.message), findsOneWidget);
+      expect(currentPath(tester), Routes.resetPassword);
+      expect(auth.passwordOf(email), password);
+    });
+
+    testWidgets('a short new password is caught before the code is used', (
+      tester,
+    ) async {
+      auth.addAccount(email, password);
+      await sendCode(tester, email);
+
+      await type(
+        tester,
+        ResetPasswordScreen.codeLabel,
+        FakeAuthRepository.code,
+      );
+      await type(tester, ResetPasswordScreen.passwordLabel, 'short');
+      await tapText(tester, ResetPasswordScreen.saveLabel);
+
+      expect(auth.calls.where((c) => c.startsWith('reset ')), isEmpty);
+    });
+
+    testWidgets('Resend code sends another and says so', (tester) async {
+      await sendCode(tester, email);
+      auth.calls.clear();
+
+      await tapText(tester, ResetPasswordScreen.resendLabel);
+
+      expect(auth.calls, ['sendReset $email']);
+      expect(find.text(ResetPasswordScreen.resentNote), findsOneWidget);
+    });
+
+    testWidgets('offline shows a message, not a crash', (tester) async {
+      auth.failNext = AuthFailure.offline;
+      await sendCode(tester, email);
+
+      expect(find.text(AuthFailure.offline.message), findsOneWidget);
+      expect(currentPath(tester), Routes.forgotPassword);
+    });
+
+    testWidgets('opening Reset with no code sent goes back to Forgot', (
+      tester,
+    ) async {
+      await openApp(tester, Routes.resetPassword);
+      expect(currentPath(tester), Routes.forgotPassword);
+    });
+  });
+
   testWidgets('no overflow at 200% text on any auth screen', (tester) async {
-    for (final location in [Routes.signIn, Routes.signUp]) {
+    for (final location in [
+      Routes.signIn,
+      Routes.signUp,
+      Routes.forgotPassword,
+    ]) {
       await openApp(tester, location, textScale: 2);
       expect(tester.takeException(), isNull, reason: location);
     }
@@ -353,6 +475,14 @@ void main() {
     await fillSignUp(tester);
     await tapText(tester, SignUpScreen.createLabel);
     expect(currentPath(tester), Routes.verifyEmail);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('no overflow at 200% text on Reset password', (tester) async {
+    await openApp(tester, Routes.forgotPassword, textScale: 2);
+    await type(tester, ForgotPasswordScreen.emailLabel, email);
+    await tapText(tester, ForgotPasswordScreen.sendLabel);
+    expect(currentPath(tester), Routes.resetPassword);
     expect(tester.takeException(), isNull);
   });
 }

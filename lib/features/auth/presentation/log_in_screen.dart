@@ -11,9 +11,8 @@ import 'auth_session.dart';
 
 /// Log in with email and password (prototype: Login.dc.html).
 ///
-/// Google and GitHub buttons arrive with #22 and #117, and "Forgot
-/// password?" with #118, so this screen doesn't show buttons that do
-/// nothing yet.
+/// Google and GitHub buttons arrive with #22 and #117, so this screen
+/// doesn't show buttons that do nothing yet.
 class LogInScreen extends StatefulWidget {
   const LogInScreen({super.key});
 
@@ -22,6 +21,7 @@ class LogInScreen extends StatefulWidget {
   static const String emailLabel = 'Email';
   static const String passwordLabel = 'Password';
   static const String logInLabel = 'Log in';
+  static const String forgotLabel = 'Forgot password?';
   static const String newHere = 'New here?';
   static const String takeQuizLabel = 'Take the quiz';
 
@@ -120,7 +120,17 @@ class _LogInScreenState extends State<LogInScreen> {
                         setState(() => _showPassword = !_showPassword),
                   ),
                 ),
-                const SizedBox(height: AppSpacing.screenPadding),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: AppTextButton(
+                    label: LogInScreen.forgotLabel,
+                    fullWidth: false,
+                    onPressed: _busy
+                        ? null
+                        : () => context.push(Routes.forgotPassword),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.gap),
                 if (_error != null) ...[
                   FormErrorText(_error!),
                   const SizedBox(height: AppSpacing.gap),

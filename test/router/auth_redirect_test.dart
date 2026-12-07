@@ -7,11 +7,22 @@ void main() {
     String path, {
     bool signedIn = false,
     bool pending = false,
+    bool resetPending = false,
   }) =>
-      authRedirect(path: path, signedIn: signedIn, hasPendingEmail: pending);
+      authRedirect(
+        path: path,
+        signedIn: signedIn,
+        hasPendingEmail: pending,
+        hasPendingResetEmail: resetPending,
+      );
 
   test('signed-in people skip Log in, Sign up and Verify', () {
-    for (final path in [Routes.signIn, Routes.signUp, Routes.verifyEmail]) {
+    for (final path in [
+      Routes.signIn,
+      Routes.signUp,
+      Routes.verifyEmail,
+      Routes.forgotPassword,
+    ]) {
       expect(
         redirect(path, signedIn: true, pending: true),
         Routes.home,
@@ -36,5 +47,21 @@ void main() {
       expect(redirect(path), isNull, reason: path);
       expect(redirect(path, signedIn: true), isNull, reason: path);
     }
+  });
+
+  group('forgot password (#118)', () {
+    test('Reset needs an email waiting for its code', () {
+      expect(redirect(Routes.resetPassword), Routes.forgotPassword);
+      expect(redirect(Routes.resetPassword, resetPending: true), isNull);
+    });
+
+    test('Reset stays open once the code has signed in', () {
+      // The code signs in before the new password is saved; sending them
+      // to Home then would lose the error if saving fails.
+      expect(
+        redirect(Routes.resetPassword, signedIn: true, resetPending: true),
+        isNull,
+      );
+    });
   });
 }
