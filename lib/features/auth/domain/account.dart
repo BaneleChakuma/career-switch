@@ -30,7 +30,8 @@ class Account {
     required this.email,
     required this.displayName,
     required this.signInMethod,
-  });
+    List<SignInMethod>? signInMethods,
+  }) : _signInMethods = signInMethods;
 
   /// Reads the name from the user's [metadata]: `first_name` and
   /// `last_name` from email sign-up (#21), or the `full_name` or `name`
@@ -39,6 +40,7 @@ class Account {
     required String email,
     required String? provider,
     required Map<String, dynamic>? metadata,
+    List<String>? providers,
   }) {
     String text(String key) {
       final value = metadata?[key];
@@ -56,6 +58,14 @@ class Account {
       email: email,
       displayName: name,
       signInMethod: SignInMethod.fromProvider(provider),
+      signInMethods: providers == null
+          ? null
+          : SignInMethod.values
+              .where(
+                (method) =>
+                    providers.map(SignInMethod.fromProvider).contains(method),
+              )
+              .toList(),
     );
   }
 
@@ -63,7 +73,26 @@ class Account {
 
   /// "First Last", or the email when no name is known.
   final String displayName;
+
+  /// The first way in, which Supabase keeps as `provider`.
   final SignInMethod signInMethod;
+
+  final List<SignInMethod>? _signInMethods;
+
+  /// Every way into this account. Supabase links Google or GitHub to an
+  /// existing account with the same email, so one account can have
+  /// several (`providers`). Always in the order email, Google, GitHub.
+  List<SignInMethod> get signInMethods =>
+      _signInMethods == null || _signInMethods.isEmpty
+          ? [signInMethod]
+          : _signInMethods;
+
+  /// "Email", "Email and Google", "Email, Google and GitHub".
+  String get signInMethodsLabel {
+    final labels = signInMethods.map((method) => method.label).toList();
+    if (labels.length == 1) return labels.single;
+    return '${labels.take(labels.length - 1).join(', ')} and ${labels.last}';
+  }
 
   /// Up to two capital letters for the avatar circle.
   String get initials => displayName

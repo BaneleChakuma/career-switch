@@ -7,6 +7,7 @@ import 'app.dart';
 import 'backend/backend_health.dart';
 import 'config/env.dart';
 import 'features/auth/data/auth_repository.dart';
+import 'features/auth/data/google_account_picker.dart';
 import 'features/privacy/data/consent_store.dart';
 import 'features/privacy/domain/consent.dart';
 import 'features/privacy/presentation/consent_session.dart';
@@ -68,7 +69,14 @@ Future<void> main() async {
       CareerSwitchApp(
         consentSession: consent,
         analytics: analytics,
-        authRepository: SupabaseAuthRepository(Supabase.instance.client.auth),
+        authRepository: SupabaseAuthRepository(
+          Supabase.instance.client.auth,
+          // The web app signs in with Google through a redirect instead
+          // (Sprint 14), so the native picker is Android-only.
+          google: env.hasGoogleSignIn && !kIsWeb
+              ? NativeGoogleAccountPicker(env.googleWebClientId)
+              : null,
+        ),
       ),
     ),
   );

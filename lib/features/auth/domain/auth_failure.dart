@@ -29,6 +29,9 @@ enum AuthFailure {
   tooManyAttempts(
     'Too many tries for now. Wait a few minutes and try again.',
   ),
+  googleFailed(
+    'Google sign-in didn\'t work. Try again, or log in with your email.',
+  ),
   offline(
     'We couldn\'t reach the server. Check your connection and try again.',
   ),

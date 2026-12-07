@@ -8,6 +8,7 @@ import '../../../widgets/labelled_field.dart';
 import '../domain/auth_failure.dart';
 import '../domain/auth_validation.dart';
 import 'auth_session.dart';
+import 'google_sign_in_section.dart';
 
 /// Log in with email and password (prototype: Login.dc.html).
 ///
@@ -94,6 +95,7 @@ class _LogInScreenState extends State<LogInScreen> {
                 const SizedBox(height: AppSpacing.gapTiny),
                 Text(LogInScreen.intro, style: textTheme.bodyMedium),
                 const SizedBox(height: AppSpacing.screenPadding),
+                GoogleSignInSection(enabled: !_busy),
                 LabelledField(
                   label: LogInScreen.emailLabel,
                   controller: _email,
