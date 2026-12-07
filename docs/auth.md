@@ -21,6 +21,21 @@ How sign-up and log-in work, and the hosted settings they depend on.
 The email waiting for its code lives in `AuthSession.pendingEmail`, never in
 the URL, so it can't end up in web history or in PostHog page views.
 
+## Forgot password (#118)
+
+1. **Log in > Forgot password?** (`/forgot-password`): enter an email.
+   Supabase emails a **6-digit reset code** (not a link, so there are no
+   deep links to set up and it works the same on Android and web).
+2. **Reset password** (`/reset-password`): enter the code and a new
+   password (8+ characters). The code signs in, then the password is saved.
+3. The screen says a code is on its way **if** the email has an account,
+   and Supabase answers the same for unknown emails, so nobody can use it
+   to find out who has an account.
+
+The email lives in `AuthSession.pendingResetEmail`, like `pendingEmail`. The
+router keeps Reset open while signed in, because the code signs in before
+the password is saved and the screen must stay to show an error.
+
 ## Code layout
 
 | Layer | File | |
@@ -45,6 +60,7 @@ The app depends on these on both hosted projects:
 | Email OTP expiry | 600 s | "It expires in 10 minutes" |
 | Minimum password length | 8 | "At least 8 characters" |
 | Confirm signup email | `supabase/templates/email/confirmation.html` | Shows `{{ .Token }}`, not a link |
+| Reset password email | `supabase/templates/email/recovery.html` | Shows `{{ .Token }}`, not a link (#118) |
 
 Push them with:
 
