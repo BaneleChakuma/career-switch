@@ -4,7 +4,10 @@ import '../../theme/app_theme.dart';
 import '../../widgets/answer_option.dart';
 import '../../widgets/app_buttons.dart';
 import '../../widgets/app_card.dart';
+import '../../widgets/matching_shuffle.dart';
+import '../../widgets/offline_view.dart';
 import '../../widgets/progress_bar.dart';
+import '../../widgets/stepping_stones_loader.dart';
 
 /// Debug-only screen that shows every shared widget in every state, for
 /// checking them against the Figma components page.
@@ -21,6 +24,9 @@ class WidgetGalleryScreen extends StatefulWidget {
 
 class _WidgetGalleryScreenState extends State<WidgetGalleryScreen> {
   int _selected = 0;
+
+  /// Off by default, so the gallery's tests can settle.
+  bool _play = false;
 
   @override
   Widget build(BuildContext context) {
@@ -80,6 +86,32 @@ class _WidgetGalleryScreenState extends State<WidgetGalleryScreen> {
           const ProgressBar(value: 0),
           const SizedBox(height: AppSpacing.gap),
           const ProgressBar(value: 1),
+          section('Loading and offline (#196)'),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Play the animations'),
+            value: _play,
+            onChanged: (value) => setState(() => _play = value),
+          ),
+          SteppingStonesLoader(
+            label: 'Loading the quiz',
+            delay: Duration.zero,
+            animate: _play,
+          ),
+          const SizedBox(height: AppSpacing.screenPadding),
+          MatchingShuffle(
+            label: 'Finding roles that fit you',
+            delay: Duration.zero,
+            animate: _play,
+          ),
+          const SizedBox(height: AppSpacing.screenPadding),
+          OfflineView(
+            title: 'No connection right now',
+            message: 'Check your data or Wi-Fi, then try again.',
+            retryLabel: 'Try again',
+            onRetry: () {},
+            animate: _play,
+          ),
           section('Crash reporting (#20)'),
           Text(
             'Throws an error so you can check it reaches Sentry. Say yes to '

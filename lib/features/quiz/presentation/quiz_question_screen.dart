@@ -8,6 +8,7 @@ import '../../../theme/app_theme.dart';
 import '../../../widgets/answer_option.dart';
 import '../../../widgets/app_buttons.dart';
 import '../../../widgets/progress_bar.dart';
+import '../../../widgets/stepping_stones_loader.dart';
 import '../../errors/not_found_screen.dart';
 import '../domain/quiz.dart';
 import 'quiz_session.dart';
@@ -110,8 +111,8 @@ class _QuizQuestionScreenState extends State<QuizQuestionScreen> {
       case QuizLoadStatus.loading:
         return const Scaffold(
           body: Center(
-            child: CircularProgressIndicator(
-              semanticsLabel: QuizQuestionScreen.loadingLabel,
+            child: SteppingStonesLoader(
+              label: QuizQuestionScreen.loadingLabel,
             ),
           ),
         );
