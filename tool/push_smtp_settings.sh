@@ -28,7 +28,9 @@ fi
 
 read -r -s -p "Gmail app password for $sender (hidden): " app_password
 echo
-app_password="${app_password// /}"   # Google shows it in groups of four
+# Google shows it in four groups split by non-breaking spaces, which a
+# plain space match misses: keep only the letters.
+app_password="$(printf '%s' "$app_password" | LC_ALL=C tr -cd 'A-Za-z')"
 if [[ ${#app_password} -ne 16 ]]; then
   echo "An app password has 16 letters; that was ${#app_password}." >&2
   exit 2
