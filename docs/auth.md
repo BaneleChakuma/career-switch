@@ -78,6 +78,18 @@ careerswitch.za@gmail.com, project "Career Switch"):
    package and SHA-1. A missing SHA-1 is the usual reason the sheet
    closes by itself (it comes back as "cancelled").
 
+   **Check against the app Play actually installed.** On 8 Dec 2026 the
+   Play Console page offered three SHA-1s (current, quantum-ready and
+   previous keys) and none matched the app on a tester's phone, so the
+   sheet closed after picking an account. With the phone plugged in:
+
+   ```bash
+   adb pull "$(adb shell pm path za.co.careerswitch.career_switch | head -1 | sed 's/package://' | tr -d '\r')" base.apk
+   $ANDROID_HOME/build-tools/*/apksigner verify --print-certs base.apk | grep SHA-1
+   ```
+
+   That digest (add the colons) is the one Google needs.
+
 **Supabase:** `tool/push_google_settings.sh dev` (then `prod`) turns on the
 Google provider with the web client ID and secret.
 
