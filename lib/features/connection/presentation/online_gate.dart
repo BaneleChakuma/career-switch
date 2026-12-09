@@ -4,14 +4,13 @@ import '../../../theme/app_theme.dart';
 import '../../../widgets/offline_view.dart';
 import 'connection_session.dart';
 
-/// Wraps a screen body that needs the internet (logging in, signing up).
+/// Covers the whole app with the paper plane (#196) while the phone has
+/// no Wi-Fi or mobile data, with "Try again". It goes away by itself when
+/// the connection returns.
 ///
-/// With no Wi-Fi or mobile data it shows the paper plane (#196) instead,
-/// with "Try again", and swaps back by itself when the connection
-/// returns. Whatever was typed into the form is kept, because the form
-/// stays in the tree, just hidden.
-///
-/// The quiz and the matches work offline, so they don't use this.
+/// Banele chose a full-screen cover over a banner (9 Dec 2026), so the
+/// quiz pauses offline too. Whatever is underneath stays in the tree,
+/// just hidden, so quiz answers and anything typed into a form are kept.
 class OnlineGate extends StatelessWidget {
   const OnlineGate({super.key, required this.child});
 
@@ -19,30 +18,43 @@ class OnlineGate extends StatelessWidget {
 
   static const String title = "You're offline";
   static const String message =
-      'This needs the internet. Turn on Wi-Fi or mobile data, then try '
-      'again. The quiz still works offline.';
+      'Career Switch needs the internet. Turn on Wi-Fi or mobile data, '
+      'then try again. Your answers are kept.';
   static const String retryLabel = 'Try again';
 
   @override
   Widget build(BuildContext context) {
     final offline = ConnectionScope.of(context).isOffline;
 
-    // Fills the body: a hidden form takes no space, and without this the
-    // gate would shrink to nothing and "Try again" couldn't be tapped.
+    // Fills the screen: a hidden child takes no space, and without this
+    // the gate would shrink to nothing and "Try again" couldn't be tapped.
     return Stack(
       fit: StackFit.expand,
       children: [
         Offstage(offstage: offline, child: child),
         if (offline)
-          Positioned.fill(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(AppSpacing.screenPadding),
-              child: Center(
-                child: OfflineView(
-                  title: title,
-                  message: message,
-                  retryLabel: retryLabel,
-                  onRetry: () => ConnectionScope.read(context).retry(),
+          // Above the app's own screens, so it brings its own surface.
+          Material(
+            color: AppColors.background,
+            child: SafeArea(
+              child: LayoutBuilder(
+                builder: (context, constraints) => SingleChildScrollView(
+                  padding: const EdgeInsets.all(AppSpacing.screenPadding),
+                  // Centred when it fits, scrolls at 200% text.
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight:
+                          constraints.maxHeight - AppSpacing.screenPadding * 2,
+                    ),
+                    child: Center(
+                      child: OfflineView(
+                        title: title,
+                        message: message,
+                        retryLabel: retryLabel,
+                        onRetry: () => ConnectionScope.read(context).retry(),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
