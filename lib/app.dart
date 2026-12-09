@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'features/auth/data/auth_repository.dart';
 import 'features/auth/presentation/auth_session.dart';
+import 'features/connection/data/connection_monitor.dart';
+import 'features/connection/presentation/connection_session.dart';
 import 'features/matching/data/results_repository.dart';
 import 'features/pay/data/pay_repository.dart';
 import 'features/pay/presentation/region_session.dart';
@@ -33,6 +35,7 @@ class CareerSwitchApp extends StatefulWidget {
     this.consentSession,
     this.analytics = const NoAnalytics(),
     this.authRepository = const NoAuthRepository(),
+    this.connection = const AlwaysOnline(),
   });
 
   /// Where the app opens. Tests use it to start on a given screen.
@@ -63,6 +66,10 @@ class CareerSwitchApp extends StatefulWidget {
   /// Accounts (#21). Nobody can sign in by default; main() passes
   /// Supabase, and account tests pass a fake.
   final AuthRepository authRepository;
+
+  /// Whether the phone has Wi-Fi or data, for the screens that need the
+  /// internet. Always online by default; main() passes the phone's own.
+  final ConnectionMonitor connection;
 
   @override
   State<CareerSwitchApp> createState() => _CareerSwitchAppState();
@@ -115,9 +122,13 @@ class _CareerSwitchAppState extends State<CareerSwitchApp> {
     },
   );
 
+  late final ConnectionSession _connectionSession =
+      ConnectionSession(widget.connection);
+
   @override
   void dispose() {
     _router.dispose();
+    _connectionSession.dispose();
     _authSession.dispose();
     _consentSession.dispose();
     _quizSession.dispose();
@@ -132,15 +143,18 @@ class _CareerSwitchAppState extends State<CareerSwitchApp> {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       routerConfig: _router,
-      builder: (context, child) => AuthScope(
-        session: _authSession,
-        child: AnalyticsScope(
-          analytics: widget.analytics,
-          child: ConsentScope(
-            session: _consentSession,
-            child: QuizScope(
-              session: _quizSession,
-              child: RegionScope(session: _regionSession, child: child!),
+      builder: (context, child) => ConnectionScope(
+        session: _connectionSession,
+        child: AuthScope(
+          session: _authSession,
+          child: AnalyticsScope(
+            analytics: widget.analytics,
+            child: ConsentScope(
+              session: _consentSession,
+              child: QuizScope(
+                session: _quizSession,
+                child: RegionScope(session: _regionSession, child: child!),
+              ),
             ),
           ),
         ),

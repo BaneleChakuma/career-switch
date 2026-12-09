@@ -6,6 +6,7 @@ import '../../../router/routes.dart';
 import '../../../theme/app_theme.dart';
 import '../../../widgets/app_buttons.dart';
 import '../../../widgets/labelled_field.dart';
+import '../../connection/presentation/online_gate.dart';
 import '../domain/auth_failure.dart';
 import '../domain/auth_validation.dart';
 import 'auth_session.dart';
@@ -104,84 +105,86 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
     return Scaffold(
       appBar: AppBar(),
-      body: SafeArea(
-        child: Form(
-          key: _formKey,
-          child: ListView(
-            padding: const EdgeInsets.all(AppSpacing.screenPadding),
-            children: [
-              Semantics(
-                header: true,
-                child: Text(
-                  ResetPasswordScreen.title,
-                  style: textTheme.headlineMedium,
+      body: OnlineGate(
+        child: SafeArea(
+          child: Form(
+            key: _formKey,
+            child: ListView(
+              padding: const EdgeInsets.all(AppSpacing.screenPadding),
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(
+                    ResetPasswordScreen.title,
+                    style: textTheme.headlineMedium,
+                  ),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.gapTiny),
-              Text(
-                ResetPasswordScreen.intro(email),
-                style: textTheme.bodyMedium,
-              ),
-              const SizedBox(height: AppSpacing.screenPadding),
-              LabelledField(
-                label: ResetPasswordScreen.codeLabel,
-                controller: _code,
-                hint: '123456',
-                keyboardType: TextInputType.number,
-                autofillHints: const [AutofillHints.oneTimeCode],
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(codeLength),
-                ],
-                validator: validateCode,
-                enabled: !_busy,
-                style: textTheme.headlineSmall?.copyWith(
-                  letterSpacing: AppSpacing.gapHairline,
+                const SizedBox(height: AppSpacing.gapTiny),
+                Text(
+                  ResetPasswordScreen.intro(email),
+                  style: textTheme.bodyMedium,
                 ),
-              ),
-              const SizedBox(height: AppSpacing.gap),
-              LabelledField(
-                label: ResetPasswordScreen.passwordLabel,
-                controller: _password,
-                hint: 'At least $minPasswordLength characters',
-                obscureText: !_showPassword,
-                autofillHints: const [AutofillHints.newPassword],
-                textInputAction: TextInputAction.done,
-                validator: validateNewPassword,
-                onSubmitted: (_) => _save(),
-                enabled: !_busy,
-                suffix: ShowPasswordButton(
-                  showing: _showPassword,
-                  onPressed: () =>
-                      setState(() => _showPassword = !_showPassword),
+                const SizedBox(height: AppSpacing.screenPadding),
+                LabelledField(
+                  label: ResetPasswordScreen.codeLabel,
+                  controller: _code,
+                  hint: '123456',
+                  keyboardType: TextInputType.number,
+                  autofillHints: const [AutofillHints.oneTimeCode],
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(codeLength),
+                  ],
+                  validator: validateCode,
+                  enabled: !_busy,
+                  style: textTheme.headlineSmall?.copyWith(
+                    letterSpacing: AppSpacing.gapHairline,
+                  ),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.screenPadding),
-              if (_error != null) ...[
-                FormErrorText(_error!),
                 const SizedBox(height: AppSpacing.gap),
-              ],
-              PrimaryButton(
-                label: _busy ? 'Saving…' : ResetPasswordScreen.saveLabel,
-                onPressed: _busy ? null : _save,
-              ),
-              const SizedBox(height: AppSpacing.gap),
-              Wrap(
-                alignment: WrapAlignment.center,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text(
-                    ResetPasswordScreen.didntGetIt,
-                    style: textTheme.bodyMedium,
+                LabelledField(
+                  label: ResetPasswordScreen.passwordLabel,
+                  controller: _password,
+                  hint: 'At least $minPasswordLength characters',
+                  obscureText: !_showPassword,
+                  autofillHints: const [AutofillHints.newPassword],
+                  textInputAction: TextInputAction.done,
+                  validator: validateNewPassword,
+                  onSubmitted: (_) => _save(),
+                  enabled: !_busy,
+                  suffix: ShowPasswordButton(
+                    showing: _showPassword,
+                    onPressed: () =>
+                        setState(() => _showPassword = !_showPassword),
                   ),
-                  AppTextButton(
-                    label: ResetPasswordScreen.resendLabel,
-                    fullWidth: false,
-                    onPressed: _busy ? null : _resend,
-                  ),
+                ),
+                const SizedBox(height: AppSpacing.screenPadding),
+                if (_error != null) ...[
+                  FormErrorText(_error!),
+                  const SizedBox(height: AppSpacing.gap),
                 ],
-              ),
-            ],
+                PrimaryButton(
+                  label: _busy ? 'Saving…' : ResetPasswordScreen.saveLabel,
+                  onPressed: _busy ? null : _save,
+                ),
+                const SizedBox(height: AppSpacing.gap),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      ResetPasswordScreen.didntGetIt,
+                      style: textTheme.bodyMedium,
+                    ),
+                    AppTextButton(
+                      label: ResetPasswordScreen.resendLabel,
+                      fullWidth: false,
+                      onPressed: _busy ? null : _resend,
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
