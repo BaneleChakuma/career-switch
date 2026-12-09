@@ -6,6 +6,7 @@ import '../../../router/routes.dart';
 import '../../../theme/app_theme.dart';
 import '../../../widgets/app_buttons.dart';
 import '../../../widgets/labelled_field.dart';
+import '../../connection/presentation/online_gate.dart';
 import '../domain/auth_failure.dart';
 import '../domain/auth_validation.dart';
 import 'auth_session.dart';
@@ -99,74 +100,76 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
 
     return Scaffold(
       appBar: AppBar(),
-      body: SafeArea(
-        child: Form(
-          key: _formKey,
-          child: ListView(
-            padding: const EdgeInsets.all(AppSpacing.screenPadding),
-            children: [
-              const Align(
-                alignment: Alignment.centerLeft,
-                child: _MailIcon(),
-              ),
-              const SizedBox(height: AppSpacing.screenPadding),
-              Semantics(
-                header: true,
-                child: Text(
-                  VerifyEmailScreen.title,
-                  style: textTheme.headlineMedium,
+      body: OnlineGate(
+        child: SafeArea(
+          child: Form(
+            key: _formKey,
+            child: ListView(
+              padding: const EdgeInsets.all(AppSpacing.screenPadding),
+              children: [
+                const Align(
+                  alignment: Alignment.centerLeft,
+                  child: _MailIcon(),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.gapTiny),
-              Text(
-                VerifyEmailScreen.intro(email),
-                style: textTheme.bodyMedium,
-              ),
-              const SizedBox(height: AppSpacing.screenPadding),
-              LabelledField(
-                label: VerifyEmailScreen.codeLabel,
-                controller: _code,
-                hint: '123456',
-                keyboardType: TextInputType.number,
-                autofillHints: const [AutofillHints.oneTimeCode],
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(codeLength),
+                const SizedBox(height: AppSpacing.screenPadding),
+                Semantics(
+                  header: true,
+                  child: Text(
+                    VerifyEmailScreen.title,
+                    style: textTheme.headlineMedium,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.gapTiny),
+                Text(
+                  VerifyEmailScreen.intro(email),
+                  style: textTheme.bodyMedium,
+                ),
+                const SizedBox(height: AppSpacing.screenPadding),
+                LabelledField(
+                  label: VerifyEmailScreen.codeLabel,
+                  controller: _code,
+                  hint: '123456',
+                  keyboardType: TextInputType.number,
+                  autofillHints: const [AutofillHints.oneTimeCode],
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(codeLength),
+                  ],
+                  textInputAction: TextInputAction.done,
+                  validator: validateCode,
+                  onSubmitted: (_) => _verify(),
+                  enabled: !_busy,
+                  style: textTheme.headlineSmall?.copyWith(
+                    letterSpacing: AppSpacing.gapHairline,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.screenPadding),
+                if (_error != null) ...[
+                  FormErrorText(_error!),
+                  const SizedBox(height: AppSpacing.gap),
                 ],
-                textInputAction: TextInputAction.done,
-                validator: validateCode,
-                onSubmitted: (_) => _verify(),
-                enabled: !_busy,
-                style: textTheme.headlineSmall?.copyWith(
-                  letterSpacing: AppSpacing.gapHairline,
+                PrimaryButton(
+                  label: _busy ? 'Checking…' : VerifyEmailScreen.verifyLabel,
+                  onPressed: _busy ? null : _verify,
                 ),
-              ),
-              const SizedBox(height: AppSpacing.screenPadding),
-              if (_error != null) ...[
-                FormErrorText(_error!),
                 const SizedBox(height: AppSpacing.gap),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      VerifyEmailScreen.didntGetIt,
+                      style: textTheme.bodyMedium,
+                    ),
+                    AppTextButton(
+                      label: VerifyEmailScreen.resendLabel,
+                      fullWidth: false,
+                      onPressed: _busy ? null : _resend,
+                    ),
+                  ],
+                ),
               ],
-              PrimaryButton(
-                label: _busy ? 'Checking…' : VerifyEmailScreen.verifyLabel,
-                onPressed: _busy ? null : _verify,
-              ),
-              const SizedBox(height: AppSpacing.gap),
-              Wrap(
-                alignment: WrapAlignment.center,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text(
-                    VerifyEmailScreen.didntGetIt,
-                    style: textTheme.bodyMedium,
-                  ),
-                  AppTextButton(
-                    label: VerifyEmailScreen.resendLabel,
-                    fullWidth: false,
-                    onPressed: _busy ? null : _resend,
-                  ),
-                ],
-              ),
-            ],
+            ),
           ),
         ),
       ),

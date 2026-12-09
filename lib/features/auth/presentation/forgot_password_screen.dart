@@ -5,6 +5,7 @@ import '../../../router/routes.dart';
 import '../../../theme/app_theme.dart';
 import '../../../widgets/app_buttons.dart';
 import '../../../widgets/labelled_field.dart';
+import '../../connection/presentation/online_gate.dart';
 import '../domain/auth_failure.dart';
 import '../domain/auth_validation.dart';
 import 'auth_session.dart';
@@ -67,48 +68,50 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
     return Scaffold(
       appBar: AppBar(),
-      body: SafeArea(
-        child: Form(
-          key: _formKey,
-          child: ListView(
-            padding: const EdgeInsets.all(AppSpacing.screenPadding),
-            children: [
-              Semantics(
-                header: true,
-                child: Text(
-                  ForgotPasswordScreen.title,
-                  style: textTheme.headlineMedium,
+      body: OnlineGate(
+        child: SafeArea(
+          child: Form(
+            key: _formKey,
+            child: ListView(
+              padding: const EdgeInsets.all(AppSpacing.screenPadding),
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(
+                    ForgotPasswordScreen.title,
+                    style: textTheme.headlineMedium,
+                  ),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.gapTiny),
-              Text(ForgotPasswordScreen.intro, style: textTheme.bodyMedium),
-              const SizedBox(height: AppSpacing.screenPadding),
-              LabelledField(
-                label: ForgotPasswordScreen.emailLabel,
-                controller: _email,
-                hint: 'you@example.com',
-                keyboardType: TextInputType.emailAddress,
-                autofillHints: const [AutofillHints.email],
-                textInputAction: TextInputAction.done,
-                validator: validateEmail,
-                onSubmitted: (_) => _send(),
-                enabled: !_busy,
-              ),
-              const SizedBox(height: AppSpacing.screenPadding),
-              if (_error != null) ...[
-                FormErrorText(_error!),
-                const SizedBox(height: AppSpacing.gap),
+                const SizedBox(height: AppSpacing.gapTiny),
+                Text(ForgotPasswordScreen.intro, style: textTheme.bodyMedium),
+                const SizedBox(height: AppSpacing.screenPadding),
+                LabelledField(
+                  label: ForgotPasswordScreen.emailLabel,
+                  controller: _email,
+                  hint: 'you@example.com',
+                  keyboardType: TextInputType.emailAddress,
+                  autofillHints: const [AutofillHints.email],
+                  textInputAction: TextInputAction.done,
+                  validator: validateEmail,
+                  onSubmitted: (_) => _send(),
+                  enabled: !_busy,
+                ),
+                const SizedBox(height: AppSpacing.screenPadding),
+                if (_error != null) ...[
+                  FormErrorText(_error!),
+                  const SizedBox(height: AppSpacing.gap),
+                ],
+                PrimaryButton(
+                  label: _busy ? 'Sending…' : ForgotPasswordScreen.sendLabel,
+                  onPressed: _busy ? null : _send,
+                ),
+                const SizedBox(height: AppSpacing.screenPadding),
+                Text(
+                  ForgotPasswordScreen.socialNote,
+                  style: textTheme.bodySmall,
+                ),
               ],
-              PrimaryButton(
-                label: _busy ? 'Sending…' : ForgotPasswordScreen.sendLabel,
-                onPressed: _busy ? null : _send,
-              ),
-              const SizedBox(height: AppSpacing.screenPadding),
-              Text(
-                ForgotPasswordScreen.socialNote,
-                style: textTheme.bodySmall,
-              ),
-            ],
+            ),
           ),
         ),
       ),
