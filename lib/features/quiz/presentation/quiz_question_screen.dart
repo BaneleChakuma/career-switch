@@ -8,6 +8,7 @@ import '../../../theme/app_theme.dart';
 import '../../../widgets/answer_option.dart';
 import '../../../widgets/app_buttons.dart';
 import '../../../widgets/progress_bar.dart';
+import '../../../widgets/motion/deliberate_beat.dart';
 import '../../../widgets/stepping_stones_loader.dart';
 import '../../errors/not_found_screen.dart';
 import '../domain/quiz.dart';
@@ -106,16 +107,28 @@ class _QuizQuestionScreenState extends State<QuizQuestionScreen> {
   @override
   Widget build(BuildContext context) {
     final session = QuizScope.of(context);
+    final ready = session.status != QuizLoadStatus.loading;
 
+    // Starting the quiz afresh opens on the stepping stones, on purpose:
+    // the quiz loads from the app's own files far too fast for a loader to
+    // ever show otherwise. Later questions, and "Continue the quiz", only
+    // show it if loading really is slow.
+    if (widget.step == 1 && !widget.resumed) {
+      return DeliberateBeat(
+        minimum: AppDurations.quizStartBeat,
+        ready: ready,
+        loader: (context) => const _Loading(delay: Duration.zero),
+        builder: (context) => _buildLoaded(context, session),
+      );
+    }
+    if (!ready) return const _Loading();
+    return _buildLoaded(context, session);
+  }
+
+  Widget _buildLoaded(BuildContext context, QuizSession session) {
     switch (session.status) {
       case QuizLoadStatus.loading:
-        return const Scaffold(
-          body: Center(
-            child: SteppingStonesLoader(
-              label: QuizQuestionScreen.loadingLabel,
-            ),
-          ),
-        );
+        return const _Loading();
       case QuizLoadStatus.failed:
         return const _LoadFailed();
       case QuizLoadStatus.ready:
@@ -298,6 +311,25 @@ class _OtherTextFieldState extends State<_OtherTextField> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The stepping stones, full screen, while the quiz loads.
+class _Loading extends StatelessWidget {
+  const _Loading({this.delay = SteppingStonesLoader.defaultDelay});
+
+  final Duration delay;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: SteppingStonesLoader(
+          label: QuizQuestionScreen.loadingLabel,
+          delay: delay,
+        ),
+      ),
     );
   }
 }
