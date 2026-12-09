@@ -9,6 +9,7 @@ import '../../../theme/app_theme.dart';
 import '../../../widgets/app_buttons.dart';
 import '../../../widgets/app_card.dart';
 import '../../../widgets/matching_shuffle.dart';
+import '../../../widgets/motion/deliberate_beat.dart';
 import '../../pay/domain/pay_copy.dart';
 import '../../pay/domain/region.dart';
 import '../../pay/presentation/pay_lines.dart';
@@ -77,40 +78,55 @@ class _TopMatchesScreenState extends State<TopMatchesScreen> {
         final region = RegionScope.of(context);
         final payCopy = region.copy?.pay;
         // Loading takes a few milliseconds from the app's own files, so
-        // the shuffling cards only show if it takes longer than a moment.
-        // They stop after a few loops, so tests can settle.
-        if (content == null ||
-            quiz.status != QuizLoadStatus.ready ||
-            payCopy == null) {
-          return const Scaffold(
+        // the shuffling cards play on purpose for one shuffle first: a
+        // moment that says "we're working out your fit". They stay longer
+        // if loading really is slow.
+        return DeliberateBeat(
+          minimum: AppDurations.matchesBeat,
+          ready: content != null &&
+              quiz.status == QuizLoadStatus.ready &&
+              payCopy != null,
+          loader: (context) => const Scaffold(
             body: Center(
-              child: MatchingShuffle(label: TopMatchesScreen.findingLabel),
+              child: MatchingShuffle(
+                label: TopMatchesScreen.findingLabel,
+                delay: Duration.zero,
+              ),
             ),
-          );
-        }
-
-        if (quiz.resultAnswers.answeredCount == 0) {
-          return _NoResults(copy: content.copy);
-        }
-
-        final results = buildMatchResults(
-          quiz: quiz.quiz!,
-          answers: quiz.resultAnswers,
-          catalogue: content.catalogue,
+          ),
+          builder: (context) => _buildLoaded(context, content!, quiz),
         );
-        _reportView(results);
-        return _buildResults(
-          context,
-          content: content,
-          results: results,
-          tip: content.copy.tipFor(quiz.resultAnswers),
-          region: region.region,
-          regionCopy: region.copy!,
-          onRetake: () {
-            quiz.reset();
-            context.go(Routes.quiz(1));
-          },
-        );
+      },
+    );
+  }
+
+  Widget _buildLoaded(
+    BuildContext context,
+    ResultsContent content,
+    QuizSession quiz,
+  ) {
+    final region = RegionScope.of(context);
+
+    if (quiz.resultAnswers.answeredCount == 0) {
+      return _NoResults(copy: content.copy);
+    }
+
+    final results = buildMatchResults(
+      quiz: quiz.quiz!,
+      answers: quiz.resultAnswers,
+      catalogue: content.catalogue,
+    );
+    _reportView(results);
+    return _buildResults(
+      context,
+      content: content,
+      results: results,
+      tip: content.copy.tipFor(quiz.resultAnswers),
+      region: region.region,
+      regionCopy: region.copy!,
+      onRetake: () {
+        quiz.reset();
+        context.go(Routes.quiz(1));
       },
     );
   }

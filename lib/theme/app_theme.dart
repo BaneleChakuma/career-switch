@@ -84,6 +84,14 @@ class AppDurations {
   const AppDurations._();
 
   static const Duration short = Duration(milliseconds: 180);
+
+  /// The stepping stones when the quiz starts: long enough for the
+  /// stones to light up and the flag to rise (it's up at about 2.1 s).
+  static const Duration quizStartBeat = Duration(milliseconds: 2200);
+
+  /// The shuffling cards before the matches: long enough for one shuffle
+  /// to settle with the best fit in front (at about 2.7 s).
+  static const Duration matchesBeat = Duration(milliseconds: 2800);
 }
 
 class AppTheme {
