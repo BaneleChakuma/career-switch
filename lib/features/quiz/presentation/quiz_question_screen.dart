@@ -117,7 +117,7 @@ class _QuizQuestionScreenState extends State<QuizQuestionScreen> {
       return DeliberateBeat(
         minimum: AppDurations.quizStartBeat,
         ready: ready,
-        loader: (context) => const _Loading(delay: Duration.zero),
+        loader: (context, _) => const _Loading(delay: Duration.zero),
         builder: (context) => _buildLoaded(context, session),
       );
     }
