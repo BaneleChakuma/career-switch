@@ -30,6 +30,20 @@ class ConsentDecision {
   final int policyVersion;
   final DateTime decidedAt;
 
+  /// Reads what [toJson] wrote, or null if it's anything else.
+  static ConsentDecision? fromJson(Object? json) {
+    if (json is! Map<String, Object?>) return null;
+    final granted = json['granted'];
+    final version = json['policyVersion'];
+    final at = DateTime.tryParse('${json['decidedAt']}');
+    if (granted is! bool || version is! int || at == null) return null;
+    return ConsentDecision(
+      granted: granted,
+      policyVersion: version,
+      decidedAt: at,
+    );
+  }
+
   Map<String, Object> toJson() => {
         'granted': granted,
         'policyVersion': policyVersion,
@@ -97,16 +111,9 @@ class ConsentRecord {
     final decisions = <ConsentPurpose, ConsentDecision>{};
     for (final MapEntry(:key, :value) in json.entries) {
       final purpose = ConsentPurpose.fromId(key);
-      if (purpose == null || value is! Map<String, Object?>) continue;
-      final granted = value['granted'];
-      final version = value['policyVersion'];
-      final at = DateTime.tryParse('${value['decidedAt']}');
-      if (granted is! bool || version is! int || at == null) continue;
-      decisions[purpose] = ConsentDecision(
-        granted: granted,
-        policyVersion: version,
-        decidedAt: at,
-      );
+      final decision = ConsentDecision.fromJson(value);
+      if (purpose == null || decision == null) continue;
+      decisions[purpose] = decision;
     }
     return ConsentRecord(decisions);
   }

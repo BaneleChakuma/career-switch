@@ -117,6 +117,10 @@ class QuizSession extends ChangeNotifier {
   /// retake is under way, otherwise the current answers.
   QuizAnswers get resultAnswers => _previous ?? _answers;
 
+  /// The last finished quiz, or null if none was finished since the app
+  /// opened. This is what an account saves (#23).
+  QuizAnswers? get finishedAnswers => _finished ? _answers : _previous;
+
   /// True between [retake] and finishing the new quiz.
   bool get isRetaking => _previous != null;
 
@@ -157,6 +161,20 @@ class QuizSession extends ChangeNotifier {
     _finished = true;
     _previous = null;
     _clearSaved();
+    notifyListeners();
+  }
+
+  /// Brings back a finished quiz saved with the account (#23). A quiz
+  /// finished on this phone stays. One that's under way stays too, and
+  /// [answers] become the results until it's finished, as in a [retake].
+  void restoreFinished(QuizAnswers answers) {
+    if (finishedAnswers != null) return;
+    if (_answers.answeredCount > 0) {
+      _previous = answers;
+    } else {
+      _answers = answers;
+      _finished = true;
+    }
     notifyListeners();
   }
 

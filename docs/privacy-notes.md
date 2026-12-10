@@ -37,3 +37,11 @@ See `docs/analytics-and-crashes.md`: what is sent, the three consent checks, scr
 - **Names:** sign-up stores first and last name in the Supabase user's metadata (`first_name`, `last_name`), next to the email address. The policy didn't mention names, so it was raised to **version 2** (Dec 2026): everyone is asked again, and an old yes no longer counts.
 - **Gmail sends auth emails:** sign-up codes go out through careerswitch.za@gmail.com, so Google processes the recipient's email address. The policy now says so. When auth email moves to Resend (#195), update the policy and raise the version again.
 
+
+## Saved results (#23)
+
+- **Where:** the `user_results` table in Supabase (London), one row per account: the finished quiz (including anything typed under "Something else"), the top matches, the chosen role, and the yes to "Save your results?" (policy version and time).
+- **When:** only for a signed-in person who agreed. Without a yes, nothing is uploaded. An unfinished quiz stays on the phone.
+- **Who can read it:** only that account, enforced by row level security (`supabase/tests/database/user_results.test.sql`).
+- **Deletion:** the row goes when the account is deleted (#131).
+- **A new phone** takes the consent saved with the account, so the person isn't asked twice.

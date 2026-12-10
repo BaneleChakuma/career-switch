@@ -12,6 +12,7 @@ import 'features/connection/data/connection_monitor.dart';
 import 'features/privacy/data/consent_store.dart';
 import 'features/privacy/domain/consent.dart';
 import 'features/privacy/presentation/consent_session.dart';
+import 'features/saved_results/data/saved_results_repository.dart';
 import 'observability/analytics.dart';
 import 'observability/crash_reporting.dart';
 import 'observability/posthog_analytics.dart';
@@ -74,6 +75,7 @@ Future<void> _start() async {
         consentSession: consent,
         analytics: analytics,
         connection: DeviceConnectionMonitor(),
+        savedResults: SupabaseSavedResultsRepository(Supabase.instance.client),
         authRepository: SupabaseAuthRepository(
           Supabase.instance.client.auth,
           // The web app signs in with Google through a redirect instead

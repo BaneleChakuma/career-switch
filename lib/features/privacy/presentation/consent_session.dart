@@ -71,7 +71,7 @@ class ConsentSession extends ChangeNotifier {
   Future<void> decide(ConsentPurpose purpose, {required bool granted}) async {
     final content = _content;
     if (content == null) return;
-    _record = _record.withDecision(
+    await _keep(
       purpose,
       ConsentDecision(
         granted: granted,
@@ -79,6 +79,17 @@ class ConsentSession extends ChangeNotifier {
         decidedAt: _clock().toUtc(),
       ),
     );
+  }
+
+  /// Takes over a [decision] saved with the person's account (#23), so a
+  /// new phone doesn't ask again. A choice made on this phone stays.
+  Future<void> adopt(ConsentPurpose purpose, ConsentDecision decision) async {
+    if (_content == null || _record.decisionFor(purpose) != null) return;
+    await _keep(purpose, decision);
+  }
+
+  Future<void> _keep(ConsentPurpose purpose, ConsentDecision decision) async {
+    _record = _record.withDecision(purpose, decision);
     notifyListeners();
     try {
       await _store.write(_record);

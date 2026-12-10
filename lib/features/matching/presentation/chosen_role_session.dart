@@ -14,6 +14,14 @@ class ChosenRoleSession extends ChangeNotifier {
   String? _roleId;
   bool _disposed = false;
 
+  /// Whether the saved choice has been read (or a new one made).
+  bool get isLoaded => _loaded;
+  bool _loaded = false;
+
+  /// Whether a role was picked since the app opened, so it's newer than
+  /// one saved with the account.
+  bool get pickedThisRun => _chosen && _roleId != null;
+
   /// True once [choose] has run, so a slow load can't undo it.
   bool _chosen = false;
 
@@ -30,7 +38,8 @@ class ChosenRoleSession extends ChangeNotifier {
     }
     // A choice made while this was loading (even "none", on log out)
     // wins over the saved one.
-    if (_disposed || _chosen || saved == null) return;
+    if (_disposed || _chosen) return;
+    _loaded = true;
     _roleId = saved;
     notifyListeners();
   }
@@ -38,6 +47,7 @@ class ChosenRoleSession extends ChangeNotifier {
   /// Saves [roleId] on the phone, or forgets it when null (log out).
   Future<void> choose(String? roleId) async {
     _chosen = true;
+    _loaded = true;
     _roleId = roleId;
     if (!_disposed) notifyListeners();
     try {
