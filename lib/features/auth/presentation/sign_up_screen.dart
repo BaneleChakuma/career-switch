@@ -5,7 +5,6 @@ import '../../../router/routes.dart';
 import '../../../theme/app_theme.dart';
 import '../../../widgets/app_buttons.dart';
 import '../../../widgets/labelled_field.dart';
-import '../../connection/presentation/online_gate.dart';
 import '../domain/auth_failure.dart';
 import '../domain/auth_validation.dart';
 import 'auth_session.dart';
@@ -118,93 +117,90 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
     return Scaffold(
       appBar: AppBar(),
-      body: OnlineGate(
-        child: SafeArea(
-          child: Form(
-            key: _formKey,
-            child: AutofillGroup(
-              child: ListView(
-                padding: const EdgeInsets.all(AppSpacing.screenPadding),
-                children: [
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      SignUpScreen.title,
-                      style: textTheme.headlineMedium,
-                    ),
+      body: SafeArea(
+        child: Form(
+          key: _formKey,
+          child: AutofillGroup(
+            child: ListView(
+              padding: const EdgeInsets.all(AppSpacing.screenPadding),
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(
+                    SignUpScreen.title,
+                    style: textTheme.headlineMedium,
                   ),
-                  const SizedBox(height: AppSpacing.gapTiny),
-                  Text(SignUpScreen.intro, style: textTheme.bodyMedium),
-                  const SizedBox(height: AppSpacing.screenPadding),
-                  GoogleSignInSection(enabled: !_busy),
-                  if (stackNames) ...[
-                    firstName,
-                    const SizedBox(height: AppSpacing.gap),
-                    lastName,
-                  ] else
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(child: firstName),
-                        const SizedBox(width: AppSpacing.gapSmall),
-                        Expanded(child: lastName),
-                      ],
-                    ),
+                ),
+                const SizedBox(height: AppSpacing.gapTiny),
+                Text(SignUpScreen.intro, style: textTheme.bodyMedium),
+                const SizedBox(height: AppSpacing.screenPadding),
+                GoogleSignInSection(enabled: !_busy),
+                if (stackNames) ...[
+                  firstName,
                   const SizedBox(height: AppSpacing.gap),
-                  LabelledField(
-                    label: SignUpScreen.emailLabel,
-                    controller: _email,
-                    hint: 'you@example.com',
-                    keyboardType: TextInputType.emailAddress,
-                    autofillHints: const [AutofillHints.email],
-                    validator: validateEmail,
-                    enabled: !_busy,
-                  ),
-                  const SizedBox(height: AppSpacing.gap),
-                  LabelledField(
-                    label: SignUpScreen.passwordLabel,
-                    controller: _password,
-                    hint: 'At least $minPasswordLength characters',
-                    obscureText: !_showPassword,
-                    autofillHints: const [AutofillHints.newPassword],
-                    textInputAction: TextInputAction.done,
-                    validator: validateNewPassword,
-                    onSubmitted: (_) => _submit(),
-                    enabled: !_busy,
-                    suffix: ShowPasswordButton(
-                      showing: _showPassword,
-                      onPressed: () =>
-                          setState(() => _showPassword = !_showPassword),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.screenPadding),
-                  if (_error != null) ...[
-                    FormErrorText(_error!),
-                    const SizedBox(height: AppSpacing.gap),
-                  ],
-                  PrimaryButton(
-                    label:
-                        _busy ? 'Creating account…' : SignUpScreen.createLabel,
-                    onPressed: _busy ? null : _submit,
-                  ),
-                  const SizedBox(height: AppSpacing.gapSmall),
-                  Wrap(
-                    alignment: WrapAlignment.spaceBetween,
+                  lastName,
+                ] else
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      AppTextButton(
-                        label: SignUpScreen.skipLabel,
-                        fullWidth: false,
-                        onPressed: () => context.go(Routes.home),
-                      ),
-                      AppTextButton(
-                        label: SignUpScreen.haveAccountLabel,
-                        fullWidth: false,
-                        onPressed: () => context.pushReplacement(Routes.signIn),
-                      ),
+                      Expanded(child: firstName),
+                      const SizedBox(width: AppSpacing.gapSmall),
+                      Expanded(child: lastName),
                     ],
                   ),
+                const SizedBox(height: AppSpacing.gap),
+                LabelledField(
+                  label: SignUpScreen.emailLabel,
+                  controller: _email,
+                  hint: 'you@example.com',
+                  keyboardType: TextInputType.emailAddress,
+                  autofillHints: const [AutofillHints.email],
+                  validator: validateEmail,
+                  enabled: !_busy,
+                ),
+                const SizedBox(height: AppSpacing.gap),
+                LabelledField(
+                  label: SignUpScreen.passwordLabel,
+                  controller: _password,
+                  hint: 'At least $minPasswordLength characters',
+                  obscureText: !_showPassword,
+                  autofillHints: const [AutofillHints.newPassword],
+                  textInputAction: TextInputAction.done,
+                  validator: validateNewPassword,
+                  onSubmitted: (_) => _submit(),
+                  enabled: !_busy,
+                  suffix: ShowPasswordButton(
+                    showing: _showPassword,
+                    onPressed: () =>
+                        setState(() => _showPassword = !_showPassword),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.screenPadding),
+                if (_error != null) ...[
+                  FormErrorText(_error!),
+                  const SizedBox(height: AppSpacing.gap),
                 ],
-              ),
+                PrimaryButton(
+                  label: _busy ? 'Creating account…' : SignUpScreen.createLabel,
+                  onPressed: _busy ? null : _submit,
+                ),
+                const SizedBox(height: AppSpacing.gapSmall),
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  children: [
+                    AppTextButton(
+                      label: SignUpScreen.skipLabel,
+                      fullWidth: false,
+                      onPressed: () => context.go(Routes.home),
+                    ),
+                    AppTextButton(
+                      label: SignUpScreen.haveAccountLabel,
+                      fullWidth: false,
+                      onPressed: () => context.pushReplacement(Routes.signIn),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
         ),

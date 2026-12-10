@@ -7,6 +7,7 @@ import 'features/auth/data/auth_repository.dart';
 import 'features/auth/presentation/auth_session.dart';
 import 'features/connection/data/connection_monitor.dart';
 import 'features/connection/presentation/connection_session.dart';
+import 'features/connection/presentation/online_gate.dart';
 import 'features/matching/data/chosen_role_store.dart';
 import 'features/matching/data/results_repository.dart';
 import 'features/matching/presentation/chosen_role_session.dart';
@@ -157,19 +158,21 @@ class _CareerSwitchAppState extends State<CareerSwitchApp> {
       routerConfig: _router,
       builder: (context, child) => ConnectionScope(
         session: _connectionSession,
-        child: AuthScope(
-          session: _authSession,
-          child: AnalyticsScope(
-            analytics: widget.analytics,
-            child: ConsentScope(
-              session: _consentSession,
-              child: QuizScope(
-                session: _quizSession,
-                child: RegionScope(
-                  session: _regionSession,
-                  child: ChosenRoleScope(
-                    session: _chosenRoleSession,
-                    child: child!,
+        child: OnlineGate(
+          child: AuthScope(
+            session: _authSession,
+            child: AnalyticsScope(
+              analytics: widget.analytics,
+              child: ConsentScope(
+                session: _consentSession,
+                child: QuizScope(
+                  session: _quizSession,
+                  child: RegionScope(
+                    session: _regionSession,
+                    child: ChosenRoleScope(
+                      session: _chosenRoleSession,
+                      child: child!,
+                    ),
                   ),
                 ),
               ),
