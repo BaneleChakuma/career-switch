@@ -344,22 +344,22 @@ class _MatchCard extends StatelessWidget {
 }
 
 /// "Start this plan" makes [roleId] the target role, on the phone (#23):
-/// Profile shows it. Signed in, it goes on to the plan. Signed out, it
-/// offers an account to keep it, which needs consent first (#18); saying
-/// no keeps everything on the phone.
+/// Profile shows it. Keeping it with an account needs consent first (#18);
+/// saying no keeps everything on the phone. Signed in, it goes on to the
+/// plan either way. Signed out, a yes offers an account.
 Future<void> _startPlan(BuildContext context, String roleId) async {
   await ChosenRoleScope.read(context).choose(roleId);
   if (!context.mounted) return;
-  if (AuthScope.read(context).isSignedIn) {
-    context.go(Routes.plan);
-    return;
-  }
   final agreed = await askConsent(
     context,
     ConsentPurpose.saveData,
     askAgainIfDeclined: true,
   );
   if (!context.mounted) return;
+  if (AuthScope.read(context).isSignedIn) {
+    context.go(Routes.plan);
+    return;
+  }
   if (agreed) {
     await context.push(Routes.signUp);
     return;

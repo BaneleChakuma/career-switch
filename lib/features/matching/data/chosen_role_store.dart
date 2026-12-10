@@ -12,8 +12,8 @@ abstract interface class ChosenRoleStore {
   Future<void> write(String? roleId);
 }
 
-/// The phone's own storage. Saving to the account (Supabase) is the rest
-/// of #23.
+/// The phone's own storage. `SavedResultsSync` keeps it in step with the
+/// account (#23).
 class SharedPreferencesChosenRoleStore implements ChosenRoleStore {
   SharedPreferencesChosenRoleStore([this._injected]);
 

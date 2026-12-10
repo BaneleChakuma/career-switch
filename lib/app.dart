@@ -18,6 +18,8 @@ import 'features/privacy/presentation/consent_session.dart';
 import 'features/quiz/data/quiz_draft_store.dart';
 import 'features/quiz/data/quiz_repository.dart';
 import 'features/quiz/presentation/quiz_session.dart';
+import 'features/saved_results/data/saved_results_repository.dart';
+import 'features/saved_results/presentation/saved_results_sync.dart';
 import 'observability/analytics.dart';
 import 'router/app_router.dart';
 import 'router/routes.dart';
@@ -40,6 +42,7 @@ class CareerSwitchApp extends StatefulWidget {
     this.authRepository = const NoAuthRepository(),
     this.connection = const AlwaysOnline(),
     this.chosenRoleSession,
+    this.savedResults,
   });
 
   /// Where the app opens. Tests use it to start on a given screen.
@@ -78,6 +81,10 @@ class CareerSwitchApp extends StatefulWidget {
   /// The role picked with "Start this plan" (#23). Null keeps it on the
   /// phone; tests pass one with an in-memory store. The app disposes it.
   final ChosenRoleSession? chosenRoleSession;
+
+  /// Where an account keeps its results (#23). Null saves nothing; main()
+  /// passes Supabase.
+  final SavedResultsRepository? savedResults;
 
   @override
   State<CareerSwitchApp> createState() => _CareerSwitchAppState();
@@ -137,8 +144,26 @@ class _CareerSwitchAppState extends State<CareerSwitchApp> {
   late final ConnectionSession _connectionSession =
       ConnectionSession(widget.connection);
 
+  SavedResultsSync? _savedResultsSync;
+
+  @override
+  void initState() {
+    super.initState();
+    final savedResults = widget.savedResults;
+    if (savedResults == null) return;
+    _savedResultsSync = SavedResultsSync(
+      repository: savedResults,
+      auth: _authSession,
+      quiz: _quizSession,
+      role: _chosenRoleSession,
+      consent: _consentSession,
+      connection: _connectionSession,
+    );
+  }
+
   @override
   void dispose() {
+    _savedResultsSync?.dispose();
     _router.dispose();
     _connectionSession.dispose();
     _chosenRoleSession.dispose();

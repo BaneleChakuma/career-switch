@@ -3,6 +3,7 @@ import 'package:career_switch/features/matching/data/chosen_role_store.dart';
 import 'package:career_switch/features/matching/presentation/chosen_role_session.dart';
 import 'package:career_switch/features/pay/data/pay_repository.dart';
 import 'package:career_switch/features/pay/presentation/region_session.dart';
+import 'package:career_switch/features/privacy/domain/consent.dart';
 import 'package:career_switch/features/profile/profile_screen.dart';
 import 'package:career_switch/features/quiz/presentation/quiz_session.dart';
 import 'package:career_switch/router/routes.dart';
@@ -32,7 +33,12 @@ void main() {
     final results = realResultsContent();
     await tester.pumpWidget(
       CareerSwitchApp(
-        consentSession: decidedConsent(),
+        consentSession: decidedConsent(
+          decided: const {
+            ConsentPurpose.analytics: false,
+            ConsentPurpose.saveData: true,
+          },
+        ),
         initialLocation: Routes.matches,
         quizSession: quiz,
         regionSession: RegionSession.ready(
