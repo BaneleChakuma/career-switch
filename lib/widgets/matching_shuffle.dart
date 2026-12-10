@@ -10,8 +10,9 @@ import 'stepping_stones_loader.dart';
 /// "Finding your matches" from the state animations canvas (#196): three
 /// cards shuffle and settle with the best fit on top.
 ///
-/// The cards carry no role names: while this shows, the matches aren't
-/// known yet, and a name here would read as a result. [label] shows under
+/// The cards carry fit badges ([fitLabels]: "Best fit" in front) but no
+/// role names: while this shows, the matches aren't known yet, and a name
+/// here would read as a result. [label] shows under
 /// the cards and screen readers announce it.
 class MatchingShuffle extends StatelessWidget {
   const MatchingShuffle({
@@ -20,6 +21,8 @@ class MatchingShuffle extends StatelessWidget {
     this.message,
     this.delay = SteppingStonesLoader.defaultDelay,
     this.animate,
+    this.fitLabels,
+    this.onShuffled,
   });
 
   /// One shuffle.
@@ -35,6 +38,13 @@ class MatchingShuffle extends StatelessWidget {
   /// Overrides the phone's "Remove animations" setting (the gallery uses
   /// this).
   final bool? animate;
+
+  /// The badges, back card to front: worth exploring, strong, best. The
+  /// words come from the results copy. Null: blank badges (the gallery).
+  final List<String>? fitLabels;
+
+  /// Called each time a shuffle has played to its end.
+  final VoidCallback? onShuffled;
 
   static const Size _stage = Size(220, 190);
 
@@ -75,6 +85,7 @@ class MatchingShuffle extends StatelessWidget {
         cycle: cycle,
         delay: delay,
         animate: animate,
+        onLoopDone: onShuffled,
         builder: (context, t, still) => Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -86,7 +97,10 @@ class MatchingShuffle extends StatelessWidget {
                   for (final (i, moves) in _moves.indexed)
                     _moved(
                       poseAt(moves, still ? 0 : t),
-                      _ShuffleCard(best: i == _moves.length - 1),
+                      _ShuffleCard(
+                        best: i == _moves.length - 1,
+                        fitLabel: fitLabels?[i],
+                      ),
                     ),
                 ],
               ),
@@ -124,10 +138,13 @@ class MatchingShuffle extends StatelessWidget {
 
 /// A role card with grey bars where the words will be.
 class _ShuffleCard extends StatelessWidget {
-  const _ShuffleCard({required this.best});
+  const _ShuffleCard({required this.best, this.fitLabel});
 
   /// The front card: amber outline and badge, like "Best fit".
   final bool best;
+
+  /// The badge's words. Null: a blank badge.
+  final String? fitLabel;
 
   static const Size _size = Size(220, 136);
   static const Size _badge = Size(76, 22);
@@ -135,6 +152,46 @@ class _ShuffleCard extends StatelessWidget {
   static const double _lineHeight = 12;
   static const double _shadowBlur = 24;
   static const Offset _shadowOffset = Offset(0, 8);
+
+  Widget _badgeFor(BuildContext context) {
+    final decoration = BoxDecoration(
+      color: best ? AppColors.amberLight : AppColors.soft,
+      borderRadius: BorderRadius.circular(_badge.height / 2),
+    );
+    final label = fitLabel;
+    if (label == null) {
+      return Container(
+        width: _badge.width,
+        height: _badge.height,
+        decoration: decoration,
+      );
+    }
+    // Part of a picture (screen readers skip it), so at large text it
+    // shrinks to fit the card rather than spill out of it.
+    return Flexible(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: DecoratedBox(
+          decoration: decoration,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.gapSmall,
+              vertical: AppSpacing.gapHairline / 2,
+            ),
+            child: Text(
+              label,
+              maxLines: 1,
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                    fontWeight: best ? FontWeight.w700 : FontWeight.w600,
+                    color: best ? AppColors.amberDark : AppColors.muted,
+                  ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -162,14 +219,7 @@ class _ShuffleCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: _badge.width,
-            height: _badge.height,
-            decoration: BoxDecoration(
-              color: best ? AppColors.amberLight : AppColors.soft,
-              borderRadius: BorderRadius.circular(_badge.height / 2),
-            ),
-          ),
+          _badgeFor(context),
           const SizedBox(height: AppSpacing.gapSmall),
           FractionallySizedBox(
             widthFactor: 0.7,

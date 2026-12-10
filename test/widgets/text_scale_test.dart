@@ -47,6 +47,7 @@ void main() {
       message: longLabel,
       delay: Duration.zero,
       animate: false,
+      fitLabels: [longLabel, longLabel, longLabel],
     ),
     'OfflineView': OfflineView(
       title: longLabel,

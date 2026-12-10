@@ -18,6 +18,9 @@ class AppColors {
   static const Color tealPale = Color(0xFF99F6E4);
   static const Color amber = Color(0xFFF59E0B);
   static const Color amberLight = Color(0xFFFEF3C7);
+
+  /// Text on [amberLight] ("Best fit" on the shuffling cards): 9:1.
+  static const Color amberDark = Color(0xFF78350F);
   static const Color shadow = Color(0x1A0F172A);
 
   /// Destructive actions such as Log out (prototype: Profile).
@@ -88,10 +91,6 @@ class AppDurations {
   /// The stepping stones when the quiz starts: long enough for the
   /// stones to light up and the flag to rise (it's up at about 2.1 s).
   static const Duration quizStartBeat = Duration(milliseconds: 2200);
-
-  /// The shuffling cards before the matches: long enough for one shuffle
-  /// to settle with the best fit in front (at about 2.7 s).
-  static const Duration matchesBeat = Duration(milliseconds: 2800);
 }
 
 class AppTheme {
