@@ -28,6 +28,7 @@ class LoopingMotion extends StatefulWidget {
     this.loops = defaultLoops,
     this.delay = Duration.zero,
     this.animate,
+    this.onLoopDone,
   });
 
   /// How many times a loop plays before it rests.
@@ -42,6 +43,10 @@ class LoopingMotion extends StatefulWidget {
 
   /// Overrides the phone's setting: true always moves, false never does.
   final bool? animate;
+
+  /// Called each time a loop plays to its end, so a screen can wait for
+  /// one whole loop (the shuffle before the matches).
+  final VoidCallback? onLoopDone;
 
   @override
   State<LoopingMotion> createState() => _LoopingMotionState();
@@ -92,6 +97,7 @@ class _LoopingMotionState extends State<LoopingMotion>
   void _onStatus(AnimationStatus status) {
     if (status != AnimationStatus.completed) return;
     _played++;
+    widget.onLoopDone?.call();
     if (_played < widget.loops) {
       _controller.forward(from: 0);
     } else if (mounted) {

@@ -4,11 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app.dart';
-import 'features/connection/data/connection_monitor.dart';
 import 'backend/backend_health.dart';
 import 'config/env.dart';
 import 'features/auth/data/auth_repository.dart';
 import 'features/auth/data/google_account_picker.dart';
+import 'features/connection/data/connection_monitor.dart';
 import 'features/privacy/data/consent_store.dart';
 import 'features/privacy/domain/consent.dart';
 import 'features/privacy/presentation/consent_session.dart';
@@ -16,7 +16,10 @@ import 'observability/analytics.dart';
 import 'observability/crash_reporting.dart';
 import 'observability/posthog_analytics.dart';
 
-Future<void> main() async {
+// Everything runs in one error zone: see runGuarded.
+void main() => runGuarded(_start);
+
+Future<void> _start() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // Throws a clear EnvException if the build was started without

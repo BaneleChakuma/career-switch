@@ -2,13 +2,24 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
-/// Shows [loader] for at least [minimum], then [builder] once [ready].
+/// Builds the loader. Call [endBeat] when its moment is over, such as when
+/// one shuffle has played to its end.
+typedef BeatLoaderBuilder = Widget Function(
+  BuildContext context,
+  VoidCallback endBeat,
+);
+
+/// Shows a loader as a deliberate moment, then [builder] once [ready].
 ///
-/// Used where a loading animation is a deliberate moment rather than a
+/// Used where a loading animation is a moment of its own rather than a
 /// wait, such as the stepping stones when the quiz starts and the
 /// shuffling cards before the matches. Content from the app's own files
 /// loads in milliseconds, so without this those animations would never be
 /// seen.
+///
+/// The moment (the "beat") ends after [minimum], or, when [minimum] is
+/// null, when the loader calls `endBeat`. Waiting for the loader itself
+/// means a slow phone or a page transition can't cut the animation short.
 ///
 /// - If the content isn't [ready] when the beat ends, the loader stays
 ///   until it is: the beat is a minimum, never a cap.
@@ -18,15 +29,16 @@ import 'package:material_ui/material_ui.dart';
 class DeliberateBeat extends StatefulWidget {
   const DeliberateBeat({
     super.key,
-    required this.minimum,
+    this.minimum,
     required this.ready,
     required this.loader,
     required this.builder,
   });
 
-  final Duration minimum;
+  /// How long the beat lasts. Null: until the loader calls `endBeat`.
+  final Duration? minimum;
   final bool ready;
-  final WidgetBuilder loader;
+  final BeatLoaderBuilder loader;
   final WidgetBuilder builder;
 
   @override
@@ -40,7 +52,8 @@ class _DeliberateBeatState extends State<DeliberateBeat> {
   @override
   void initState() {
     super.initState();
-    if (!_beatDone) _timer = Timer(widget.minimum, _endBeat);
+    final minimum = widget.minimum;
+    if (!_beatDone && minimum != null) _timer = Timer(minimum, _endBeat);
   }
 
   @override
@@ -54,7 +67,8 @@ class _DeliberateBeatState extends State<DeliberateBeat> {
   }
 
   void _endBeat() {
-    if (mounted) setState(() => _beatDone = true);
+    _timer?.cancel();
+    if (mounted && !_beatDone) setState(() => _beatDone = true);
   }
 
   @override
@@ -66,5 +80,5 @@ class _DeliberateBeatState extends State<DeliberateBeat> {
   @override
   Widget build(BuildContext context) => _beatDone && widget.ready
       ? widget.builder(context)
-      : widget.loader(context);
+      : widget.loader(context, _endBeat);
 }

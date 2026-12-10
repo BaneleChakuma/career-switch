@@ -80,19 +80,27 @@ class _TopMatchesScreenState extends State<TopMatchesScreen> {
         final region = RegionScope.of(context);
         final payCopy = region.copy?.pay;
         // Loading takes a few milliseconds from the app's own files, so
-        // the shuffling cards play on purpose for one shuffle first: a
-        // moment that says "we're working out your fit". They stay longer
-        // if loading really is slow.
+        // the shuffling cards play on purpose first: one whole shuffle, a
+        // moment that says "we're working out your fit". The beat ends
+        // when the shuffle does, so a slow phone can't cut it short. The
+        // cards keep shuffling if loading really is slow.
+        final copy = content?.copy;
         return DeliberateBeat(
-          minimum: AppDurations.matchesBeat,
           ready: content != null &&
               quiz.status == QuizLoadStatus.ready &&
               payCopy != null,
-          loader: (context) => const Scaffold(
+          loader: (context, endBeat) => Scaffold(
             body: Center(
               child: MatchingShuffle(
                 label: TopMatchesScreen.findingLabel,
                 delay: Duration.zero,
+                fitLabels: copy == null
+                    ? null
+                    : [
+                        for (final fit in MatchFit.values.reversed)
+                          copy.fitLabel(fit),
+                      ],
+                onShuffled: endBeat,
               ),
             ),
           ),
