@@ -18,7 +18,7 @@ void main() {
           child: DeliberateBeat(
             minimum: beat,
             ready: ready,
-            loader: (context) => const Text('loader'),
+            loader: (context, _) => const Text('loader'),
             builder: (context) => const Text('content'),
           ),
         ),
@@ -68,11 +68,34 @@ void main() {
         child: DeliberateBeat(
           minimum: Duration.zero,
           ready: true,
-          loader: (context) => const Text('loader'),
+          loader: (context, _) => const Text('loader'),
           builder: (context) => const Text('content'),
         ),
       ),
     );
+    expect(find.text('content'), findsOneWidget);
+  });
+
+  testWidgets('with no minimum, the loader ends the beat itself',
+      (tester) async {
+    late VoidCallback endBeat;
+    Widget beat() => Directionality(
+          textDirection: TextDirection.ltr,
+          child: DeliberateBeat(
+            ready: true,
+            loader: (context, end) {
+              endBeat = end;
+              return const Text('loader');
+            },
+            builder: (context) => const Text('content'),
+          ),
+        );
+    await tester.pumpWidget(beat());
+    await tester.pump(const Duration(seconds: 30));
+    expect(find.text('loader'), findsOneWidget, reason: 'no timer');
+
+    endBeat();
+    await tester.pump();
     expect(find.text('content'), findsOneWidget);
   });
 }

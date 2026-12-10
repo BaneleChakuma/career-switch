@@ -4,7 +4,7 @@ import 'package:career_switch/features/pay/data/pay_repository.dart';
 import 'package:career_switch/features/pay/presentation/region_session.dart';
 import 'package:career_switch/features/quiz/presentation/quiz_session.dart';
 import 'package:career_switch/router/routes.dart';
-import 'package:career_switch/theme/app_theme.dart';
+import 'package:career_switch/features/matching/domain/match_scorer.dart';
 import 'package:career_switch/widgets/matching_shuffle.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -39,23 +39,38 @@ void main() {
     );
   }
 
-  testWidgets('the cards shuffle for the whole beat, then the matches show',
-      (tester) async {
+  testWidgets('one whole shuffle plays, then the matches show', (tester) async {
     await open(tester);
     await tester.pump();
     expect(find.byType(MatchingShuffle), findsOneWidget);
     expect(find.text(TopMatchesScreen.findingLabel), findsOneWidget);
-    expect(find.text('Data Analyst'), findsNothing);
 
+    // Just before the shuffle ends, the cards are still there.
     await tester.pump(
-      AppDurations.matchesBeat - const Duration(milliseconds: 100),
+      MatchingShuffle.cycle - const Duration(milliseconds: 100),
     );
     expect(find.byType(MatchingShuffle), findsOneWidget);
 
+    // The shuffle starts on the frame after it appears: one frame more.
     await tester.pump(const Duration(milliseconds: 100));
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 20));
     expect(find.byType(MatchingShuffle), findsNothing);
     expect(find.text('Data Analyst'), findsOneWidget);
+  });
+
+  testWidgets('the cards carry the fit labels, but no role names',
+      (tester) async {
+    await open(tester);
+    await tester.pump();
+    final copy = realResultsContent().copy;
+    final shuffle = find.byType(MatchingShuffle);
+    for (final fit in MatchFit.values) {
+      expect(
+        find.descendant(of: shuffle, matching: find.text(copy.fitLabel(fit))),
+        findsOneWidget,
+      );
+    }
+    expect(find.text('Data Analyst'), findsNothing);
   });
 
   testWidgets('with animations removed, the matches show at once',

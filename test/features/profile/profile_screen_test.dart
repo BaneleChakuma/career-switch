@@ -1,4 +1,6 @@
 import 'package:career_switch/app.dart';
+import 'package:career_switch/features/matching/data/chosen_role_store.dart';
+import 'package:career_switch/features/matching/presentation/chosen_role_session.dart';
 import 'package:career_switch/features/pay/data/pay_repository.dart';
 import 'package:career_switch/features/pay/domain/region.dart';
 import 'package:career_switch/features/pay/presentation/region_session.dart';
@@ -22,6 +24,7 @@ const email = 'you@example.com';
 late FakeAuthRepository auth;
 late QuizSession quiz;
 late RegionSession region;
+late InMemoryChosenRoleStore chosenRole;
 
 /// The path of the screen on show. Tab screens have no Scaffold of their
 /// own (the shell has it), so this asks the router rather than a Scaffold.
@@ -33,6 +36,7 @@ String path(WidgetTester tester) {
 Future<void> openProfile(
   WidgetTester tester, {
   bool signedIn = true,
+  String? chosenRoleId,
   double textScale = 1,
   double width = 360,
 }) async {
@@ -58,6 +62,9 @@ Future<void> openProfile(
       consentSession: decidedConsent(),
       quizSession: quiz,
       regionSession: region,
+      chosenRoleSession: ChosenRoleSession(
+        chosenRole = InMemoryChosenRoleStore(chosenRoleId),
+      ),
       resultsContent: Future.value(realResultsContent()),
       authRepository: auth,
     ),
@@ -93,6 +100,14 @@ void main() {
     expect(find.text('Email'), findsOneWidget);
     expect(find.text(ProfileScreen.targetRole), findsOneWidget);
     expect(find.text(ProfileScreen.noRoleYet), findsOneWidget);
+  });
+
+  testWidgets('shows the role picked with "Start this plan" (#23)', (
+    tester,
+  ) async {
+    await openProfile(tester, chosenRoleId: 'qa');
+    expect(find.text('QA Tester'), findsOneWidget);
+    expect(find.text(ProfileScreen.noRoleYet), findsNothing);
   });
 
   group('Retake the quiz', () {
@@ -136,7 +151,7 @@ void main() {
     testWidgets('clears local personal data and lands on Welcome', (
       tester,
     ) async {
-      await openProfile(tester);
+      await openProfile(tester, chosenRoleId: 'qa');
       final question = quiz.quiz!.questions.first;
       quiz.pick(question, question.options.first.id);
 
@@ -152,6 +167,7 @@ void main() {
       expect(auth.currentEmail, isNull);
       expect(quiz.answers.answeredCount, 0);
       expect(region.region, isNull);
+      expect(chosenRole.saved, isNull);
       expect(path(tester), Routes.welcome);
     });
   });

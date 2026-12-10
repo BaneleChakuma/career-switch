@@ -8,7 +8,9 @@ import 'features/auth/presentation/auth_session.dart';
 import 'features/connection/data/connection_monitor.dart';
 import 'features/connection/presentation/connection_session.dart';
 import 'features/connection/presentation/online_gate.dart';
+import 'features/matching/data/chosen_role_store.dart';
 import 'features/matching/data/results_repository.dart';
+import 'features/matching/presentation/chosen_role_session.dart';
 import 'features/pay/data/pay_repository.dart';
 import 'features/pay/presentation/region_session.dart';
 import 'features/privacy/data/consent_store.dart';
@@ -37,6 +39,7 @@ class CareerSwitchApp extends StatefulWidget {
     this.analytics = const NoAnalytics(),
     this.authRepository = const NoAuthRepository(),
     this.connection = const AlwaysOnline(),
+    this.chosenRoleSession,
   });
 
   /// Where the app opens. Tests use it to start on a given screen.
@@ -71,6 +74,10 @@ class CareerSwitchApp extends StatefulWidget {
   /// Whether the phone has Wi-Fi or data, for the screens that need the
   /// internet. Always online by default; main() passes the phone's own.
   final ConnectionMonitor connection;
+
+  /// The role picked with "Start this plan" (#23). Null keeps it on the
+  /// phone; tests pass one with an in-memory store. The app disposes it.
+  final ChosenRoleSession? chosenRoleSession;
 
   @override
   State<CareerSwitchApp> createState() => _CareerSwitchAppState();
@@ -120,8 +127,12 @@ class _CareerSwitchAppState extends State<CareerSwitchApp> {
     clearLocalData: () async {
       _quizSession.reset();
       await _regionSession.choose(null);
+      await _chosenRoleSession.choose(null);
     },
   );
+
+  late final ChosenRoleSession _chosenRoleSession = widget.chosenRoleSession ??
+      ChosenRoleSession(SharedPreferencesChosenRoleStore());
 
   late final ConnectionSession _connectionSession =
       ConnectionSession(widget.connection);
@@ -130,6 +141,7 @@ class _CareerSwitchAppState extends State<CareerSwitchApp> {
   void dispose() {
     _router.dispose();
     _connectionSession.dispose();
+    _chosenRoleSession.dispose();
     _authSession.dispose();
     _consentSession.dispose();
     _quizSession.dispose();
@@ -155,7 +167,13 @@ class _CareerSwitchAppState extends State<CareerSwitchApp> {
                 session: _consentSession,
                 child: QuizScope(
                   session: _quizSession,
-                  child: RegionScope(session: _regionSession, child: child!),
+                  child: RegionScope(
+                    session: _regionSession,
+                    child: ChosenRoleScope(
+                      session: _chosenRoleSession,
+                      child: child!,
+                    ),
+                  ),
                 ),
               ),
             ),
