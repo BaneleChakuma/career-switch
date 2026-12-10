@@ -7,6 +7,7 @@ import '../../widgets/app_buttons.dart';
 import '../../widgets/app_card.dart';
 import '../auth/domain/account.dart';
 import '../auth/presentation/auth_session.dart';
+import '../matching/presentation/chosen_role_session.dart';
 import '../quiz/presentation/quiz_session.dart';
 
 /// Profile (#119, prototype: Profile.dc.html): who's signed in, how, their
@@ -21,7 +22,7 @@ class ProfileScreen extends StatelessWidget {
   static const String signedInWith = 'Signed in with';
   static const String targetRole = 'Target role';
 
-  /// Until the chosen role is saved (#23), nothing records one.
+  /// Before "Start this plan" has been tapped on a role (#23).
   static const String noRoleYet = 'Not chosen yet';
   static const String retakeLabel = 'Retake the quiz';
   static const String retakeAction = 'Start';
@@ -44,6 +45,7 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final account = AuthScope.of(context).account;
+    final roleName = _chosenRoleName(context);
 
     return SafeArea(
       // A ListView scrolls, so nothing overflows at 200% text.
@@ -64,7 +66,7 @@ class ProfileScreen extends StatelessWidget {
             rows: [
               if (account != null) ...[
                 _Row(label: signedInWith, value: account.signInMethodsLabel),
-                const _Row(label: targetRole, value: noRoleYet),
+                _Row(label: targetRole, value: roleName ?? noRoleYet),
               ],
               _Row(
                 label: retakeLabel,
@@ -290,4 +292,16 @@ class _Row extends StatelessWidget {
       child: InkWell(onTap: onTap, child: row),
     );
   }
+}
+
+/// The chosen role's name, from the quiz content, or null if none was
+/// chosen (or the quiz hasn't loaded, or the role is no longer offered).
+String? _chosenRoleName(BuildContext context) {
+  final roleId = ChosenRoleScope.of(context).roleId;
+  final roles = QuizScope.of(context).quiz?.roles;
+  if (roleId == null || roles == null) return null;
+  for (final role in roles) {
+    if (role.id == roleId) return role.name;
+  }
+  return null;
 }

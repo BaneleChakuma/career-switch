@@ -14,6 +14,7 @@ import '../../pay/domain/pay_copy.dart';
 import '../../pay/domain/region.dart';
 import '../../pay/presentation/pay_lines.dart';
 import '../../pay/presentation/region_session.dart';
+import '../../auth/presentation/auth_session.dart';
 import '../../privacy/domain/consent.dart';
 import '../../privacy/presentation/consent_session.dart';
 import '../../privacy/presentation/consent_sheet.dart';
@@ -22,6 +23,7 @@ import '../data/results_repository.dart';
 import '../domain/match_results.dart';
 import '../domain/match_scorer.dart';
 import '../domain/results_copy.dart';
+import 'chosen_role_session.dart';
 
 /// 04 Top matches (#16): the 3 best roles with their fit and pay, the
 /// rest on request, and explore roles that are close to them.
@@ -331,7 +333,7 @@ class _MatchCard extends StatelessWidget {
                 ),
                 textStyle: textTheme.labelLarge,
               ),
-              onPressed: () => _startPlan(context),
+              onPressed: () => _startPlan(context, match.role.id),
               child: Text(startPlan),
             ),
           ),
@@ -341,9 +343,17 @@ class _MatchCard extends StatelessWidget {
   }
 }
 
-/// "Start this plan" saves results with an account, so it asks first
-/// (#18). Saying no keeps everything on the phone.
-Future<void> _startPlan(BuildContext context) async {
+/// "Start this plan" makes [roleId] the target role, on the phone (#23):
+/// Profile shows it. Signed in, it goes on to the plan. Signed out, it
+/// offers an account to keep it, which needs consent first (#18); saying
+/// no keeps everything on the phone.
+Future<void> _startPlan(BuildContext context, String roleId) async {
+  await ChosenRoleScope.read(context).choose(roleId);
+  if (!context.mounted) return;
+  if (AuthScope.read(context).isSignedIn) {
+    context.go(Routes.plan);
+    return;
+  }
   final agreed = await askConsent(
     context,
     ConsentPurpose.saveData,
